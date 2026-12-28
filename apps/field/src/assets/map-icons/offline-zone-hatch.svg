@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <!-- The part of the Périmètre the offline map misses. Diagonals 10 px apart along
+       x and y, so the tile repeats without a seam. -->
+  <rect width="20" height="20" fill="#fdebd0" fill-opacity="0.72"/>
+  <g stroke="#ab5900" stroke-width="3">
+    <path d="M-20 20 0 0M-10 20 10 0M0 20 20 0M10 20 30 0M20 20 40 0"/>
+  </g>
+</svg>

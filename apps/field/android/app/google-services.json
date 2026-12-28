@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1036427597510",
+    "project_id": "faufil-c6edf",
+    "storage_bucket": "faufil-c6edf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036427597510:android:4276723b82973ad86ae9c7",
+        "android_client_info": {
+          "package_name": "com.navisfield"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDF7NplfPAUkDjZ4VQBa2ESyGEPNYmxOb4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036427597510:android:bf9987e962411c7a6ae9c7",
+        "android_client_info": {
+          "package_name": "com.navisfield.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDF7NplfPAUkDjZ4VQBa2ESyGEPNYmxOb4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

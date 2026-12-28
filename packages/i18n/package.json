@@ -1,0 +1,22 @@
+{
+	"name": "@faufil/i18n",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"version": "0.0.0",
+	"description": "Configuration i18next partagée entre App PC et App Terrain — français et anglais",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --passWithNoTests"
+	},
+	"dependencies": {
+		"@faufil/domain": "workspace:*",
+		"i18next": "^24.2.0",
+		"react-i18next": "^15.2.0"
+	},
+	"devDependencies": {
+		"typescript": "^5.7.2",
+		"vitest": "^2.1.8"
+	}
+}

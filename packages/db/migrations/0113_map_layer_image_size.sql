@@ -1,0 +1,1 @@
+ALTER TABLE "map_layers" ADD COLUMN "image_size_bytes" bigint DEFAULT 0 NOT NULL;

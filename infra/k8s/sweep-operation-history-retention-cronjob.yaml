@@ -1,0 +1,50 @@
+# Enforces the per-Organization History retention window (default
+# 180 days) by anonymizing CLOSED Operations past it: User identifiers
+# stripped from positions/assignments and Journal `system` entries, `manual`
+# entries and role/team/position untouched. The sweep itself
+# (`sweepExpiredOperationHistory`, packages/shared) and its process wrapper
+# (apps/api/scripts/sweep-operation-history-retention.ts) follow the exact same
+# shape as purge-device-debug-logs-cronjob.yaml — reusing the apps/api image
+# (${API_IMAGE}, substituted by envsubst like fake-positions.yaml/api.yaml)
+# rather than shipping a second image.
+#
+# Reports what it anonymized (the script's stdout: `scanned N eligible
+# operation(s), anonymized M`) and a failure is never silent: the script exits
+# non-zero on error, which k8s marks as a Failed Job, kept visible via
+# failedJobsHistoryLimit below — same visibility contract as
+# purge-device-debug-logs-cronjob.yaml, no new alerting channel introduced.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sweep-operation-history-retention
+  namespace: navis
+spec:
+  schedule: "0 5 * * *" # 05:00 UTC daily — after the 04:00 purge-device-debug-logs CronJob
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: sweep-operation-history-retention
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "sweep:operation-history-retention"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

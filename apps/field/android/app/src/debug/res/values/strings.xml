@@ -1,0 +1,7 @@
+<resources>
+    <!-- Debug-build-only override of main/res's app_name (build.gradle sets
+         applicationIdSuffix ".debug" so this build coexists with a release
+         install). Gives the debug app a distinct launcher label so the two
+         are told apart on the device. -->
+    <string name="app_name">Faufil Terrain (debug)</string>
+</resources>

@@ -1,0 +1,61 @@
+# ${COMMAND_IMAGE} is substituted by the deploy workflow (envsubst).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: command
+  namespace: navis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: command
+  template:
+    metadata:
+      labels:
+        app: command
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: command
+          image: ${COMMAND_IMAGE}
+          # Read at container start (written to /config.js), not baked into the image.
+          env:
+            - name: NAVIS_API_URL
+              value: https://api.faufil.app
+            # Mesure d'audience vers l'Umami de Faufil. Le paquet deploy/
+            # ne les définit pas : rien n'est mesuré chez ceux qui hébergent Faufil.
+            - name: NAVIS_ANALYTICS_URL
+              value: https://stats.faufil.app
+            - name: NAVIS_ANALYTICS_SITE_ID
+              value: 3e039a6c-12f1-4b7b-aa0e-174afe163688
+          ports:
+            - containerPort: 80
+          # A static nginx serving a built SPA: 12Mi observed on 2026-08-27.
+          # Sized small on purpose rather than copied from api.yaml — reserving what
+          # this does not use is reserving it away from postgres on a node already at
+          # 71% memory requests.
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 10m
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: command
+  namespace: navis
+spec:
+  selector:
+    app: command
+  ports:
+    - port: 80
+      targetPort: 80

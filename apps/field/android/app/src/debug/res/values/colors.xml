@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug-build-only override of main/res's adaptive-icon background color
+         (build.gradle sets applicationIdSuffix ".debug" so this build coexists
+         with a release install). The debug icon is the light-green one
+         (docs/design-refs/1717-logo-faufil/icones-app/icone-debug.svg): this
+         light green behind the dark one-colour foreground that
+         src/debug/res/drawable/ic_launcher_foreground.xml overrides, vs white
+         behind the three greens in release. The legacy (pre-adaptive) PNGs in
+         src/debug/res/mipmap-* are the same debug icon for older launchers. -->
+    <color name="ic_launcher_background">#8DBF70</color>
+</resources>

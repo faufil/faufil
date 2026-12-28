@@ -1,0 +1,7123 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Faufil API",
+		"description": "Read and write the data of the Operations a person belongs to, with the permissions they accepted. Authenticate with `Authorization: Bearer <access token>`.",
+		"version": "1"
+	},
+	"servers": [
+		{
+			"url": "/v1"
+		}
+	],
+	"paths": {
+		"/me": {
+			"get": {
+				"operationId": "me",
+				"summary": "The token's person and permissions.",
+				"tags": [
+					"account"
+				],
+				"security": [
+					{
+						"Authorization": []
+					}
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"user": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												},
+												"name": {
+													"type": "string"
+												},
+												"email": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"id",
+												"name",
+												"email"
+											],
+											"additionalProperties": false
+										},
+										"applicationId": {
+											"type": "string"
+										},
+										"permissions": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"operations:read",
+													"layers:read",
+													"layers:write",
+													"positions:read",
+													"places:read",
+													"training:write"
+												]
+											}
+										}
+									},
+									"required": [
+										"user",
+										"applicationId",
+										"permissions"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations": {
+			"get": {
+				"operationId": "operations",
+				"summary": "The Operations the person belongs to.",
+				"tags": [
+					"operations"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"operations:read"
+						]
+					}
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"operations": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"status": {
+														"type": "string"
+													},
+													"type": {
+														"type": "string"
+													},
+													"role": {
+														"description": "The person's role in this Operation.",
+														"type": "string"
+													},
+													"perimeter": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"west": {
+																		"type": "number"
+																	},
+																	"south": {
+																		"type": "number"
+																	},
+																	"east": {
+																		"type": "number"
+																	},
+																	"north": {
+																		"type": "number"
+																	}
+																},
+																"required": [
+																	"west",
+																	"south",
+																	"east",
+																	"north"
+																],
+																"additionalProperties": false
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"activatedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"plannedEndAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"closedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"status",
+													"type",
+													"role",
+													"perimeter",
+													"activatedAt",
+													"plannedEndAt",
+													"closedAt",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"operations"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layers": {
+			"get": {
+				"operationId": "layers",
+				"summary": "Layers, their objects and sources.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:read"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"layers": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"parentLayerId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"name": {
+														"type": "string"
+													},
+													"position": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													},
+													"color": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"strokeWidth": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"fillOpacity": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"defaultVisible": {
+														"type": "boolean"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"parentLayerId",
+													"name",
+													"position",
+													"color",
+													"strokeWidth",
+													"fillOpacity",
+													"defaultVisible",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"features": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"layerId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"geometry": {
+														"oneOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"type": {
+																		"type": "string",
+																		"const": "Point"
+																	},
+																	"coordinates": {
+																		"description": "[longitude, latitude]",
+																		"type": "array",
+																		"prefixItems": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "number"
+																			}
+																		]
+																	}
+																},
+																"required": [
+																	"type",
+																	"coordinates"
+																],
+																"additionalProperties": false
+															},
+															{
+																"type": "object",
+																"properties": {
+																	"type": {
+																		"type": "string",
+																		"const": "LineString"
+																	},
+																	"coordinates": {
+																		"type": "array",
+																		"items": {
+																			"description": "[longitude, latitude]",
+																			"type": "array",
+																			"prefixItems": [
+																				{
+																					"type": "number"
+																				},
+																				{
+																					"type": "number"
+																				}
+																			]
+																		}
+																	}
+																},
+																"required": [
+																	"type",
+																	"coordinates"
+																],
+																"additionalProperties": false
+															},
+															{
+																"type": "object",
+																"properties": {
+																	"type": {
+																		"type": "string",
+																		"const": "Polygon"
+																	},
+																	"coordinates": {
+																		"type": "array",
+																		"items": {
+																			"type": "array",
+																			"items": {
+																				"description": "[longitude, latitude]",
+																				"type": "array",
+																				"prefixItems": [
+																					{
+																						"type": "number"
+																					},
+																					{
+																						"type": "number"
+																					}
+																				]
+																			}
+																		}
+																	}
+																},
+																"required": [
+																	"type",
+																	"coordinates"
+																],
+																"additionalProperties": false
+															}
+														],
+														"type": "object"
+													},
+													"name": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													},
+													"properties": {
+														"type": "object",
+														"propertyNames": {
+															"type": "string"
+														},
+														"additionalProperties": {
+															"type": "string"
+														}
+													},
+													"color": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"strokeWidth": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"fillOpacity": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"position": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"layerId",
+													"geometry",
+													"name",
+													"description",
+													"properties",
+													"color",
+													"strokeWidth",
+													"fillOpacity",
+													"position",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"sources": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"layerId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"kind": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"sourceLabel": {
+														"type": "string"
+													},
+													"urlTemplate": {
+														"type": "string"
+													},
+													"attribution": {
+														"type": "string"
+													},
+													"defaultOpacity": {
+														"type": "number"
+													},
+													"defaultVisible": {
+														"type": "boolean"
+													},
+													"position": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"layerId",
+													"kind",
+													"name",
+													"sourceLabel",
+													"urlTemplate",
+													"attribution",
+													"defaultOpacity",
+													"defaultVisible",
+													"position",
+													"createdAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"links": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"layerId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"sourceKind": {
+														"type": "string"
+													},
+													"sourceFormat": {
+														"type": "string"
+													},
+													"sourceUrl": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"originalName": {
+														"type": "string"
+													},
+													"featureCount": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													},
+													"status": {
+														"type": "string"
+													},
+													"errorMessage": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"refreshedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"layerId",
+													"sourceKind",
+													"sourceFormat",
+													"sourceUrl",
+													"originalName",
+													"featureCount",
+													"status",
+													"errorMessage",
+													"refreshedAt",
+													"createdAt"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"layers",
+										"features",
+										"sources",
+										"links"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "createLayer",
+				"summary": "Create a layer.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
+									},
+									"parentLayerId": {
+										"anyOf": [
+											{
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"color": {
+										"description": "`#rrggbb`, or null to inherit from the parent layer.",
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^#[0-9a-fA-F]{6}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"strokeWidth": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 20
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"fillOpacity": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 100
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"defaultVisible": {
+										"type": "boolean"
+									}
+								},
+								"required": [
+									"name"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"layer": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"parentLayerId": {
+													"anyOf": [
+														{
+															"type": "string",
+															"format": "uuid",
+															"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"name": {
+													"type": "string"
+												},
+												"position": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"color": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"strokeWidth": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"fillOpacity": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"defaultVisible": {
+													"type": "boolean"
+												},
+												"createdAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												},
+												"updatedAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												}
+											},
+											"required": [
+												"id",
+												"parentLayerId",
+												"name",
+												"position",
+												"color",
+												"strokeWidth",
+												"fillOpacity",
+												"defaultVisible",
+												"createdAt",
+												"updatedAt"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"layer"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/positions": {
+			"get": {
+				"operationId": "positions",
+				"summary": "The last position of each Asset.",
+				"tags": [
+					"positions"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"positions:read"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"positions": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"lat": {
+														"type": "number"
+													},
+													"lon": {
+														"type": "number"
+													},
+													"heading": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"speed": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"assetName": {
+														"type": "string"
+													},
+													"assetTypeName": {
+														"type": "string"
+													},
+													"accuracy": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"lastCapturedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"assetId",
+													"lat",
+													"lon",
+													"heading",
+													"speed",
+													"assetName",
+													"assetTypeName",
+													"accuracy",
+													"lastCapturedAt"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"positions"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/positions/history": {
+			"get": {
+				"operationId": "positionHistory",
+				"summary": "One Asset's trail over a window.",
+				"tags": [
+					"positions"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"positions:read"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "query",
+						"name": "assetId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "query",
+						"name": "since",
+						"schema": {
+							"type": "string",
+							"format": "date-time",
+							"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+						},
+						"required": true
+					},
+					{
+						"in": "query",
+						"name": "until",
+						"schema": {
+							"type": "string",
+							"format": "date-time",
+							"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"points": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"lat": {
+														"type": "number"
+													},
+													"lon": {
+														"type": "number"
+													},
+													"heading": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"speed": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"capturedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"assetId",
+													"lat",
+													"lon",
+													"heading",
+													"speed",
+													"capturedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"truncated": {
+											"description": "Some points of the window were left out.",
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"points",
+										"truncated"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/pois": {
+			"get": {
+				"operationId": "pois",
+				"summary": "POIs and their types.",
+				"tags": [
+					"places"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"places:read"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"pois": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"poiTypeId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"lat": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"lon": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"address": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"dangerous": {
+														"type": "boolean"
+													},
+													"temporary": {
+														"type": "boolean"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"poiTypeId",
+													"lat",
+													"lon",
+													"address",
+													"dangerous",
+													"temporary",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"types": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"icon": {
+														"type": "string"
+													},
+													"color": {
+														"type": "string"
+													},
+													"dangerous": {
+														"type": "boolean"
+													},
+													"position": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"icon",
+													"color",
+													"dangerous",
+													"position"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"pois",
+										"types"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/zones": {
+			"get": {
+				"operationId": "zones",
+				"summary": "Zones and their types.",
+				"tags": [
+					"places"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"places:read"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"zones": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"type": {
+														"type": "string"
+													},
+													"zoneTypeId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"geometry": {
+														"type": "object",
+														"properties": {
+															"type": {
+																"type": "string",
+																"const": "Polygon"
+															},
+															"coordinates": {
+																"type": "array",
+																"items": {
+																	"type": "array",
+																	"items": {
+																		"description": "[longitude, latitude]",
+																		"type": "array",
+																		"prefixItems": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "number"
+																			}
+																		]
+																	}
+																}
+															}
+														},
+														"required": [
+															"type",
+															"coordinates"
+														],
+														"additionalProperties": false
+													},
+													"status": {
+														"type": "string"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"type",
+													"zoneTypeId",
+													"geometry",
+													"status",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"types": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"strokeColor": {
+														"type": "string"
+													},
+													"strokeStyle": {
+														"type": "string"
+													},
+													"strokeWidth": {
+														"type": "number"
+													},
+													"fillColor": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"defaultKind": {
+														"type": "string"
+													},
+													"position": {
+														"type": "integer",
+														"minimum": -9007199254740991,
+														"maximum": 9007199254740991
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"strokeColor",
+													"strokeStyle",
+													"strokeWidth",
+													"fillColor",
+													"defaultKind",
+													"position"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"zones",
+										"types"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layers/{layerId}": {
+			"patch": {
+				"operationId": "updateLayer",
+				"summary": "Change or move a layer: the fields sent.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "layerId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
+									},
+									"color": {
+										"description": "`#rrggbb`, or null to inherit from the parent layer.",
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^#[0-9a-fA-F]{6}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"strokeWidth": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 20
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"fillOpacity": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 100
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"defaultVisible": {
+										"type": "boolean"
+									},
+									"parentLayerId": {
+										"description": "Moves the layer under this one, or to the root with null.",
+										"anyOf": [
+											{
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"index": {
+										"description": "Rank among its sibling layers, from 0. Omitted with a move: last.",
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 9007199254740991
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"layer": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"parentLayerId": {
+													"anyOf": [
+														{
+															"type": "string",
+															"format": "uuid",
+															"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"name": {
+													"type": "string"
+												},
+												"position": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"color": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"strokeWidth": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"fillOpacity": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"defaultVisible": {
+													"type": "boolean"
+												},
+												"createdAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												},
+												"updatedAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												}
+											},
+											"required": [
+												"id",
+												"parentLayerId",
+												"name",
+												"position",
+												"color",
+												"strokeWidth",
+												"fillOpacity",
+												"defaultVisible",
+												"createdAt",
+												"updatedAt"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"layer"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteLayer",
+				"summary": "Delete a layer and all it holds.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "layerId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"deleted": {
+											"description": "What went with the layer: its sub-layers, objects and sources.",
+											"type": "object",
+											"properties": {
+												"layers": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"features": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"sources": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												}
+											},
+											"required": [
+												"layers",
+												"features",
+												"sources"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"deleted"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layers/{layerId}/features": {
+			"post": {
+				"operationId": "createFeature",
+				"summary": "Add an object to a layer.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "layerId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"geometry": {
+										"oneOf": [
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "Point"
+													},
+													"coordinates": {
+														"description": "[longitude, latitude]",
+														"type": "array",
+														"prefixItems": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "number"
+															}
+														]
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "LineString"
+													},
+													"coordinates": {
+														"type": "array",
+														"items": {
+															"description": "[longitude, latitude]",
+															"type": "array",
+															"prefixItems": [
+																{
+																	"type": "number"
+																},
+																{
+																	"type": "number"
+																}
+															]
+														}
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "Polygon"
+													},
+													"coordinates": {
+														"type": "array",
+														"items": {
+															"type": "array",
+															"items": {
+																"description": "[longitude, latitude]",
+																"type": "array",
+																"prefixItems": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "number"
+																	}
+																]
+															}
+														}
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											}
+										],
+										"type": "object"
+									},
+									"name": {
+										"type": "string",
+										"maxLength": 200
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 10000
+									},
+									"properties": {
+										"type": "object",
+										"propertyNames": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 100
+										},
+										"additionalProperties": {
+											"type": "string",
+											"maxLength": 1000
+										}
+									},
+									"color": {
+										"description": "`#rrggbb`, or null to inherit from the parent layer.",
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^#[0-9a-fA-F]{6}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"strokeWidth": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 20
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"fillOpacity": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 100
+											},
+											{
+												"type": "null"
+											}
+										]
+									}
+								},
+								"required": [
+									"geometry"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"feature": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"layerId": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"geometry": {
+													"oneOf": [
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "Point"
+																},
+																"coordinates": {
+																	"description": "[longitude, latitude]",
+																	"type": "array",
+																	"prefixItems": [
+																		{
+																			"type": "number"
+																		},
+																		{
+																			"type": "number"
+																		}
+																	]
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "LineString"
+																},
+																"coordinates": {
+																	"type": "array",
+																	"items": {
+																		"description": "[longitude, latitude]",
+																		"type": "array",
+																		"prefixItems": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "number"
+																			}
+																		]
+																	}
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "Polygon"
+																},
+																"coordinates": {
+																	"type": "array",
+																	"items": {
+																		"type": "array",
+																		"items": {
+																			"description": "[longitude, latitude]",
+																			"type": "array",
+																			"prefixItems": [
+																				{
+																					"type": "number"
+																				},
+																				{
+																					"type": "number"
+																				}
+																			]
+																		}
+																	}
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														}
+													],
+													"type": "object"
+												},
+												"name": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"properties": {
+													"type": "object",
+													"propertyNames": {
+														"type": "string"
+													},
+													"additionalProperties": {
+														"type": "string"
+													}
+												},
+												"color": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"strokeWidth": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"fillOpacity": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"position": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"createdAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												},
+												"updatedAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												}
+											},
+											"required": [
+												"id",
+												"layerId",
+												"geometry",
+												"name",
+												"description",
+												"properties",
+												"color",
+												"strokeWidth",
+												"fillOpacity",
+												"position",
+												"createdAt",
+												"updatedAt"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"feature"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layers/{layerId}/features/{featureId}": {
+			"patch": {
+				"operationId": "updateFeature",
+				"summary": "Change an object: the fields sent.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "layerId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "featureId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"geometry": {
+										"oneOf": [
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "Point"
+													},
+													"coordinates": {
+														"description": "[longitude, latitude]",
+														"type": "array",
+														"prefixItems": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "number"
+															}
+														]
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "LineString"
+													},
+													"coordinates": {
+														"type": "array",
+														"items": {
+															"description": "[longitude, latitude]",
+															"type": "array",
+															"prefixItems": [
+																{
+																	"type": "number"
+																},
+																{
+																	"type": "number"
+																}
+															]
+														}
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "Polygon"
+													},
+													"coordinates": {
+														"type": "array",
+														"items": {
+															"type": "array",
+															"items": {
+																"description": "[longitude, latitude]",
+																"type": "array",
+																"prefixItems": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "number"
+																	}
+																]
+															}
+														}
+													}
+												},
+												"required": [
+													"type",
+													"coordinates"
+												]
+											}
+										],
+										"type": "object"
+									},
+									"name": {
+										"type": "string",
+										"maxLength": 200
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 10000
+									},
+									"properties": {
+										"type": "object",
+										"propertyNames": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 100
+										},
+										"additionalProperties": {
+											"type": "string",
+											"maxLength": 1000
+										}
+									},
+									"color": {
+										"description": "`#rrggbb`, or null to inherit from the parent layer.",
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^#[0-9a-fA-F]{6}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"strokeWidth": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 20
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"fillOpacity": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 100
+											},
+											{
+												"type": "null"
+											}
+										]
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"feature": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"layerId": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"geometry": {
+													"oneOf": [
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "Point"
+																},
+																"coordinates": {
+																	"description": "[longitude, latitude]",
+																	"type": "array",
+																	"prefixItems": [
+																		{
+																			"type": "number"
+																		},
+																		{
+																			"type": "number"
+																		}
+																	]
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "LineString"
+																},
+																"coordinates": {
+																	"type": "array",
+																	"items": {
+																		"description": "[longitude, latitude]",
+																		"type": "array",
+																		"prefixItems": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "number"
+																			}
+																		]
+																	}
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": {
+																	"type": "string",
+																	"const": "Polygon"
+																},
+																"coordinates": {
+																	"type": "array",
+																	"items": {
+																		"type": "array",
+																		"items": {
+																			"description": "[longitude, latitude]",
+																			"type": "array",
+																			"prefixItems": [
+																				{
+																					"type": "number"
+																				},
+																				{
+																					"type": "number"
+																				}
+																			]
+																		}
+																	}
+																}
+															},
+															"required": [
+																"type",
+																"coordinates"
+															],
+															"additionalProperties": false
+														}
+													],
+													"type": "object"
+												},
+												"name": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"properties": {
+													"type": "object",
+													"propertyNames": {
+														"type": "string"
+													},
+													"additionalProperties": {
+														"type": "string"
+													}
+												},
+												"color": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"strokeWidth": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"fillOpacity": {
+													"anyOf": [
+														{
+															"type": "number"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"position": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"createdAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												},
+												"updatedAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+												}
+											},
+											"required": [
+												"id",
+												"layerId",
+												"geometry",
+												"name",
+												"description",
+												"properties",
+												"color",
+												"strokeWidth",
+												"fillOpacity",
+												"position",
+												"createdAt",
+												"updatedAt"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"feature"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteFeature",
+				"summary": "Delete an object.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "layerId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "featureId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"deleted": {
+											"type": "object",
+											"properties": {
+												"featureId": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												}
+											},
+											"required": [
+												"featureId"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"deleted"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layer-imports/{stageId}/commit": {
+			"post": {
+				"operationId": "commitImport",
+				"summary": "Write a sent file into a layer.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "stageId",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"layerId": {
+										"description": "Add the objects to this layer.",
+										"type": "string",
+										"format": "uuid",
+										"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+									},
+									"name": {
+										"description": "Or create a layer with this name.",
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
+									},
+									"parentLayerId": {
+										"anyOf": [
+											{
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"perimeterOnly": {
+										"description": "Keep only the objects inside the Operation's perimeter.",
+										"default": false,
+										"type": "boolean"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"result": {
+											"oneOf": [
+												{
+													"type": "object",
+													"properties": {
+														"kind": {
+															"type": "string",
+															"const": "features"
+														},
+														"layerId": {
+															"type": "string",
+															"format": "uuid",
+															"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+														},
+														"created": {
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														},
+														"skipped": {
+															"description": "Objects left out: invalid geometry.",
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"kind",
+														"layerId",
+														"created",
+														"skipped"
+													],
+													"additionalProperties": false
+												},
+												{
+													"type": "object",
+													"properties": {
+														"kind": {
+															"type": "string",
+															"const": "linked"
+														},
+														"layerId": {
+															"type": "string",
+															"format": "uuid",
+															"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+														},
+														"status": {
+															"description": "Read the layer links to follow it.",
+															"type": "string",
+															"const": "running"
+														}
+													},
+													"required": [
+														"kind",
+														"layerId",
+														"status"
+													],
+													"additionalProperties": false
+												}
+											],
+											"type": "object"
+										}
+									},
+									"required": [
+										"result"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-operations/{id}/state": {
+			"get": {
+				"operationId": "trainingOperationState",
+				"summary": "What the person does in the Operation, read in one call.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"operation": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"status": {
+													"type": "string",
+													"enum": [
+														"PREPARING",
+														"ACTIVE",
+														"CLOSED"
+													]
+												}
+											},
+											"required": [
+												"id",
+												"status"
+											],
+											"additionalProperties": false
+										},
+										"statuses": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"code": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"label": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"color": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"code",
+													"label",
+													"color"
+												],
+												"additionalProperties": false
+											}
+										},
+										"assets": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"teamId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"statusId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"position": {
+														"description": "The last position, null before the first one.",
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"lat": {
+																		"type": "number"
+																	},
+																	"lon": {
+																		"type": "number"
+																	},
+																	"accuracy": {
+																		"anyOf": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "null"
+																			}
+																		]
+																	},
+																	"capturedAt": {
+																		"type": "string",
+																		"format": "date-time",
+																		"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+																	}
+																},
+																"required": [
+																	"lat",
+																	"lon",
+																	"accuracy",
+																	"capturedAt"
+																],
+																"additionalProperties": false
+															},
+															{
+																"type": "null"
+															}
+														]
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"teamId",
+													"statusId",
+													"position"
+												],
+												"additionalProperties": false
+											}
+										},
+										"dispatches": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"poiId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"targetAssetId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"startedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"acknowledgedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"arrivedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"route": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"status": {
+																		"type": "string"
+																	},
+																	"geometry": {},
+																	"durationSeconds": {
+																		"anyOf": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "null"
+																			}
+																		]
+																	},
+																	"distanceMeters": {
+																		"anyOf": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "null"
+																			}
+																		]
+																	}
+																},
+																"required": [
+																	"status",
+																	"geometry",
+																	"durationSeconds",
+																	"distanceMeters"
+																],
+																"additionalProperties": false
+															},
+															{
+																"type": "null"
+															}
+														]
+													}
+												},
+												"required": [
+													"id",
+													"assetId",
+													"poiId",
+													"targetAssetId",
+													"startedAt",
+													"acknowledgedAt",
+													"arrivedAt",
+													"route"
+												],
+												"additionalProperties": false
+											}
+										},
+										"tours": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"stops": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"id": {
+																	"type": "string",
+																	"format": "uuid",
+																	"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+																},
+																"poiId": {
+																	"type": "string",
+																	"format": "uuid",
+																	"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+																},
+																"rank": {
+																	"type": "number"
+																}
+															},
+															"required": [
+																"id",
+																"poiId",
+																"rank"
+															],
+															"additionalProperties": false
+														}
+													}
+												},
+												"required": [
+													"assetId",
+													"stops"
+												],
+												"additionalProperties": false
+											}
+										},
+										"alerts": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"userId": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"cause": {
+														"type": "string"
+													},
+													"state": {
+														"type": "string"
+													},
+													"openedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"acknowledgedAt": {
+														"description": "When the person took it in charge.",
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"acknowledgedBy": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"closedAt": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													}
+												},
+												"required": [
+													"id",
+													"assetId",
+													"userId",
+													"cause",
+													"state",
+													"openedAt",
+													"acknowledgedAt",
+													"acknowledgedBy",
+													"closedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"messages": {
+											"description": "The last 100 Messages, newest first.",
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"authorId": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"targetType": {
+														"type": "string"
+													},
+													"targetTeamId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"targetAssetId": {
+														"anyOf": [
+															{
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"text": {
+														"type": "string"
+													},
+													"urgent": {
+														"type": "boolean"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"authorId",
+													"targetType",
+													"targetTeamId",
+													"targetAssetId",
+													"text",
+													"urgent",
+													"createdAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"pois": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"poiTypeId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"lat": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"lon": {
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"address": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "null"
+															}
+														]
+													},
+													"dangerous": {
+														"type": "boolean"
+													},
+													"temporary": {
+														"type": "boolean"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"poiTypeId",
+													"lat",
+													"lon",
+													"address",
+													"dangerous",
+													"temporary",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"zones": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"type": {
+														"type": "string"
+													},
+													"zoneTypeId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"geometry": {
+														"type": "object",
+														"properties": {
+															"type": {
+																"type": "string",
+																"const": "Polygon"
+															},
+															"coordinates": {
+																"type": "array",
+																"items": {
+																	"type": "array",
+																	"items": {
+																		"description": "[longitude, latitude]",
+																		"type": "array",
+																		"prefixItems": [
+																			{
+																				"type": "number"
+																			},
+																			{
+																				"type": "number"
+																			}
+																		]
+																	}
+																}
+															}
+														},
+														"required": [
+															"type",
+															"coordinates"
+														],
+														"additionalProperties": false
+													},
+													"status": {
+														"type": "string"
+													},
+													"createdAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													},
+													"updatedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"type",
+													"zoneTypeId",
+													"geometry",
+													"status",
+													"createdAt",
+													"updatedAt"
+												],
+												"additionalProperties": false
+											}
+										},
+										"layers": {
+											"type": "object",
+											"properties": {
+												"layers": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															"parentLayerId": {
+																"anyOf": [
+																	{
+																		"type": "string",
+																		"format": "uuid",
+																		"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"name": {
+																"type": "string"
+															},
+															"position": {
+																"type": "integer",
+																"minimum": -9007199254740991,
+																"maximum": 9007199254740991
+															},
+															"color": {
+																"anyOf": [
+																	{
+																		"type": "string"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"strokeWidth": {
+																"anyOf": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"fillOpacity": {
+																"anyOf": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"defaultVisible": {
+																"type": "boolean"
+															},
+															"createdAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															"updatedAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															}
+														},
+														"required": [
+															"id",
+															"parentLayerId",
+															"name",
+															"position",
+															"color",
+															"strokeWidth",
+															"fillOpacity",
+															"defaultVisible",
+															"createdAt",
+															"updatedAt"
+														],
+														"additionalProperties": false
+													}
+												},
+												"features": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															"layerId": {
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															"geometry": {
+																"oneOf": [
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "Point"
+																			},
+																			"coordinates": {
+																				"description": "[longitude, latitude]",
+																				"type": "array",
+																				"prefixItems": [
+																					{
+																						"type": "number"
+																					},
+																					{
+																						"type": "number"
+																					}
+																				]
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		],
+																		"additionalProperties": false
+																	},
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "LineString"
+																			},
+																			"coordinates": {
+																				"type": "array",
+																				"items": {
+																					"description": "[longitude, latitude]",
+																					"type": "array",
+																					"prefixItems": [
+																						{
+																							"type": "number"
+																						},
+																						{
+																							"type": "number"
+																						}
+																					]
+																				}
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		],
+																		"additionalProperties": false
+																	},
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "Polygon"
+																			},
+																			"coordinates": {
+																				"type": "array",
+																				"items": {
+																					"type": "array",
+																					"items": {
+																						"description": "[longitude, latitude]",
+																						"type": "array",
+																						"prefixItems": [
+																							{
+																								"type": "number"
+																							},
+																							{
+																								"type": "number"
+																							}
+																						]
+																					}
+																				}
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		],
+																		"additionalProperties": false
+																	}
+																],
+																"type": "object"
+															},
+															"name": {
+																"type": "string"
+															},
+															"description": {
+																"type": "string"
+															},
+															"properties": {
+																"type": "object",
+																"propertyNames": {
+																	"type": "string"
+																},
+																"additionalProperties": {
+																	"type": "string"
+																}
+															},
+															"color": {
+																"anyOf": [
+																	{
+																		"type": "string"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"strokeWidth": {
+																"anyOf": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"fillOpacity": {
+																"anyOf": [
+																	{
+																		"type": "number"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"position": {
+																"type": "integer",
+																"minimum": -9007199254740991,
+																"maximum": 9007199254740991
+															},
+															"createdAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															},
+															"updatedAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															}
+														},
+														"required": [
+															"id",
+															"layerId",
+															"geometry",
+															"name",
+															"description",
+															"properties",
+															"color",
+															"strokeWidth",
+															"fillOpacity",
+															"position",
+															"createdAt",
+															"updatedAt"
+														],
+														"additionalProperties": false
+													}
+												},
+												"sources": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															"layerId": {
+																"anyOf": [
+																	{
+																		"type": "string",
+																		"format": "uuid",
+																		"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"kind": {
+																"type": "string"
+															},
+															"name": {
+																"type": "string"
+															},
+															"sourceLabel": {
+																"type": "string"
+															},
+															"urlTemplate": {
+																"type": "string"
+															},
+															"attribution": {
+																"type": "string"
+															},
+															"defaultOpacity": {
+																"type": "number"
+															},
+															"defaultVisible": {
+																"type": "boolean"
+															},
+															"position": {
+																"type": "integer",
+																"minimum": -9007199254740991,
+																"maximum": 9007199254740991
+															},
+															"createdAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															}
+														},
+														"required": [
+															"id",
+															"layerId",
+															"kind",
+															"name",
+															"sourceLabel",
+															"urlTemplate",
+															"attribution",
+															"defaultOpacity",
+															"defaultVisible",
+															"position",
+															"createdAt"
+														],
+														"additionalProperties": false
+													}
+												},
+												"links": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"layerId": {
+																"type": "string",
+																"format": "uuid",
+																"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+															},
+															"sourceKind": {
+																"type": "string"
+															},
+															"sourceFormat": {
+																"type": "string"
+															},
+															"sourceUrl": {
+																"anyOf": [
+																	{
+																		"type": "string"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"originalName": {
+																"type": "string"
+															},
+															"featureCount": {
+																"type": "integer",
+																"minimum": -9007199254740991,
+																"maximum": 9007199254740991
+															},
+															"status": {
+																"type": "string"
+															},
+															"errorMessage": {
+																"anyOf": [
+																	{
+																		"type": "string"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"refreshedAt": {
+																"anyOf": [
+																	{
+																		"type": "string",
+																		"format": "date-time",
+																		"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+																	},
+																	{
+																		"type": "null"
+																	}
+																]
+															},
+															"createdAt": {
+																"type": "string",
+																"format": "date-time",
+																"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+															}
+														},
+														"required": [
+															"layerId",
+															"sourceKind",
+															"sourceFormat",
+															"sourceUrl",
+															"originalName",
+															"featureCount",
+															"status",
+															"errorMessage",
+															"refreshedAt",
+															"createdAt"
+														],
+														"additionalProperties": false
+													}
+												}
+											},
+											"required": [
+												"layers",
+												"features",
+												"sources",
+												"links"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"operation",
+										"statuses",
+										"assets",
+										"dispatches",
+										"tours",
+										"alerts",
+										"messages",
+										"pois",
+										"zones",
+										"layers"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-operations/{id}/characters/{characterId}/actions": {
+			"post": {
+				"operationId": "actTrainingCharacter",
+				"summary": "Make a character act: one gesture of the App Terrain.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					},
+					{
+						"in": "path",
+						"name": "characterId",
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 100
+						},
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"action": {
+										"oneOf": [
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "positions"
+													},
+													"readings": {
+														"minItems": 1,
+														"maxItems": 100,
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"lat": {
+																	"type": "number",
+																	"minimum": -90,
+																	"maximum": 90
+																},
+																"lon": {
+																	"type": "number",
+																	"minimum": -180,
+																	"maximum": 180
+																},
+																"accuracy": {
+																	"description": "In meters.",
+																	"type": "number",
+																	"minimum": 0.01,
+																	"maximum": 50000
+																},
+																"heading": {
+																	"type": "number",
+																	"minimum": 0,
+																	"maximum": 360
+																},
+																"speed": {
+																	"description": "In meters per second.",
+																	"type": "number",
+																	"minimum": 0,
+																	"maximum": 150
+																},
+																"batteryLevel": {
+																	"type": "integer",
+																	"minimum": 0,
+																	"maximum": 100
+																},
+																"capturedAt": {
+																	"description": "When the position was taken; may be in the past.",
+																	"type": "string",
+																	"format": "date-time",
+																	"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+																}
+															},
+															"required": [
+																"lat",
+																"lon",
+																"accuracy",
+																"capturedAt"
+															]
+														}
+													}
+												},
+												"required": [
+													"type",
+													"readings"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "message"
+													},
+													"text": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 10000
+													},
+													"to": {
+														"description": "The whole Operation, a Team or an asset.",
+														"type": "string",
+														"enum": [
+															"operation",
+															"team",
+															"asset"
+														]
+													},
+													"teamId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"assetId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"urgent": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"type",
+													"text",
+													"to"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "raiseSos"
+													}
+												},
+												"required": [
+													"type"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "liftSos"
+													},
+													"alertId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"alertId"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "setStatus"
+													},
+													"statusId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"statusId"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "acceptDispatch"
+													},
+													"dispatchId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"dispatchId"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "arrive"
+													},
+													"dispatchId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"dispatchId"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "startSoloOuting"
+													},
+													"plannedDurationMinutes": {
+														"type": "integer",
+														"minimum": 1,
+														"maximum": 1440
+													},
+													"checkInIntervalMinutes": {
+														"type": "integer",
+														"minimum": 1,
+														"maximum": 1440
+													}
+												},
+												"required": [
+													"type",
+													"plannedDurationMinutes"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "checkIn"
+													},
+													"soloOutingId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"soloOutingId"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string",
+														"const": "endSoloOuting"
+													},
+													"soloOutingId": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													}
+												},
+												"required": [
+													"type",
+													"soloOutingId"
+												]
+											}
+										],
+										"type": "object"
+									}
+								},
+								"required": [
+									"action"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"description": "The message, alert or solo outing created; null for the other gestures.",
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "null"
+												}
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.CONFLICT"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-operations/{id}/close": {
+			"post": {
+				"operationId": "closeTrainingOperation",
+				"summary": "Close a training Operation.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"const": "CLOSED"
+										}
+									},
+									"required": [
+										"status"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-operations/{id}": {
+			"delete": {
+				"operationId": "deleteTrainingOperation",
+				"summary": "Delete a training Operation and its characters.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+						},
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"deleted": {
+											"type": "boolean",
+											"const": true
+										}
+									},
+									"required": [
+										"deleted"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-organizations": {
+			"get": {
+				"operationId": "trainingOrganizations",
+				"summary": "The Organizations where the person may create a training Operation.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"organizations": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"name": {
+														"type": "string"
+													},
+													"tag": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"id",
+													"name",
+													"tag"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"organizations"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/training-operations": {
+			"post": {
+				"operationId": "createTrainingOperation",
+				"summary": "Create an open training Operation, its content and its characters.",
+				"tags": [
+					"training"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"training:write"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"organizationId": {
+										"type": "string",
+										"format": "uuid",
+										"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+									},
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
+									},
+									"settings": {
+										"type": "object",
+										"properties": {
+											"sosEnabled": {
+												"type": "boolean"
+											},
+											"fieldRepliesEnabled": {
+												"type": "boolean"
+											},
+											"soloOutingEnabled": {
+												"type": "boolean"
+											}
+										}
+									},
+									"assetTypes": {
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"profile": {
+													"type": "string",
+													"enum": [
+														"pedestrian",
+														"vehicle",
+														"heavy_vehicle",
+														"nautical",
+														"aerial"
+													]
+												},
+												"icon": {
+													"description": "An icon of the App Coordination.",
+													"type": "string",
+													"enum": [
+														"Truck",
+														"Car",
+														"CarFront",
+														"Ambulance",
+														"Bus",
+														"Bike",
+														"Forklift",
+														"Container",
+														"Ship",
+														"Sailboat",
+														"Anchor",
+														"Plane",
+														"Rocket",
+														"Footprints",
+														"User",
+														"Users",
+														"PersonStanding",
+														"Siren",
+														"Cross",
+														"Hospital",
+														"HeartPulse",
+														"Stethoscope",
+														"Shield",
+														"ShieldAlert",
+														"ShieldCheck",
+														"AlertTriangle",
+														"Flame",
+														"Skull",
+														"Biohazard",
+														"Octagon",
+														"CircleAlert",
+														"Flag",
+														"Tent",
+														"Home",
+														"Building",
+														"Building2",
+														"Warehouse",
+														"ParkingCircle",
+														"MapPin",
+														"Mountain",
+														"TreePine",
+														"Trees",
+														"Wind",
+														"CloudRain",
+														"Waves",
+														"Radio",
+														"Antenna",
+														"PhoneCall",
+														"Bell",
+														"Wrench",
+														"Zap",
+														"Fuel",
+														"Droplet",
+														"Droplets",
+														"Navigation",
+														"Compass",
+														"Dog",
+														"PawPrint",
+														"Bird",
+														"Fish",
+														"TrainFront",
+														"TramFront",
+														"Tractor",
+														"Caravan",
+														"Package",
+														"Boxes",
+														"Construction",
+														"TrafficCone",
+														"HardHat",
+														"Hammer",
+														"Axe",
+														"Shovel",
+														"Binoculars",
+														"Camera",
+														"Video",
+														"Megaphone",
+														"Flashlight",
+														"Satellite",
+														"Wifi",
+														"BriefcaseMedical",
+														"Pill",
+														"Syringe",
+														"Thermometer",
+														"Key",
+														"Lock",
+														"Sun",
+														"Snowflake",
+														"Moon",
+														"Umbrella",
+														"School",
+														"Store",
+														"Factory",
+														"Landmark",
+														"DoorOpen",
+														"Bed",
+														"LifeBuoy",
+														"Eye",
+														"Crosshair",
+														"Target",
+														"Milestone",
+														"Signpost",
+														"Route",
+														"Map",
+														"TowerControl",
+														"Battery",
+														"BatteryLow",
+														"Utensils",
+														"Coffee",
+														"FireExtinguisher",
+														"Bandage",
+														"HeartHandshake",
+														"IvBag",
+														"Whistle",
+														"PersonSwimming",
+														"PersonWheelchair",
+														"FireHydrant",
+														"FlagTriangleRight",
+														"FlagTriangleLeft",
+														"FlagSquare",
+														"FlagSwallowtail",
+														"PackageOpen",
+														"Package2",
+														"Toolbox",
+														"HandTruck",
+														"Plug",
+														"Fence",
+														"Toilet",
+														"ShowerHead",
+														"Trash2",
+														"Crane",
+														"Van",
+														"Motorbike",
+														"Scooter",
+														"Trailer",
+														"OffRoadCar",
+														"Firetruck",
+														"Bulldozer",
+														"Quad",
+														"HeavyTruck",
+														"Kayak",
+														"ShipCargo",
+														"ShipWheel",
+														"Lighthouse",
+														"Speedboat",
+														"JetSki",
+														"InflatableBoat",
+														"Helicopter",
+														"Drone",
+														"PlaneTakeoff",
+														"PlaneLanding",
+														"HotAirBalloon",
+														"Helipad",
+														"Parachute",
+														"MountainSnow",
+														"CableCar",
+														"Pickaxe",
+														"Backpack",
+														"HikingStick",
+														"PersonWalking",
+														"TentTree",
+														"TreeDeciduous",
+														"Volcano",
+														"Bridge",
+														"CloudSnow",
+														"CloudLightning",
+														"Circle",
+														"Square",
+														"Triangle",
+														"Diamond",
+														"Pentagon",
+														"Hexagon",
+														"Star",
+														"Heart",
+														"Plus",
+														"X",
+														"Check",
+														"Ban",
+														"Info",
+														"CircleQuestionMark",
+														"Smoke",
+														"LogPile",
+														"UtilityPole",
+														"Nest",
+														"GlassWater",
+														"UTurn",
+														"FingerprintPattern",
+														"HouseCrack",
+														"Defibrillator",
+														"Stretcher",
+														"BoneFracture",
+														"Sos",
+														"Ladder",
+														"Ear",
+														"HandStop",
+														"ScubaDiving",
+														"Buoy",
+														"Cave",
+														"Snowmobile",
+														"Snowboarding",
+														"Windsock",
+														"Campfire",
+														"Chainsaw",
+														"WaterTank",
+														"RoadGate",
+														"Sprout",
+														"Mushroom",
+														"Deer",
+														"Horse",
+														"Pig",
+														"Rabbit",
+														"Squirrel",
+														"Bat",
+														"Butterfly",
+														"Turtle",
+														"Feather",
+														"FinishFlag",
+														"PersonRunning",
+														"PersonCycling",
+														"Timer",
+														"Music",
+														"Ticket",
+														"Flood",
+														"Dam",
+														"Church",
+														"Castle",
+														"Baby",
+														"Soup",
+														"Shirt",
+														"ShoppingBasket",
+														"Excavator",
+														"WindTurbine",
+														"SolarPanel",
+														"RadioTower",
+														"Cctv",
+														"WifiOff",
+														"Faucet",
+														"Pipeline",
+														"Drill",
+														"Barrel"
+													]
+												}
+											},
+											"required": [
+												"key",
+												"name",
+												"profile",
+												"icon"
+											]
+										}
+									},
+									"poiTypes": {
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"icon": {
+													"description": "An icon of the App Coordination.",
+													"type": "string",
+													"enum": [
+														"Truck",
+														"Car",
+														"CarFront",
+														"Ambulance",
+														"Bus",
+														"Bike",
+														"Forklift",
+														"Container",
+														"Ship",
+														"Sailboat",
+														"Anchor",
+														"Plane",
+														"Rocket",
+														"Footprints",
+														"User",
+														"Users",
+														"PersonStanding",
+														"Siren",
+														"Cross",
+														"Hospital",
+														"HeartPulse",
+														"Stethoscope",
+														"Shield",
+														"ShieldAlert",
+														"ShieldCheck",
+														"AlertTriangle",
+														"Flame",
+														"Skull",
+														"Biohazard",
+														"Octagon",
+														"CircleAlert",
+														"Flag",
+														"Tent",
+														"Home",
+														"Building",
+														"Building2",
+														"Warehouse",
+														"ParkingCircle",
+														"MapPin",
+														"Mountain",
+														"TreePine",
+														"Trees",
+														"Wind",
+														"CloudRain",
+														"Waves",
+														"Radio",
+														"Antenna",
+														"PhoneCall",
+														"Bell",
+														"Wrench",
+														"Zap",
+														"Fuel",
+														"Droplet",
+														"Droplets",
+														"Navigation",
+														"Compass",
+														"Dog",
+														"PawPrint",
+														"Bird",
+														"Fish",
+														"TrainFront",
+														"TramFront",
+														"Tractor",
+														"Caravan",
+														"Package",
+														"Boxes",
+														"Construction",
+														"TrafficCone",
+														"HardHat",
+														"Hammer",
+														"Axe",
+														"Shovel",
+														"Binoculars",
+														"Camera",
+														"Video",
+														"Megaphone",
+														"Flashlight",
+														"Satellite",
+														"Wifi",
+														"BriefcaseMedical",
+														"Pill",
+														"Syringe",
+														"Thermometer",
+														"Key",
+														"Lock",
+														"Sun",
+														"Snowflake",
+														"Moon",
+														"Umbrella",
+														"School",
+														"Store",
+														"Factory",
+														"Landmark",
+														"DoorOpen",
+														"Bed",
+														"LifeBuoy",
+														"Eye",
+														"Crosshair",
+														"Target",
+														"Milestone",
+														"Signpost",
+														"Route",
+														"Map",
+														"TowerControl",
+														"Battery",
+														"BatteryLow",
+														"Utensils",
+														"Coffee",
+														"FireExtinguisher",
+														"Bandage",
+														"HeartHandshake",
+														"IvBag",
+														"Whistle",
+														"PersonSwimming",
+														"PersonWheelchair",
+														"FireHydrant",
+														"FlagTriangleRight",
+														"FlagTriangleLeft",
+														"FlagSquare",
+														"FlagSwallowtail",
+														"PackageOpen",
+														"Package2",
+														"Toolbox",
+														"HandTruck",
+														"Plug",
+														"Fence",
+														"Toilet",
+														"ShowerHead",
+														"Trash2",
+														"Crane",
+														"Van",
+														"Motorbike",
+														"Scooter",
+														"Trailer",
+														"OffRoadCar",
+														"Firetruck",
+														"Bulldozer",
+														"Quad",
+														"HeavyTruck",
+														"Kayak",
+														"ShipCargo",
+														"ShipWheel",
+														"Lighthouse",
+														"Speedboat",
+														"JetSki",
+														"InflatableBoat",
+														"Helicopter",
+														"Drone",
+														"PlaneTakeoff",
+														"PlaneLanding",
+														"HotAirBalloon",
+														"Helipad",
+														"Parachute",
+														"MountainSnow",
+														"CableCar",
+														"Pickaxe",
+														"Backpack",
+														"HikingStick",
+														"PersonWalking",
+														"TentTree",
+														"TreeDeciduous",
+														"Volcano",
+														"Bridge",
+														"CloudSnow",
+														"CloudLightning",
+														"Circle",
+														"Square",
+														"Triangle",
+														"Diamond",
+														"Pentagon",
+														"Hexagon",
+														"Star",
+														"Heart",
+														"Plus",
+														"X",
+														"Check",
+														"Ban",
+														"Info",
+														"CircleQuestionMark",
+														"Smoke",
+														"LogPile",
+														"UtilityPole",
+														"Nest",
+														"GlassWater",
+														"UTurn",
+														"FingerprintPattern",
+														"HouseCrack",
+														"Defibrillator",
+														"Stretcher",
+														"BoneFracture",
+														"Sos",
+														"Ladder",
+														"Ear",
+														"HandStop",
+														"ScubaDiving",
+														"Buoy",
+														"Cave",
+														"Snowmobile",
+														"Snowboarding",
+														"Windsock",
+														"Campfire",
+														"Chainsaw",
+														"WaterTank",
+														"RoadGate",
+														"Sprout",
+														"Mushroom",
+														"Deer",
+														"Horse",
+														"Pig",
+														"Rabbit",
+														"Squirrel",
+														"Bat",
+														"Butterfly",
+														"Turtle",
+														"Feather",
+														"FinishFlag",
+														"PersonRunning",
+														"PersonCycling",
+														"Timer",
+														"Music",
+														"Ticket",
+														"Flood",
+														"Dam",
+														"Church",
+														"Castle",
+														"Baby",
+														"Soup",
+														"Shirt",
+														"ShoppingBasket",
+														"Excavator",
+														"WindTurbine",
+														"SolarPanel",
+														"RadioTower",
+														"Cctv",
+														"WifiOff",
+														"Faucet",
+														"Pipeline",
+														"Drill",
+														"Barrel"
+													]
+												},
+												"color": {
+													"type": "string",
+													"pattern": "^#[0-9a-fA-F]{6}$"
+												},
+												"dangerous": {
+													"type": "boolean"
+												}
+											},
+											"required": [
+												"key",
+												"name",
+												"icon",
+												"color"
+											]
+										}
+									},
+									"zoneTypes": {
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"strokeColor": {
+													"type": "string",
+													"pattern": "^#[0-9a-fA-F]{6}$"
+												},
+												"strokeStyle": {
+													"type": "string",
+													"enum": [
+														"solid",
+														"dashed"
+													]
+												},
+												"strokeWidth": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 20
+												},
+												"fillColor": {
+													"anyOf": [
+														{
+															"type": "string",
+															"pattern": "^#[0-9a-fA-F]{6}$"
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"defaultKind": {
+													"type": "string",
+													"enum": [
+														"interdite",
+														"information"
+													]
+												}
+											},
+											"required": [
+												"key",
+												"name",
+												"strokeColor",
+												"strokeStyle",
+												"strokeWidth"
+											]
+										}
+									},
+									"teams": {
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												}
+											},
+											"required": [
+												"key",
+												"name"
+											]
+										}
+									},
+									"assets": {
+										"maxItems": 100,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"type": {
+													"description": "The `key` of an asset type in this request.",
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"team": {
+													"description": "Omitted: the asset has no Team.",
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												}
+											},
+											"required": [
+												"key",
+												"name",
+												"type"
+											]
+										}
+									},
+									"pois": {
+										"maxItems": 500,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"type": {
+													"description": "The `key` of a POI type in this request.",
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"lat": {
+													"type": "number",
+													"minimum": -90,
+													"maximum": 90
+												},
+												"lon": {
+													"type": "number",
+													"minimum": -180,
+													"maximum": 180
+												},
+												"dangerous": {
+													"type": "boolean"
+												}
+											},
+											"required": [
+												"name",
+												"type",
+												"lat",
+												"lon"
+											]
+										}
+									},
+									"zones": {
+										"maxItems": 200,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"type": {
+													"description": "The `key` of a zone type in this request.",
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"kind": {
+													"type": "string",
+													"enum": [
+														"interdite",
+														"information"
+													]
+												},
+												"geometry": {
+													"type": "object",
+													"properties": {
+														"type": {
+															"type": "string",
+															"const": "Polygon"
+														},
+														"coordinates": {
+															"type": "array",
+															"items": {
+																"type": "array",
+																"items": {
+																	"description": "[longitude, latitude]",
+																	"type": "array",
+																	"prefixItems": [
+																		{
+																			"type": "number"
+																		},
+																		{
+																			"type": "number"
+																		}
+																	]
+																}
+															}
+														}
+													},
+													"required": [
+														"type",
+														"coordinates"
+													]
+												}
+											},
+											"required": [
+												"name",
+												"type",
+												"geometry"
+											]
+										}
+									},
+									"layers": {
+										"maxItems": 20,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"color": {
+													"type": "string",
+													"pattern": "^#[0-9a-fA-F]{6}$"
+												},
+												"features": {
+													"maxItems": 1000,
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"geometry": {
+																"oneOf": [
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "Point"
+																			},
+																			"coordinates": {
+																				"description": "[longitude, latitude]",
+																				"type": "array",
+																				"prefixItems": [
+																					{
+																						"type": "number"
+																					},
+																					{
+																						"type": "number"
+																					}
+																				]
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		]
+																	},
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "LineString"
+																			},
+																			"coordinates": {
+																				"type": "array",
+																				"items": {
+																					"description": "[longitude, latitude]",
+																					"type": "array",
+																					"prefixItems": [
+																						{
+																							"type": "number"
+																						},
+																						{
+																							"type": "number"
+																						}
+																					]
+																				}
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		]
+																	},
+																	{
+																		"type": "object",
+																		"properties": {
+																			"type": {
+																				"type": "string",
+																				"const": "Polygon"
+																			},
+																			"coordinates": {
+																				"type": "array",
+																				"items": {
+																					"type": "array",
+																					"items": {
+																						"description": "[longitude, latitude]",
+																						"type": "array",
+																						"prefixItems": [
+																							{
+																								"type": "number"
+																							},
+																							{
+																								"type": "number"
+																							}
+																						]
+																					}
+																				}
+																			}
+																		},
+																		"required": [
+																			"type",
+																			"coordinates"
+																		]
+																	}
+																],
+																"type": "object"
+															},
+															"name": {
+																"type": "string",
+																"maxLength": 200
+															},
+															"description": {
+																"type": "string",
+																"maxLength": 10000
+															},
+															"properties": {
+																"type": "object",
+																"propertyNames": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 100
+																},
+																"additionalProperties": {
+																	"type": "string",
+																	"maxLength": 1000
+																}
+															}
+														},
+														"required": [
+															"geometry"
+														]
+													}
+												}
+											},
+											"required": [
+												"name"
+											]
+										}
+									},
+									"characters": {
+										"maxItems": 20,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"key": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 200
+												},
+												"asset": {
+													"description": "The `key` of an asset in this request.",
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												}
+											},
+											"required": [
+												"key",
+												"name",
+												"asset"
+											]
+										}
+									}
+								},
+								"required": [
+									"organizationId",
+									"name"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"operation": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"format": "uuid",
+													"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+												},
+												"name": {
+													"type": "string"
+												},
+												"url": {
+													"description": "Where the person opens it in the App Coordination.",
+													"type": "string"
+												}
+											},
+											"required": [
+												"id",
+												"name",
+												"url"
+											],
+											"additionalProperties": false
+										},
+										"assetTypes": {
+											"description": "The id of each `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"poiTypes": {
+											"description": "The id of each `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"zoneTypes": {
+											"description": "The id of each `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"teams": {
+											"description": "The id of each `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"assets": {
+											"description": "The id of each `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"characters": {
+											"description": "The user id of each character `key`.",
+											"type": "object",
+											"propertyNames": {
+												"type": "string"
+											},
+											"additionalProperties": {
+												"type": "string"
+											}
+										},
+										"pois": {
+											"description": "In the order sent.",
+											"type": "array",
+											"items": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"zones": {
+											"description": "In the order sent.",
+											"type": "array",
+											"items": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+											}
+										},
+										"layers": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"format": "uuid",
+														"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+													},
+													"features": {
+														"type": "array",
+														"items": {
+															"type": "string",
+															"format": "uuid",
+															"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+														}
+													}
+												},
+												"required": [
+													"id",
+													"features"
+												],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": [
+										"operation",
+										"assetTypes",
+										"poiTypes",
+										"zoneTypes",
+										"teams",
+										"assets",
+										"characters",
+										"pois",
+										"zones",
+										"layers"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.BAD_REQUEST"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.UNAUTHORIZED"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.FORBIDDEN"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.NOT_FOUND"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/error.TOO_MANY_REQUESTS"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/operations/{id}/layer-imports": {
+			"post": {
+				"operationId": "uploadImport",
+				"summary": "Send a file to import, and read what it holds.",
+				"description": "Formats: geojson, kml, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.",
+				"tags": [
+					"layers"
+				],
+				"security": [
+					{
+						"Authorization": [
+							"layers:write"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"multipart/form-data": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"file": {
+										"type": "string",
+										"format": "binary"
+									}
+								},
+								"required": [
+									"file"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"stageId": {
+											"description": "To commit within 30 minutes, by the same person.",
+											"type": "string",
+											"format": "uuid",
+											"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+										},
+										"summary": {
+											"type": "object",
+											"properties": {
+												"format": {
+													"type": "string"
+												},
+												"featureCount": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"byGeometry": {
+													"type": "object",
+													"properties": {
+														"point": {
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														},
+														"line": {
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														},
+														"polygon": {
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														}
+													},
+													"required": [
+														"point",
+														"line",
+														"polygon"
+													],
+													"additionalProperties": false
+												},
+												"validCount": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"invalidCount": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991
+												},
+												"attributes": {
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												},
+												"crs": {
+													"type": "object",
+													"properties": {
+														"name": {
+															"type": "string"
+														},
+														"epsg": {
+															"anyOf": [
+																{
+																	"type": "integer",
+																	"minimum": -9007199254740991,
+																	"maximum": 9007199254740991
+																},
+																{
+																	"type": "null"
+																}
+															]
+														}
+													},
+													"required": [
+														"name",
+														"epsg"
+													],
+													"additionalProperties": false
+												},
+												"extent": {
+													"description": "[west, south, east, north] in WGS84; null without geometry.",
+													"anyOf": [
+														{
+															"type": "array",
+															"prefixItems": [
+																{
+																	"type": "number"
+																},
+																{
+																	"type": "number"
+																},
+																{
+																	"type": "number"
+																},
+																{
+																	"type": "number"
+																}
+															]
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"inPerimeterCount": {
+													"anyOf": [
+														{
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														},
+														{
+															"type": "null"
+														}
+													]
+												},
+												"layerNames": {
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												},
+												"asLinkedLayer": {
+													"description": "true: the commit makes a linked layer, read-only, converted in the background.",
+													"type": "boolean"
+												}
+											},
+											"required": [
+												"format",
+												"featureCount",
+												"byGeometry",
+												"validCount",
+												"invalidCount",
+												"attributes",
+												"crs",
+												"extent",
+												"inPerimeterCount",
+												"layerNames",
+												"asLinkedLayer"
+											],
+											"additionalProperties": false
+										}
+									},
+									"required": [
+										"stageId",
+										"summary"
+									],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid input data",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authorization not provided",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Insufficient access",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "File too large",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "File unreadable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many calls",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										},
+										"reason": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"error.UNAUTHORIZED": {
+				"title": "Unauthorized error (401)",
+				"description": "The error information",
+				"example": {
+					"code": "UNAUTHORIZED",
+					"message": "Unauthorized",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Unauthorized",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "UNAUTHORIZED",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			},
+			"error.FORBIDDEN": {
+				"title": "Forbidden error (403)",
+				"description": "The error information",
+				"example": {
+					"code": "FORBIDDEN",
+					"message": "Forbidden",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Forbidden",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "FORBIDDEN",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			},
+			"error.TOO_MANY_REQUESTS": {
+				"title": "Too many requests error (429)",
+				"description": "The error information",
+				"example": {
+					"code": "TOO_MANY_REQUESTS",
+					"message": "Too many requests",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Too many requests",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "TOO_MANY_REQUESTS",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			},
+			"error.BAD_REQUEST": {
+				"title": "Bad request error (400)",
+				"description": "The error information",
+				"example": {
+					"code": "BAD_REQUEST",
+					"message": "Bad request",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Bad request",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "BAD_REQUEST",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			},
+			"error.NOT_FOUND": {
+				"title": "Not found error (404)",
+				"description": "The error information",
+				"example": {
+					"code": "NOT_FOUND",
+					"message": "Not found",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Not found",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "NOT_FOUND",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			},
+			"error.CONFLICT": {
+				"title": "Conflict error (409)",
+				"description": "The error information",
+				"example": {
+					"code": "CONFLICT",
+					"message": "Conflict",
+					"issues": []
+				},
+				"type": "object",
+				"properties": {
+					"message": {
+						"description": "The error message",
+						"example": "Conflict",
+						"type": "string"
+					},
+					"code": {
+						"description": "The error code",
+						"example": "CONFLICT",
+						"type": "string"
+					},
+					"issues": {
+						"description": "An array of issues that were responsible for the error",
+						"example": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"message"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"message",
+					"code"
+				],
+				"additionalProperties": false
+			}
+		},
+		"securitySchemes": {
+			"Authorization": {
+				"type": "http",
+				"scheme": "bearer"
+			}
+		}
+	}
+}

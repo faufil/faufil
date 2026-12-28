@@ -1,0 +1,162 @@
+# Stack de développement local uniquement, non durcie (mot de passe Postgres par
+# défaut, MQTT anonyme sans TLS, pas de reverse proxy) — voir
+# docs/deploy/hardening-self-hosted.md avant tout déploiement réel.
+services:
+  postgres:
+    # TimescaleDB non optionnel + PostGIS — timescale/timescaledb-postgis
+    # est abandonné, timescaledb-ha est l'image officielle recommandée pour avoir les
+    # deux extensions ensemble. Vérifier le tag le plus récent avant un vrai déploiement.
+    image: timescale/timescaledb-ha:pg16
+    environment:
+      POSTGRES_USER: navis
+      POSTGRES_PASSWORD: navis
+      POSTGRES_DB: navis
+    ports:
+      - "5432:5432"
+    volumes:
+      - navis_postgres_data:/var/lib/postgresql/data
+
+  mqtt:
+    # Passerelle Meshtastic (§6 du cahier des charges) — Mosquitto en premier choix.
+    # Config par défaut de l'image : accès anonyme, sans TLS (vérifié) ;
+    # voir docs/deploy/hardening-self-hosted.md §3 pour authentifier ce broker avant un
+    # déploiement réel.
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - navis_mosquitto_data:/mosquitto/data
+      - navis_mosquitto_log:/mosquitto/log
+
+  ntfy:
+    # Serveur UnifiedPush self-hébergé — le socle du push Android
+    # off-grid : le distributeur ntfy-android s'abonne à ce serveur sur le LAN de la
+    # box, et le serveur Faufil y POST les notifications (le transport push, pas
+    # encore branché ici). Zéro dépendance Google. PAS de `upstream-base-url` : le
+    # relai iOS via ntfy.sh a été écarté exprès (iOS passe par
+    # APNs direct depuis le seul palier managé), donc rien à configurer ici
+    # pour iOS.
+    # Vérifier le tag le plus récent avant un vrai déploiement.
+    image: binwiederhier/ntfy:v2.11.0
+    command: ["serve"]
+    environment:
+      # base-url = l'adresse par laquelle les appareils du LAN joignent ce serveur ;
+      # c'est elle qui compose les endpoints UnifiedPush remis aux distributeurs et
+      # sur lesquels le serveur Faufil POST. À adapter à l'adresse réelle de la box.
+      NTFY_BASE_URL: http://localhost:8083
+      NTFY_LISTEN_HTTP: ":80"
+      # Accès anonyme en lecture/écriture (défaut ntfy) : voulu ici — un distributeur
+      # UnifiedPush s'abonne à un topic aléatoire `up*` qu'il génère lui-même, donc pas
+      # d'ACL par topic possible ; l'accès est gouverné par ce défaut anonyme. Ce
+      # serveur reste LAN-local (jamais exposé publiquement sur la box self-hosted).
+      NTFY_AUTH_DEFAULT_ACCESS: read-write
+      # Cache SQLite persistant : UnifiedPush exige que les messages soient retenus
+      # pour un distributeur qui interroge en différé (app en arrière-plan).
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_CACHE_DURATION: "12h"
+    ports:
+      - "8083:80"
+    volumes:
+      - navis_ntfy_data:/var/lib/ntfy
+
+  node-exporter:
+    # Source de l'onglet "Serveur" de l'Administration d'instance : disque,
+    # mémoire, CPU et réseau de la machine. L'API le lit toutes les minutes via
+    # NAVIS_NODE_EXPORTER_URL (voir apps/api/.env.example). Jamais joignable depuis
+    # internet : le port n'est publié que sur la boucle locale de l'hôte (l'API tourne
+    # sur l'hôte en dev). Sans publication, une API lancée dans ce même réseau Compose
+    # le joint par http://node-exporter:9100. Montages hôte en lecture seule, aucun secret.
+    image: prom/node-exporter:v1.8.2
+    command:
+      - --path.rootfs=/host
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.filesystem
+      - --collector.loadavg
+      - --collector.meminfo
+      - --collector.netdev
+    pid: host
+    ports:
+      - "127.0.0.1:9100:9100"
+    volumes:
+      - /:/host:ro,rslave
+
+  maildev:
+    # Récepteur SMTP local pour le dev/CI — capture les emails
+    # (lien magique, réinitialisation de mot de passe) sans dépendance à un
+    # service cloud. UI web sur :1080, SMTP sur :1025.
+    image: maildev/maildev
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+
+  ors:
+    # Calcul d'itinéraire self-hébergé (§5.4) — openrouteservice, image officielle.
+    # Désactivé par défaut : n'a rien à router sans un extrait OSM pré-téléchargé
+    # (voir docs/deploy/local-services.md, section "Routage (ORS, §5.4)"). Profile Compose dédié, pas démarré
+    # par un simple `docker compose up` :
+    #   docker compose --profile ors up -d ors
+    # `apps/api`'s ORS_BASE_URL (voir .env.example) doit alors pointer sur
+    # http://localhost:8082. Le palier cloud managé (k3s) aura sa propre
+    # configuration équivalente, hors scope ici.
+    image: openrouteservice/openrouteservice:latest
+    profiles: ["ors"]
+    ports:
+      - "8082:8082"
+    volumes:
+      # Un seul volume pour tout /home/ors (graphs, elevation_cache, config, logs,
+      # files) — mets ton extrait .osm.pbf dans navis_ors_data/files/, voir README.
+      - navis_ors_data:/home/ors
+    environment:
+      REBUILD_GRAPHS: "False"
+      CONTAINER_LOG_LEVEL: INFO
+      # The image's own entrypoint.sh defaults these to 1g/2g — enough for a single
+      # profile, but building all 3 below from one real-sized .osm.pbf extract OOMs
+      # partway through (observed: driving-car/driving-hgv succeed, foot-walking
+      # crashes with "OutOfMemoryError: Java heap space" around the 2GB ceiling).
+      # 6g is comfortable headroom for a city/region-sized BBBike/Geofabrik extract;
+      # bump further for a country-sized one.
+      XMS: 1g
+      XMX: 6g
+      # À adapter au nom réel du fichier déposé dans le volume ci-dessus.
+      ors.engine.profile_default.build.source_file: /home/ors/files/operation-area.osm.pbf
+      # Les 3 profils réellement consommés par le mapping Moyen → ORS (packages/domain/src/routing.ts) —
+      # driving-car/driving-hgv/foot-walking sont les clés de config ORS elles-mêmes.
+      ors.engine.profiles.driving-car.enabled: "true"
+      ors.engine.profiles.driving-hgv.enabled: "true"
+      ors.engine.profiles.foot-walking.enabled: "true"
+      # foot-walking has no CH/core shortcuts: the default 100k cap (summed over all sources) fails a 9-point city matrix.
+      ors.endpoints.matrix.maximum_visited_nodes: "20000000"
+
+  tileserver:
+    # Serveur de tuiles vectorielles pour le fond de carte hors ligne (§6 du cahier des
+    # charges) — sert les tuiles produites par
+    # scripts/prepare-offgrid-box.sh à partir du Périmètre d'une Opération. Désactivé
+    # par défaut, même motif que `ors` ci-dessus : n'a rien à servir sans tuiles
+    # pré-générées. Profile Compose dédié, pas démarré par un simple `docker compose up` :
+    #   docker compose --profile tileserver up -d tileserver
+    # Le `mapStyleUrl` d'un `ServerProfile` off-grid (apps/field/src/lib/server-profile.ts)
+    # doit alors pointer sur http://<adresse-de-la-box>:8084/styles/basic-preview/style.json, et
+    # App PC's VITE_MAP_STYLE_URL sur la même URL — voir docs/deploy/off-grid-box-prep.md.
+    # Vérifier le tag le plus récent avant un vrai déploiement.
+    image: maptiler/tileserver-gl:latest
+    profiles: ["tileserver"]
+    ports:
+      - "8084:8080"
+    volumes:
+      # Bind mount plutôt que volume nommé (à la différence de `navis_ors_data`
+      # ci-dessus) : rien ici n'a besoin de survivre à un `docker compose down -v`
+      # indépendamment de la source — ce sont des fichiers que le script de
+      # préparation régénère à volonté, directement lisibles/remplaçables depuis
+      # l'hôte sans passer par `docker compose cp`. C'est aussi le répertoire de
+      # sortie par défaut de scripts/prepare-offgrid-box.sh (--out), donc une
+      # préparation suivie d'un `docker compose --profile tileserver up -d tileserver`
+      # marche sans étape intermédiaire.
+      - ./offgrid-box-data:/data
+
+volumes:
+  navis_postgres_data:
+  navis_mosquitto_data:
+  navis_mosquitto_log:
+  navis_ntfy_data:
+  navis_ors_data:

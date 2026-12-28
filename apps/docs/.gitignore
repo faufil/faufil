@@ -1,0 +1,25 @@
+# Dependencies
+/node_modules
+
+# Production build
+/build
+
+# Docusaurus generated
+/.docusaurus
+/.cache-loader
+
+# Générée par scripts/generate-release-notes.mjs depuis docs/changelog/user.md
+# à la racine du dépôt — jamais committée, toujours régénérée
+# avant `start`/`build`.
+/docs/ressources/notes-de-version.md
+
+# Misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

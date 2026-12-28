@@ -1,0 +1,22 @@
+{
+  "link.item.label.faufil.org": {
+    "message": "faufil.org",
+    "description": "The label of footer link with label=faufil.org linking to https://faufil.org"
+  },
+  "link.item.label.Installer sur Android": {
+    "message": "Install on Android",
+    "description": "The label of footer link with label=Installer sur Android linking to /app-terrain/installation/android"
+  },
+  "link.item.label.Installer sur iPhone": {
+    "message": "Install on iPhone",
+    "description": "The label of footer link with label=Installer sur iPhone linking to /app-terrain/installation/ios"
+  },
+  "link.item.label.Confidentialité": {
+    "message": "Privacy",
+    "description": "The label of footer link with label=Confidentialité linking to /ressources/securite-confidentialite"
+  },
+  "link.item.label.Notes de version": {
+    "message": "Release notes",
+    "description": "The label of footer link with label=Notes de version linking to /ressources/notes-de-version"
+  }
+}

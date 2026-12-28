@@ -1,0 +1,34 @@
+diff --git a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+index 4ea5c73ad4a2680d4ca75e87844569d6410755ba..b6781bad36b19d6883aae3095e3c323e7bd3a879 100644
+--- a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
++++ b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+@@ -775,9 +775,10 @@ open class MLRNMapView(
+                                 .Builder()
+                                 .fromUri(style)
+                         },
+-                    ) {
+-                        addAllSourcesToMap()
+-                    }
++                    )
++                    // Faufil: the setStyle callback is dropped when the style fails
++                    // to load, while getStyle waits for the next successful load.
++                    map.getStyle { addAllSourcesToMap() }
+                 }
+             }
+         }
+diff --git a/android/src/main/java/org/maplibre/reactnative/components/sources/MLRNSource.kt b/android/src/main/java/org/maplibre/reactnative/components/sources/MLRNSource.kt
+index 10caa053b17af412872100c5d405ae1dd681c0fe..45f701f4cd1ae6d4a4ecdd0596e1361d7be42baf 100644
+--- a/android/src/main/java/org/maplibre/reactnative/components/sources/MLRNSource.kt
++++ b/android/src/main/java/org/maplibre/reactnative/components/sources/MLRNSource.kt
+@@ -104,9 +104,8 @@ abstract class MLRNSource<T : Source?>(
+                 layer.removeFromMap(mapView)
+             }
+         }
+-        if (mQueuedLayers != null) {
+-            mQueuedLayers!!.clear()
+-        }
++        // Faufil: keep the queued layers. A style switch during the first load
++        // removes then re-adds every source; clearing the queue here lost all layers.
+         if (mMap != null && source != null && mMap!!.style != null) {
+             try {
+                 mMap!!.style!!.removeSource(source!!)

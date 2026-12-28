@@ -1,0 +1,1 @@
+ALTER TABLE "operations" ADD COLUMN "dangerous_poi_avoidance_radius_meters" integer DEFAULT 10 NOT NULL;

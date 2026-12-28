@@ -1,0 +1,13 @@
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <!-- Status bar icons follow the night mode (bools.xml); they were forced
+             dark when the app was light-only. minSdkVersion is 24, above this
+             attribute's API 23 floor, so no -v23 qualifier is needed. -->
+        <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
+    </style>
+
+</resources>

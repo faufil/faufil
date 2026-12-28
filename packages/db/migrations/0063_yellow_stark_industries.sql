@@ -1,0 +1,1 @@
+CREATE INDEX "log_entries_operation_created_idx" ON "log_entries" USING btree ("operation_id","created_at");

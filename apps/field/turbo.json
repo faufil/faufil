@@ -1,0 +1,29 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	// Typecheck and test generate src/lib/help/help-pages.json from apps/docs (not
+	// committed). The docs pages are inputs, so a changed page runs them again, and the file
+	// is an output, so a cache hit puts it back.
+	"tasks": {
+		"typecheck": {
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/apps/docs/docs/**",
+				"$TURBO_ROOT$/apps/docs/i18n/en/docusaurus-plugin-content-docs/current/**",
+				"$TURBO_ROOT$/apps/docs/scripts/field-help.mjs",
+				"$TURBO_ROOT$/apps/docs/src/page-plans.ts"
+			],
+			"outputs": ["src/lib/help/help-pages.json"]
+		},
+		"test": {
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/apps/docs/docs/**",
+				"$TURBO_ROOT$/apps/docs/i18n/en/docusaurus-plugin-content-docs/current/**",
+				"$TURBO_ROOT$/apps/docs/scripts/field-help.mjs",
+				"$TURBO_ROOT$/apps/docs/src/page-plans.ts"
+			],
+			"outputs": ["coverage/**", "src/lib/help/help-pages.json"]
+		}
+	}
+}

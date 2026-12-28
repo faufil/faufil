@@ -1,0 +1,1 @@
+ALTER TABLE "trackers" ADD COLUMN "ended_at" timestamp with time zone;

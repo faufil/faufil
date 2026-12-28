@@ -1,0 +1,1 @@
+ALTER TABLE "device_registration" ADD COLUMN "critical_granted" boolean DEFAULT false NOT NULL;

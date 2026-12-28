@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User documentation (French)
+    url: https://docs.faufil.org
+    about: How to use Faufil Coordination and Faufil Terrain, in French.
+  - name: User documentation (English)
+    url: https://docs.faufil.org/en/
+    about: How to use Faufil Coordination and Faufil Terrain, in English.

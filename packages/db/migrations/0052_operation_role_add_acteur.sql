@@ -1,0 +1,1 @@
+ALTER TYPE "public"."operation_role" ADD VALUE 'ACTEUR';

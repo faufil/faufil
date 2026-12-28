@@ -1,0 +1,47 @@
+# Réutilise le ClusterIssuer `le-prod` déjà installé sur ce cluster (cert-manager +
+# cert-manager-webhook-ovh, DNS-01 via l'API OVH — voir infra/k8s/README.md) plutôt que
+# d'en créer un second : même mécanisme que les Certificate zota-certificate/
+# tota-certificate déjà en place sur ce cluster partagé. Depuis la coupure de navis.earth,
+# ne couvre plus que app.navis.earth, qui redirige vers faufil.app (ingress.yaml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: navis-certificate
+  namespace: navis
+spec:
+  secretName: navis-certificate-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: le-prod
+  dnsNames:
+    - app.navis.earth
+---
+# Adresses Faufil. Certificats séparés de navis-certificate, par le même
+# ClusterIssuer : si la clé OVH du cluster n'a pas le droit d'écrire dans la zone
+# faufil.app ou faufil.org, seul le certificat concerné reste en attente.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: faufil-app-certificate
+  namespace: navis
+spec:
+  secretName: faufil-app-certificate-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: le-prod
+  dnsNames:
+    - faufil.app
+    - "*.faufil.app"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: faufil-field-certificate
+  namespace: navis
+spec:
+  secretName: faufil-field-certificate-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: le-prod
+  dnsNames:
+    - field.faufil.org

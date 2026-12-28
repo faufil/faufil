@@ -1,0 +1,1 @@
+ALTER TABLE "operations" ADD COLUMN "field_poi_self_assignment_enabled" boolean DEFAULT true NOT NULL;

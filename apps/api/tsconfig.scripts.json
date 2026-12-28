@@ -1,0 +1,6 @@
+{
+	"//": "Type-checks the standalone dev/QA scripts (fake-positions, simulate-position, generate-openapi) — they live outside the build tsconfig's rootDir (src), so they'd otherwise ship untyped. noEmit only; wired into the `typecheck` script.",
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": { "noEmit": true },
+	"include": ["scripts"]
+}

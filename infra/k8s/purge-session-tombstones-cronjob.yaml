@@ -1,0 +1,47 @@
+# The session-tombstone purge script already existed
+# (apps/api/scripts/purge-session-tombstones.ts, packages/shared's
+# `purgeExpiredSessionTombstones`) but nothing ever invoked it; the security
+# posture review flagged this as a known, unresolved gap. Same shape as
+# purge-device-debug-logs-cronjob.yaml: reuses the apps/api image (${API_IMAGE},
+# substituted by envsubst like fake-positions.yaml/api.yaml) rather than shipping a
+# second image.
+#
+# Reports what it purged (the script's stdout: `deleted N expired row(s)`) and a
+# failure is never silent: the script exits non-zero on error, which k8s marks as a
+# Failed Job, kept visible via failedJobsHistoryLimit below — same visibility contract
+# as the other purge CronJobs, no new alerting channel introduced for this.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-session-tombstones
+  namespace: navis
+spec:
+  schedule: "30 5 * * *" # 05:30 UTC daily — after the 05:00 sweep-operation-history-retention CronJob
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: purge-session-tombstones
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "purge:session-tombstones"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

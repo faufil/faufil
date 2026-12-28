@@ -1,0 +1,39 @@
+{
+	"name": "@faufil/db",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"version": "0.0.0",
+	"description": "Schéma Postgres/PostGIS + migrations (Drizzle) — voir docker-compose.yml à la racine",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"scripts": {
+		"lint": "biome check .",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --passWithNoTests",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate",
+		"db:check-migrations": "tsx src/check-migrations.ts",
+		"db:warm-chunk": "tsx src/warm-positions-chunk.ts",
+		"db:warm-asset-position-history-chunk": "tsx src/warm-asset-position-history-chunk.ts",
+		"db:studio": "drizzle-kit studio",
+		"auth:generate": "better-auth generate --config src/auth.ts --output src/auth-schema.ts -y && biome format --write src/auth-schema.ts"
+	},
+	"dependencies": {
+		"@better-auth/api-key": "^1.7.32",
+		"@better-auth/oauth-provider": "^1.7.32",
+		"@faufil/domain": "workspace:^",
+		"@opentelemetry/api": "^1.9.1",
+		"better-auth": "^1.7.32",
+		"drizzle-orm": "^0.45.2",
+		"nodemailer": "^11.2.0",
+		"pg": "^8.13.1"
+	},
+	"devDependencies": {
+		"@better-auth/cli": "^1.4.21",
+		"@types/pg": "^8.11.10",
+		"drizzle-kit": "^0.31.4",
+		"tsx": "^4.19.2",
+		"typescript": "^5.7.2",
+		"vitest": "^2.1.8"
+	}
+}

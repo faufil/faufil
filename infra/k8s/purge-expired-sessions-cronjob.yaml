@@ -1,0 +1,45 @@
+# Better Auth's own `sessions` table has no purge of its own (146 110 expired
+# rows measured in local dev): nothing ever deletes a row past its `expiresAt`, Better
+# Auth just stops accepting the token. Same shape as the other purge CronJobs: reuses
+# the apps/api image (${API_IMAGE}, substituted by envsubst like
+# fake-positions.yaml/api.yaml) rather than shipping a second image.
+#
+# Reports what it purged (the script's stdout: `deleted N expired row(s)`) and a
+# failure is never silent: the script exits non-zero on error, which k8s marks as a
+# Failed Job, kept visible via failedJobsHistoryLimit below — same visibility contract
+# as the other purge CronJobs, no new alerting channel introduced for this.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-expired-sessions
+  namespace: navis
+spec:
+  schedule: "45 5 * * *" # 05:45 UTC daily — after the 05:30 purge-session-tombstones CronJob
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: purge-expired-sessions
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "purge:expired-sessions"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

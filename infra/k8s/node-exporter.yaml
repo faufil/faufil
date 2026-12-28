@@ -1,0 +1,80 @@
+# node-exporter (Apache-2.0), the source of the "Serveur" tab of the
+# instance administration: disk, memory, CPU and network of the node that carries Faufil.
+# The API (apps/api, server-metrics-sampler.ts) reads its /metrics once a minute through
+# NAVIS_NODE_EXPORTER_URL (configmap.yaml).
+#
+# Never reachable from the internet. To see the node's interfaces and processes it needs
+# hostNetwork/hostPID, which means it listens on a node address: it is bound to the pod
+# bridge (cni0, 10.42.0.1), NOT to 0.0.0.0 and not to the public address. Pods reach it
+# there; the outside world does not. Nothing in the cluster routes to it either: there is
+# deliberately no Service and no Ingress entry. No secret is mounted in this pod, and every
+# host mount is read-only. Check after each deploy that
+#   curl http://<public ip>:9100/metrics
+# fails from outside.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: navis
+spec:
+  selector:
+    matchLabels:
+      app: node-exporter
+  template:
+    metadata:
+      labels:
+        app: node-exporter
+    spec:
+      hostNetwork: true
+      hostPID: true
+      # No Kubernetes API access needed: no token in the pod.
+      automountServiceAccountToken: false
+      containers:
+        - name: node-exporter
+          # Pin the tag: this runs with host visibility on a production node.
+          image: prom/node-exporter:v1.8.2
+          args:
+            - --web.listen-address=10.42.0.1:9100
+            - --path.procfs=/host/proc
+            - --path.sysfs=/host/sys
+            - --path.rootfs=/host/root
+            # Only the collectors the "Serveur" tab reads.
+            - --collector.disable-defaults
+            - --collector.cpu
+            - --collector.filesystem
+            - --collector.loadavg
+            - --collector.meminfo
+            - --collector.netdev
+            - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/kubelet/.+|var/lib/rancher/.+)($|/)
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: proc
+              mountPath: /host/proc
+              readOnly: true
+            - name: sys
+              mountPath: /host/sys
+              readOnly: true
+            - name: root
+              mountPath: /host/root
+              mountPropagation: HostToContainer
+              readOnly: true
+      tolerations:
+        - operator: Exists
+      volumes:
+        - name: proc
+          hostPath:
+            path: /proc
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: root
+          hostPath:
+            path: /

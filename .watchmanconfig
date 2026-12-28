@@ -1,0 +1,13 @@
+{
+	"ignore_dirs": [
+		".git",
+		".claude",
+		".turbo",
+		".gemini",
+		"node_modules/.cache",
+		"apps/field/android/app/build",
+		"apps/field/ios/build",
+		"apps/field/ios/Pods",
+		"dist"
+	]
+}

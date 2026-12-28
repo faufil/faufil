@@ -1,0 +1,1 @@
+ALTER TABLE "asset_status_definitions" ADD COLUMN "code" text;

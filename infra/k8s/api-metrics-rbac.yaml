@@ -1,0 +1,37 @@
+# The API reads, once a minute, what each service of the `navis` namespace
+# uses (memory and CPU from metrics-server, restart counts from the pod statuses) for the
+# "Faufil" block of the Server tab. Read-only and namespaced: `get`/`list` on `pods` and on
+# `pods.metrics.k8s.io` of this namespace, nothing else. A dedicated ServiceAccount, so the
+# API pod holds no other Kubernetes permission and the other workloads gain none.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api
+  namespace: navis
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-metrics-reader
+  namespace: navis
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-metrics-reader
+  namespace: navis
+subjects:
+  - kind: ServiceAccount
+    name: api
+    namespace: navis
+roleRef:
+  kind: Role
+  name: api-metrics-reader
+  apiGroup: rbac.authorization.k8s.io

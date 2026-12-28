@@ -1,0 +1,1 @@
+ALTER TYPE "public"."organization_tier" ADD VALUE 'TRIAL';

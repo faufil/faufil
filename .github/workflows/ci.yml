@@ -1,0 +1,60 @@
+# CI of the public repository: a first verdict on every pull request.
+#
+# Runs on GitHub's machines, with no secret and read-only access: nothing here
+# reaches a server. The suites that need Postgres or MQTT (db, shared, api)
+# run when a maintainer takes the pull request in.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Every commit is signed off
+        run: bash scripts/check-dco.sh "$BASE_SHA" "$HEAD_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # One package at a time: run in parallel, each test runner sizes its worker pool on
+      # every core and 5-second test timeouts fail in bulk (seen on field's screen suites).
+      - name: Tests without a database
+        run: >-
+          pnpm exec turbo run test --concurrency=1
+          --filter=@faufil/domain --filter=@faufil/i18n --filter=@faufil/design-tokens
+          --filter=@faufil/realtime --filter=@faufil/docs --filter=@faufil/command
+          --filter=@faufil/field
+      - name: Build the public docs
+        run: pnpm --filter @faufil/docs build

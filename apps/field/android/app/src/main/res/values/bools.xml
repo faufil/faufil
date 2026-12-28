@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark status bar icons on a light screen; values-night flips it. The app's
+         « Thème » setting then sets the icons itself (StatusBar.setBarStyle). -->
+    <bool name="light_status_bar">true</bool>
+</resources>

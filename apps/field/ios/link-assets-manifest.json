@@ -1,0 +1,21 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Lato-Bold.ttf",
+      "sha1": "a3a53a436baaf6dc2e7a05f05866a761c214692b"
+    },
+    {
+      "path": "assets/fonts/Lato-Regular.ttf",
+      "sha1": "29eb192629b0bbb41a7b7f49ab2aec82d4261921"
+    },
+    {
+      "path": "assets/fonts/Outfit-Bold.ttf",
+      "sha1": "3e6bb419dc8d62cdf233888aa42332d255bdec9d"
+    },
+    {
+      "path": "assets/fonts/Outfit-SemiBold.ttf",
+      "sha1": "586575f39b16c32c056d8512f05184945e7c5fe0"
+    }
+  ]
+}

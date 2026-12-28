@@ -1,0 +1,23 @@
+node_modules
+**/node_modules
+.git
+# deploy/.env carries the instance secrets; the api/command images never need deploy/.
+deploy
+**/dist
+**/coverage
+**/.turbo
+apps/docs/build
+apps/docs/.docusaurus
+# No image uses the App Terrain. The docs image reads docs/changelog/user.md and the api
+# image the demo scenarios (`seed:demo` from inside the pod); nothing else under docs/.
+apps/field
+docs
+!docs/changelog/user.md
+!docs/scenarios/*.yaml
+apps/command/playwright-report
+apps/command/test-results
+**/*.log
+.env
+.env.*
+!.env.example
+.DS_Store

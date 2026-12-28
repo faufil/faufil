@@ -1,0 +1,246 @@
+# Collecteur des rapports d'erreur (API et App Terrain), auto-hébergé.
+# GlitchTip parle le protocole des SDK Sentry : seul le DSN change côté applications.
+# PALIER MANAGÉ UNIQUEMENT. Appliqué par deploy.yml à chaque déploiement, sans attendre son
+# démarrage : tant que GLITCHTIP_SECRET_KEY et GLITCHTIP_DB_PASSWORD manquent dans
+# navis-secrets, les pods restent en attente et le reste du déploiement passe.
+# Mise en place : section « Rapports d'erreur (GlitchTip) » d'infra/k8s/README.md.
+#
+# Sa base PostgreSQL est à part de celle de Faufil (postgres.yaml) : une panne ou une montée
+# de version de l'une ne touche pas l'autre.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glitchtip-postgres
+  namespace: navis
+spec:
+  replicas: 1
+  # Volume ReadWriteOnce : jamais deux pods sur les mêmes données.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: glitchtip-postgres
+  template:
+    metadata:
+      labels:
+        app: glitchtip-postgres
+    spec:
+      # Pas de runAsUser : l'image officielle démarre en root pour préparer le volume,
+      # puis tourne sous l'utilisateur `postgres`.
+      containers:
+        - name: postgres
+          # postgres:18.7, image officielle, épinglée par digest (index multi-architecture).
+          image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+          # Demandé par GlitchTip : ses tables d'événements sont partitionnées par jour,
+          # et une requête sur toute la durée de conservation verrouille chaque partition.
+          args: ["-c", "max_locks_per_transaction=512"]
+          env:
+            - name: POSTGRES_USER
+              value: glitchtip
+            - name: POSTGRES_DB
+              value: glitchtip
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: GLITCHTIP_DB_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            # L'image 18 range ses données sous /var/lib/postgresql/18/docker (PGDATA par
+            # défaut). Le volume est donc monté sur le PARENT, /var/lib/postgresql : monté
+            # sur .../data comme avec les images 17 et avant, il resterait vide et la base
+            # vivrait dans la couche du conteneur, perdue à sa recréation.
+            - name: data
+              mountPath: /var/lib/postgresql
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "glitchtip", "-d", "glitchtip"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # Serveur partagé avec Faufil : limites explicites.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: glitchtip-postgres-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: glitchtip-postgres-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glitchtip-postgres
+  namespace: navis
+spec:
+  selector:
+    app: glitchtip-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glitchtip
+  namespace: navis
+spec:
+  # Depuis la 7, un seul processus sert le web, exécute les tâches et la purge : pas de
+  # SERVER_ROLE, pas de worker à part. Un second réplica n'apporterait rien ici.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: glitchtip
+  template:
+    metadata:
+      labels:
+        app: glitchtip
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 5000 # utilisateur `app` de l'image
+        runAsGroup: 5000
+      containers:
+        - name: glitchtip
+          # 7.0.3, épinglée par digest (index multi-architecture).
+          image: glitchtip/glitchtip@sha256:c25e1eb4cfdab78e58a9a32e6a91e2ba883151c3424ae82673b275318436150a
+          # Variables une à une : surtout pas `envFrom: navis-secrets`, dont le SENTRY_DSN
+          # serait lu par GlitchTip pour ses propres erreurs.
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: GLITCHTIP_SECRET_KEY
+            - name: DATABASE_HOST
+              value: glitchtip-postgres
+            - name: DATABASE_NAME
+              value: glitchtip
+            - name: DATABASE_USER
+              value: glitchtip
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: GLITCHTIP_DB_PASSWORD
+            # Vide : pas de Valkey, le cache et la file de tâches passent par PostgreSQL.
+            - name: VALKEY_URL
+              value: ""
+            - name: GLITCHTIP_URL
+              value: https://errors.faufil.app
+            # Refuse tout autre en-tête Host. POD_IP s'y ajoute pour la sonde du kubelet.
+            - name: ALLOWED_HOSTS
+              value: errors.faufil.app
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: ENABLE_USER_REGISTRATION
+              value: "false"
+            - name: ENABLE_ORGANIZATION_CREATION
+              value: "false"
+            # Politique de confidentialité §1.3 : l'adresse IP d'un téléphone n'est pas
+            # enregistrée. Par défaut (`private`), GlitchTip croit le X-Forwarded-For que
+            # Traefik ajoute et stocke l'adresse publique du client, tronquée. Limité au
+            # loopback, il ne voit que l'adresse privée de Traefik, et l'ingestion ne
+            # garde jamais une adresse privée : rien n'est stocké.
+            - name: TRUSTED_PROXIES
+              value: 127.0.0.1
+            # Engagement de 90 jours. Les événements partent à l'échéance, mais les
+            # étiquettes sont rangées par semaine et une erreur sans événement n'est
+            # supprimée que 7 jours plus tard : à 80, tout est effacé avant 90.
+            - name: GLITCHTIP_RETENTION_DAYS
+              value: "80"
+            # Rapports d'erreur seulement.
+            - name: GLITCHTIP_ENABLE_UPTIME
+              value: "false"
+            - name: GLITCHTIP_ENABLE_LOGS
+              value: "false"
+            # Ouvert pour essai. À remettre à "false" avant les premiers contrats : les
+            # rapports lus par un assistant partent chez son éditeur.
+            - name: GLITCHTIP_ENABLE_MCP
+              value: "true"
+            - name: EMAIL_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: navis-config
+                  key: SMTP_HOST
+            - name: EMAIL_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: navis-config
+                  key: SMTP_PORT
+            # SMTP_PORT est 465, en TLS direct (OVH Zimbra), pas de STARTTLS.
+            - name: EMAIL_USE_SSL
+              value: "true"
+            - name: DEFAULT_FROM_EMAIL
+              valueFrom:
+                configMapKeyRef:
+                  name: navis-config
+                  key: SMTP_FROM
+            - name: EMAIL_HOST_USER
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: SMTP_USER
+            - name: EMAIL_HOST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: SMTP_PASSWORD
+          ports:
+            - containerPort: 8000
+          # Le premier démarrage crée la base (migrations) : la sonde de démarrage lui
+          # laisse 5 minutes avant que les autres prennent le relais.
+          startupProbe:
+            httpGet:
+              path: /_health/
+              port: 8000
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /_health/
+              port: 8000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_health/
+              port: 8000
+            periodSeconds: 30
+            failureThreshold: 4
+          # Serveur partagé avec Faufil : limites explicites.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glitchtip
+  namespace: navis
+spec:
+  selector:
+    app: glitchtip
+  ports:
+    - port: 8000
+      targetPort: 8000

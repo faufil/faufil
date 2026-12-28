@@ -1,0 +1,171 @@
+# Same image as docker-compose.yml's `postgres` service (PostGIS + TimescaleDB):
+# single-node StatefulSet, matches the k3s single-node cluster.
+#
+# This pod used to carry no `requests` and no `limits` at all, i.e. QoS
+# BestEffort: the first thing the kubelet evicts when `navis-cloud` comes under
+# memory pressure. On a single node shared with unrelated projects, that made the
+# database the least protected process on the box.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: navis
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          # Pinned by digest, not by the sliding `pg16` tag it used to carry.
+          # Two facts made that tag a live hazard rather than a theoretical one:
+          #   - the digest below is what has actually been running since 2026-07-23,
+          #     and it matches NO published `pg16.14-ts2.28.3*` tag — those were
+          #     rebuilt on 2026-07-28, after this pod pulled;
+          #   - the `pg16` tag has since moved to TimescaleDB 2.29.2 (2026-08-25),
+          #     so a manual redeploy today would jump two TimescaleDB minors on the
+          #     one workload that holds the data, with nothing to signal it.
+          # Same reasoning ors.yaml already applies to a stateless service — a
+          # fortiori here.
+          #
+          # Digest rather than the readable `pg16.14-ts2.28.3` tag on purpose: we
+          # cannot test an image against this volume before it becomes production,
+          # and it was not verified that the non-`-all` flavour ships PostGIS and
+          # timescaledb_toolkit. The digest is byte-identical to what is known to
+          # work; the versions it contains are written here so the pin is not opaque.
+          #
+          # Running versions, read from the live database on 2026-08-27:
+          #   PostgreSQL 16.14 · TimescaleDB 2.28.3 · PostGIS 3.6.4 · toolkit 1.23.0
+          # Upgrading is now a deliberate act — procedure in infra/k8s/README.md.
+          image: timescale/timescaledb-ha@sha256:221175a381d8d9ce8cba264ad6753eb7d660cf2e00c6b0311e95afbf731f8643
+          # `timescaledb-tune` sized this instance off the HOST's 32 GiB,
+          # because it reads /sys/fs/cgroup/memory.max and this pod had no limit, so
+          # it fell back to host syscalls. It wrote `shared_buffers = 7938MB` into
+          # postgresql.conf ON THE VOLUME, and it only ever runs from
+          # /docker-entrypoint-initdb.d, i.e. once, on an empty data directory.
+          #
+          # That is the trap this file has to defuse: adding `limits.memory` alone
+          # does NOT re-tune anything. The 7938MB request for shared memory would
+          # survive, Postgres would ask for it under a 4Gi cap, and get OOM-killed at
+          # every start, in a loop. These `-c` flags are what actually fixes it —
+          # command-line settings outrank postgresql.conf, and they live in git
+          # instead of inside the PVC.
+          #
+          # shared_buffers: 7938MB → 1GB. Painless at the observed working set
+          #   (2785Mi total for the process, so those 7.9GB of cache are not touched).
+          # maintenance_work_mem: 2047MB → 256MB. NOT cosmetic — with 3 autovacuum
+          #   workers this alone could claim ~6GB under a 4Gi cap. Easy to miss:
+          #   a change that set only shared_buffers would still have OOM-looped.
+          # effective_cache_size: 23815MB → 3GB. Purely a planner hint, but it was
+          #   describing a 32GiB host this pod no longer gets.
+          args:
+            - "-c"
+            - "shared_buffers=1GB"
+            - "-c"
+            - "maintenance_work_mem=256MB"
+            - "-c"
+            - "effective_cache_size=3GB"
+          env:
+            - name: POSTGRES_USER
+              value: navis
+            - name: POSTGRES_DB
+              value: navis
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: POSTGRES_PASSWORD
+            # THIS LINE IS THE WHOLE POINT OF THE VOLUME BELOW. Without it,
+            # the `timescaledb-ha` image defaults to PGDATA=/home/postgres/pgdata/data,
+            # which is the container's own writable layer, NOT the mount. That is what
+            # this file shipped from its first commit (c4744bbe) until 2026-08-28: the
+            # 10Gi PVC was mounted, Bound, and empty for 36 days while the entire
+            # production database lived on ephemeral storage. It survived only because
+            # the pod was never recreated. A later change recreated it, and every row went with
+            # the old container — users, organizations, operations, 4.36M positions.
+            # `migrate` then replayed all 81 migrations onto a blank cluster, so the
+            # app came back up healthy and self-consistent, and the only visible
+            # symptom was a 401 on every login.
+            #
+            # PGDATA is a SUBDIRECTORY of the mount, never the mount itself. The
+            # container runs as uid 1000, while the local-path provisioner creates the
+            # mount root as root:root 0777. Postgres cannot chown a root-owned PGDATA,
+            # and initdb refuses a directory carrying group or world access, so
+            # pointing PGDATA straight at the mount fails on permissions. One level
+            # below, postgres creates the directory itself, as its own uid, mode 0700.
+            #
+            # Verified on the pinned digest in a disposable pod before this was
+            # applied: `show data_directory` reported the path below, initdb populated
+            # it, the `-c` flags still read `source = command line`, and
+            # /home/postgres/pgdata/backup from the image stayed reachable — which
+            # mounting the volume over /home/postgres/pgdata would have hidden.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            # Mounts the PARENT of PGDATA. Read the PGDATA env var above before
+            # changing either path: they are one setting expressed in two places, and
+            # when they disagree the database silently runs on ephemeral storage until
+            # the next restart destroys it.
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "navis"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          # Memory is `requests == limits`, which is the half that matters:
+          # eviction is a memory mechanism, and a pod whose usage sits under its
+          # request stops being a candidate. 4Gi is well over the 2785Mi observed on
+          # 2026-08-27, with room for the compression jobs.
+          #
+          # NO CPU limit, and that is a decision, not an oversight. Postgres burns
+          # ~4.8 cores at idle today, which is an anomaly and not a workload: every
+          # position report makes `recomputeAssetPosition` sequential-scan the whole
+          # `positions` hypertable, for want of an index on asset_id/tracker_id
+          # (measured: 820ms and 4.36M rows per call, for at most 10 result
+          # rows). Capping CPU on top of that would convert the anomaly into
+          # permanent throttling — the database would slow down instead of consuming,
+          # the symptom would vanish from the graphs, and the cause would stay
+          # intact and invisible.
+          #
+          # The order is: the index → re-measure → then, and only then, a CPU
+          # limit derived from a healthy régime. Protocol in infra/k8s/README.md,
+          # section "Relevé de dimensionnement".
+          #
+          # `requests.cpu` without a limit is not a cap: it only buys a guaranteed
+          # share when the node is contended, which this single node shared with
+          # unrelated projects can be.
+          resources:
+            requests:
+              memory: 4Gi
+              cpu: 500m
+            limits:
+              memory: 4Gi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: navis
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

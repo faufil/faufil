@@ -1,0 +1,182 @@
+# Serves `field.faufil.org`, the fixed Faufil-project-owned Universal
+# Link / App Link domain (UNIVERSAL_LINK_DOMAIN, packages/domain/src/auth.ts).
+# Its only job is to serve the platform association files, the fallback
+# pages so tapping a magic-link, Operation Join Link or
+# password-reset link opens App Terrain if installed, the page of a
+# link sent by SMS, and the tester
+# install page — it never resolves business data, so a
+# tiny static nginx is all it needs, deliberately separate from api/command.
+#
+# The `.well-known/*` files and *.html here are NOT baked into this manifest —
+# they live in `universal-link/` at the repo root and are pushed into the
+# `universal-link-content` ConfigMap by the deploy workflow
+# (`kubectl create configmap ... --from-file`), so there is a single source of
+# truth and no copy to keep in sync. This file only carries the nginx config +
+# Deployment + Service; the content ConfigMap must already exist when this is
+# applied (deploy.yml creates it first).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-link-nginx
+  namespace: navis
+data:
+  default.conf: |
+    # Crawlers that collect pages to train an AI, the same list as robots.txt below.
+    map $http_user_agent $ai_training_bot {
+        default 0;
+        "~*(GPTBot|ClaudeBot|MistralAI-Training|meta-externalagent|Amazonbot|CCBot|Bytespider)" 1;
+    }
+
+    server {
+        listen 80;
+        server_name field.faufil.org;
+
+        # Apple Universal Links: must be application/json, no redirect, no file
+        # extension — Universal Links silently fail to verify otherwise.
+        location = /.well-known/apple-app-site-association {
+            default_type application/json;
+            alias /data/apple-app-site-association;
+        }
+
+        # Android App Links.
+        location = /.well-known/assetlinks.json {
+            default_type application/json;
+            alias /data/assetlinks.json;
+        }
+
+        # Fallback pages shown when App Terrain is not installed on the device.
+        location = /verify {
+            default_type text/html;
+            if ($ai_training_bot) {
+                return 403;
+            }
+            alias /data/verify.html;
+        }
+        location = /join {
+            default_type text/html;
+            if ($ai_training_bot) {
+                return 403;
+            }
+            alias /data/join.html;
+        }
+        # The password-reset link opened in a browser. Never cached and
+        # never sent as a Referer: the address carries a reset token.
+        location = /reset-password {
+            default_type text/html;
+            if ($ai_training_bot) {
+                return 403;
+            }
+            add_header Cache-Control "no-store" always;
+            add_header Referrer-Policy "no-referrer" always;
+            alias /data/reset-password.html;
+        }
+
+        # A link sent by SMS, opened without App Terrain. Its
+        # records sit after `#`, which no request carries; the page is the same for
+        # every link, so neither caching it nor a Referer reveals anything, but both
+        # stay off as for /reset-password.
+        location = /s {
+            default_type text/html;
+            if ($ai_training_bot) {
+                return 403;
+            }
+            add_header Cache-Control "no-store" always;
+            add_header Referrer-Policy "no-referrer" always;
+            alias /data/s.html;
+        }
+
+        # The one link sent to a beta tester.
+        location = /install {
+            default_type text/html;
+            if ($ai_training_bot) {
+                return 403;
+            }
+            alias /data/install.html;
+        }
+
+        # Same text as apps/command/public/robots.txt. Google-Extended and
+        # Applebot-Extended are only read here, they never appear as a User-Agent.
+        # The lines of the text start at the left margin on purpose.
+        location = /robots.txt {
+            default_type text/plain;
+            return 200 "User-agent: GPTBot
+    User-agent: ClaudeBot
+    User-agent: MistralAI-Training
+    User-agent: meta-externalagent
+    User-agent: Amazonbot
+    User-agent: CCBot
+    User-agent: Bytespider
+    User-agent: Google-Extended
+    User-agent: Applebot-Extended
+    Disallow: /
+
+    User-agent: *
+    Allow: /
+    ";
+        }
+
+        # Someone typing the bare domain wants the app. Relative redirect: TLS
+        # ends at the ingress, so an absolute one would point to http://.
+        location = / {
+            absolute_redirect off;
+            return 302 /install;
+        }
+
+        # This domain has no other purpose than the paths above.
+        location / {
+            return 404;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-link
+  namespace: navis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: universal-link
+  template:
+    metadata:
+      labels:
+        app: universal-link
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: content
+              mountPath: /data
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /.well-known/assetlinks.json
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: universal-link-nginx
+        - name: content
+          configMap:
+            name: universal-link-content
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-link
+  namespace: navis
+spec:
+  selector:
+    app: universal-link
+  ports:
+    - port: 80
+      targetPort: 80

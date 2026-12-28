@@ -1,0 +1,3 @@
+{
+	"//": "OBSOLÈTE — remplacé par biome.json (Biome au lieu d'ESLint+Prettier). Le sandbox ne peut pas supprimer ce fichier (contrainte de permissions) ; à retirer avec `git rm .prettierrc` depuis ton terminal."
+}

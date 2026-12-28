@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Universal Links for App Terrain's magic-link and
+	     Operation Join Link. `field.faufil.org` is UNIVERSAL_LINK_DOMAIN
+	     (packages/domain/src/auth.ts), served by infra/k8s/universal-link.yaml;
+	     iOS matches the /verify and /join paths against its
+	     .well-known/apple-app-site-association. Requires the Associated Domains
+	     capability, which free/personal Apple IDs do NOT support — see
+	     docs/install-ios.md for the local-only workaround when building with a
+	     personal team. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:field.faufil.org</string>
+	</array>
+	<!-- Remote notifications (APNs). APS_ENVIRONMENT is `development` in Debug
+	     (com.navisfield.debug, APNs sandbox) and `production` in Release (TestFlight and the
+	     App Store). A token only works against its own environment, and the server talks to
+	     production only (APNS_PRODUCTION=true): a Debug build receives no push. -->
+	<key>aps-environment</key>
+	<string>$(APS_ENVIRONMENT)</string>
+	<!-- The Sortie en solo's alarm breaks through Focus modes. -->
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
+</dict>
+</plist>

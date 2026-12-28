@@ -1,0 +1,296 @@
+# Self-hosted Faufil install. Separate from the root docker-compose.yml,
+# which remains the development stack (default passwords, anonymous MQTT, no proxy).
+#
+# Do not run by hand: `./deploy/navis` passes the right environment file and chains the
+# steps in the right order. All configuration comes from deploy/.env.
+name: navis
+
+x-app-host: &app_host "${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+x-api-host: &api_host "${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+
+# A single image for the API, the migration and the scheduler: built by `api`,
+# reused as is by the other two.
+x-api-image: &api_image navis-api:self-hosted
+
+x-api-environment: &api_environment
+  NODE_ENV: production
+  PORT: "3000"
+  NAVIS_DEPLOYMENT_MODE: self-hosted
+  DATABASE_URL: "postgres://navis:${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}@postgres:5432/navis"
+  MQTT_URL: "mqtt://navis:${MQTT_PASSWORD:?Lancez ./deploy/navis init}@mqtt:1883"
+  BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Lancez ./deploy/navis init}"
+  NAVIS_API_BASE_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+  NAVIS_WEB_ORIGIN: "https://${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+  GIT_SHA: "${GIT_SHA:-}"
+  UPLOADS_DIR: /data/uploads
+  NAVIS_NODE_EXPORTER_URL: http://node-exporter:9100
+  NAVIS_METRICS_DISK_MOUNTPOINTS: "${NAVIS_METRICS_DISK_MOUNTPOINTS:-}"
+  NAVIS_NETWORK_CAPACITY_MBPS: "${NAVIS_NETWORK_CAPACITY_MBPS:-}"
+  NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL: "${NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL:-}"
+  NAVIS_SETUP_TOKEN: "${NAVIS_SETUP_TOKEN:-}"
+  NAVIS_TRACKER_STALE_WARNING_SECONDS: "${NAVIS_TRACKER_STALE_WARNING_SECONDS:-}"
+  NAVIS_TRACKER_STALE_SILENT_SECONDS: "${NAVIS_TRACKER_STALE_SILENT_SECONDS:-}"
+  NAVIS_TRACKER_LOW_BATTERY_PERCENT: "${NAVIS_TRACKER_LOW_BATTERY_PERCENT:-}"
+  SMTP_HOST: "${SMTP_HOST:-}"
+  SMTP_PORT: "${SMTP_PORT:-}"
+  SMTP_USER: "${SMTP_USER:-}"
+  SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+  SMTP_FROM: "${SMTP_FROM:-}"
+  SMTP_SECURE: "${SMTP_SECURE:-}"
+  SENTRY_DSN: "${SENTRY_DSN:-}"
+  ORS_BASE_URL: "${ORS_BASE_URL:-}"
+  ORS_COVERAGE_EXTENT: "${ORS_COVERAGE_EXTENT:-}"
+  GEOCODER_KIND: "${GEOCODER_KIND:-}"
+  GEOCODER_BASE_URL: "${GEOCODER_BASE_URL:-}"
+  # Android notifications are only sent to a private or http address on a listed host:
+  # the ntfy container, plus what deploy/.env adds (the address the phones use for ntfy).
+  UNIFIEDPUSH_ALLOWED_HOSTS: "ntfy,${UNIFIEDPUSH_ALLOWED_HOSTS:-}"
+  # Announced to the Field app by GET /instance-config, same value as the command app.
+  NAVIS_MAP_STYLE_URL: "${NAVIS_MAP_STYLE_URL:-}"
+  UPTIME_PUSH_REALTIME: "${UPTIME_PUSH_REALTIME:-}"
+  UPTIME_PUSH_DISK: "${UPTIME_PUSH_DISK:-}"
+  UPTIME_PUSH_CAPACITY: "${UPTIME_PUSH_CAPACITY:-}"
+  UPTIME_PUSH_CPU: "${UPTIME_PUSH_CPU:-}"
+  UPTIME_PUSH_NETWORK: "${UPTIME_PUSH_NETWORK:-}"
+  UPTIME_PUSH_RAID: "${UPTIME_PUSH_RAID:-}"
+
+services:
+  postgres:
+    # TimescaleDB is mandatory, with PostGIS: same image as development.
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: navis
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}"
+      POSTGRES_DB: navis
+      # The volume below must be mounted on PGDATA, otherwise the database lives in the
+      # container layer and `compose down` destroys it. navis.test.sh checks it.
+      PGDATA: /home/postgres/pgdata/data
+    volumes:
+      - postgres_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U navis -d navis"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mqtt:
+    # Position bus (spec §6). Always behind a password and never published on the host:
+    # every live position crosses it in clear text (see mosquitto.conf).
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        mosquitto_passwd -b -c /mosquitto/passwd navis "$$MQTT_PASSWORD" &&
+        chown mosquitto:mosquitto /mosquitto/passwd && chmod 0600 /mosquitto/passwd &&
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+    environment:
+      MQTT_PASSWORD: "${MQTT_PASSWORD:?Lancez ./deploy/navis init}"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  ntfy:
+    # UnifiedPush server. No port published by default: see
+    # compose.ntfy-lan.yml, added by `deploy/navis` when NAVIS_NTFY_LAN_PORT is set.
+    image: binwiederhier/ntfy:v2.11.0
+    restart: unless-stopped
+    command: ["serve"]
+    environment:
+      NTFY_BASE_URL: "http://localhost:${NAVIS_NTFY_LAN_PORT:-80}"
+      NTFY_LISTEN_HTTP: ":80"
+      NTFY_AUTH_DEFAULT_ACCESS: read-write
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_CACHE_DURATION: "12h"
+    volumes:
+      - ntfy_data:/var/lib/ntfy
+
+  node-exporter:
+    # Feeds the Server tab of instance administration. No published port.
+    image: prom/node-exporter:v1.8.2
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.filesystem
+      - --collector.loadavg
+      - --collector.meminfo
+      - --collector.netdev
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+
+  migrate:
+    # One-shot: applies the migrations. `api` and `scheduler` may not start until it
+    # has succeeded, so an update migrates before restarting the API.
+    image: *api_image
+    pull_policy: never
+    restart: "no"
+    working_dir: /app
+    command: ["pnpm", "--filter", "@faufil/db", "db:migrate"]
+    environment:
+      <<: *api_environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: *api_image
+    restart: unless-stopped
+    environment:
+      <<: *api_environment
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mqtt:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+
+  scheduler:
+    # Scheduled jobs (apps/api/src/scheduler). Same image as the API.
+    image: *api_image
+    pull_policy: never
+    restart: unless-stopped
+    command: ["pnpm", "run", "scheduler"]
+    environment:
+      <<: *api_environment
+    volumes:
+      # Read-only: the supervision disk check reads the remaining space.
+      - postgres_data:/postgres-pvc:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  command:
+    # Command web app: static files. The API address is baked into the image at build
+    # time (VITE_API_URL), hence the rebuild on every domain change.
+    build:
+      context: ..
+      dockerfile: apps/command/Dockerfile
+      args:
+        VITE_API_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+        VITE_BUILD_SHA: "${GIT_SHA:-}"
+    image: navis-command:self-hosted
+    restart: unless-stopped
+    environment:
+      # Read at container start. VITE_API_URL above remains the fallback
+      # as long as the image does not write /config.js.
+      NAVIS_API_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+      NAVIS_MAP_STYLE_URL: "${NAVIS_MAP_STYLE_URL:-}"
+      # Relief of the 3D map. Empty: Mapterhorn. `off`: no 3D.
+      NAVIS_TERRAIN_URL: "${NAVIS_TERRAIN_URL:-}"
+
+  backup:
+    # Daily backup at 03:00 UTC (deploy/backup/backup.sh). Repository image:
+    # pg_dump at the same version as the database, restic optional.
+    build:
+      context: ./backup
+    image: navis-backup:self-hosted
+    restart: unless-stopped
+    user: root
+    environment:
+      PGHOST: postgres
+      PGUSER: navis
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}"
+      PGDATABASE: navis
+      RESTIC_REPOSITORY: "${RESTIC_REPOSITORY:-}"
+      RESTIC_PASSWORD: "${RESTIC_PASSWORD:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+      UPTIME_PUSH_BACKUP: "${UPTIME_PUSH_BACKUP:-}"
+    volumes:
+      - backups:/backups
+      # Into the offsite copy with the dump, and written back by `restore --files`.
+      - uploads:/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  caddy:
+    # The only published service: automatic TLS (Let's Encrypt) in front of the app, the API
+    # and the tiles of the `tileserver` profile.
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      NAVIS_APP_HOST: *app_host
+      NAVIS_API_HOST: *api_host
+      ACME_EMAIL: "${ACME_EMAIL:?Renseignez ACME_EMAIL dans deploy/.env}"
+      # Internal certificate: files in deploy/certs, else Let's Encrypt. "-files"
+      # picks the tls-files snippet of the Caddyfile.
+      NAVIS_TLS_CERT: "${NAVIS_TLS_CERT:-}"
+      NAVIS_TLS_KEY: "${NAVIS_TLS_KEY:-}"
+      NAVIS_TLS_FILES: "${NAVIS_TLS_CERT:+-files}"
+      # Fingerprint of the Caddyfile and of deploy/certs, set by ./deploy/navis. When it
+      # changes, `compose up` recreates the container, which then reads the new files: a
+      # single-file mount keeps showing the old file once git replaces it.
+      NAVIS_PROXY_CONFIG: "${NAVIS_PROXY_CONFIG:-}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      command:
+        condition: service_started
+
+  ors:
+    # Route computation (§5.4), optional: `docker compose --profile ors`.
+    image: openrouteservice/openrouteservice:latest
+    profiles: ["ors"]
+    restart: unless-stopped
+    volumes:
+      - ors_data:/home/ors
+    environment:
+      REBUILD_GRAPHS: "False"
+      CONTAINER_LOG_LEVEL: INFO
+      XMS: 1g
+      XMX: 6g
+      ors.engine.profile_default.build.source_file: /home/ors/files/operation-area.osm.pbf
+      ors.engine.profiles.driving-car.enabled: "true"
+      ors.engine.profiles.driving-hgv.enabled: "true"
+      ors.engine.profiles.foot-walking.enabled: "true"
+      # foot-walking has no CH/core shortcuts: the default 100k cap (summed over all sources) fails a 9-point city matrix.
+      ors.endpoints.matrix.maximum_visited_nodes: "20000000"
+
+  tileserver:
+    # Basemap tiles made by scripts/prepare-offgrid-box.sh, optional:
+    # `tileserver` profile. Caddy serves it under https://<app host>/tiles/.
+    image: maptiler/tileserver-gl:latest
+    profiles: ["tileserver"]
+    restart: unless-stopped
+    # Absolute URLs written in the style and the TileJSON: those of Caddy, not the container.
+    command: ["--public_url", "https://${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}/tiles/"]
+    volumes:
+      - ../offgrid-box-data:/data:ro
+
+volumes:
+  postgres_data:
+  mosquitto_data:
+  ntfy_data:
+  uploads:
+  backups:
+  caddy_data:
+  caddy_config:
+  ors_data:

@@ -1,0 +1,3 @@
+ALTER TABLE "operations" ADD COLUMN "field_poi_creation_enabled" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "points_of_interest" ADD COLUMN "created_by_user_id" text;--> statement-breakpoint
+ALTER TABLE "points_of_interest" ADD CONSTRAINT "points_of_interest_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;

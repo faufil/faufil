@@ -1,0 +1,43 @@
+{
+	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"organizeImports": { "enabled": true },
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"lineWidth": 100
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"semicolons": "asNeeded"
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"complexity": {
+				"noExcessiveCognitiveComplexity": "warn"
+			}
+		}
+	},
+	"files": {
+		"ignore": [
+			"dist",
+			".turbo",
+			".expo",
+			"node_modules",
+			"coverage",
+			"migrations",
+			"test-results",
+			"playwright-report",
+			"apps/field/ios",
+			"apps/field/android",
+			"**/layer-catalog/snapshot.json",
+			"**/map-styles/ign-plan*.json",
+			"**/openapi.json",
+			"**/lib/help/help-pages.json"
+		]
+	}
+}

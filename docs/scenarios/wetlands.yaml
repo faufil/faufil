@@ -1,0 +1,118 @@
+# Scénario de démo — sans prose dédiée dans ce dossier (Wetlands est le scénario de
+# démo prospect, pas l'un des dix personas de couverture terrain). Consommé
+# par `pnpm --filter @faufil/api seed:demo` (scénario par défaut) : traduction
+# exacte du scénario qui vivait auparavant en constantes TypeScript dans
+# seed-demo-operation.ts / seed-demo-layers.ts.
+
+operation:
+  name: "Comptage Wetlands — Grand Parc Miribel-Jonage"
+  type: TRAINING
+  # Le Grand Parc Miribel-Jonage (nord-est de Lyon), coordonnées plausibles à l'échelle
+  # du parc — la démo doit être crédible, pas cadastrale.
+  center: { lat: 45.803, lon: 4.925 }
+  crewSpawnRadiusMeters: 2500
+
+# Gabarits WMTS Géoplateforme (IGN), vérifiés le 2026-09-09 sur une tuile z14 au-dessus
+# du Grand Parc Miribel-Jonage (HTTP 200, image non vide) — mêmes LAYER/FORMAT que
+# apps/command/src/lib/map-styles-raster.ts, mais posés ici comme calques superposables
+# plutôt que comme fonds de carte exclusifs.
+layers:
+  - name: Hydrographie
+    sourceLabel: IGN
+    urlTemplate: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=HYDROGRAPHY.HYDROGRAPHY&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png"
+    attribution: IGN
+    defaultOpacity: 70
+  - name: "Végétation (inventaire forestier)"
+    sourceLabel: IGN
+    urlTemplate: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=LANDCOVER.FORESTINVENTORY.V2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png"
+    attribution: IGN
+    defaultOpacity: 55
+  - name: Parcellaire cadastral
+    sourceLabel: IGN
+    urlTemplate: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png"
+    attribution: IGN
+    defaultOpacity: 60
+  - name: "Parcelles agricoles (RPG 2024)"
+    sourceLabel: IGN
+    urlTemplate: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNF_RPG_PARCELLES-AGRICOLES-CATEGORISEES_2024&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png"
+    attribution: IGN
+    defaultOpacity: 50
+
+poiTypes:
+  - { key: comptage, name: Point de comptage, icon: Flag, color: "#2563eb" }
+  - { key: roseliere, name: Roselière, icon: Waves, color: "#0d9488" }
+  - { key: logistique, name: Logistique, icon: Tent, color: "#7c3aed" }
+  # Réservé aux POI importés (voir importBatches ci-dessous), distinct des trois posés
+  # à la main.
+  - { key: nidification, name: "Point d’écoute", icon: Bird, color: "#ea580c" }
+
+zoneTypes:
+  - key: secteur
+    name: Secteur de comptage
+    strokeColor: "#16a34a"
+    strokeStyle: dashed
+    strokeWidth: 2
+    fillColor: "#16a34a22"
+    defaultKind: information
+
+# [lon, lat] — ordre GeoJSON, anneau fermé (premier point == dernier).
+zones:
+  - name: "Secteur A — Lac des Eaux Bleues"
+    type: secteur
+    ring:
+      - [4.905, 45.795]
+      - [4.935, 45.795]
+      - [4.935, 45.808]
+      - [4.905, 45.808]
+      - [4.905, 45.795]
+  - name: "Secteur B — Lac du Drapeau"
+    type: secteur
+    ring:
+      - [4.935, 45.808]
+      - [4.958, 45.808]
+      - [4.958, 45.818]
+      - [4.935, 45.818]
+      - [4.935, 45.808]
+  - name: "Secteur C — Morte du Ratapon et roselières"
+    type: secteur
+    ring:
+      - [4.928, 45.788]
+      - [4.952, 45.788]
+      - [4.952, 45.797]
+      - [4.928, 45.797]
+      - [4.928, 45.788]
+
+pois:
+  - { name: "PC1 — Plage du Fontanil", type: comptage, lat: 45.7985, lon: 4.9105 }
+  - { name: "PC2 — Observatoire des Grands Vernes", type: comptage, lat: 45.8045, lon: 4.927 }
+  - { name: "PC3 — Pointe du Grand Large", type: comptage, lat: 45.8125, lon: 4.944 }
+  - { name: "Roselière nord", type: roseliere, lat: 45.816, lon: 4.9505 }
+  - { name: "Roselière de la Morte", type: roseliere, lat: 45.791, lon: 4.9385 }
+  - { name: "Ralliement — parking de L'atol'", type: logistique, lat: 45.7995, lon: 4.918 }
+
+teams: [Secteur A, Secteur B, Secteur C]
+
+crews:
+  - { name: "Binôme A1 — Claire et Malik", team: Secteur A }
+  - { name: "Binôme A2 — Jeanne et Théo", team: Secteur A }
+  - { name: "Binôme B1 — Sofia et Rémi", team: Secteur B }
+  - { name: "Binôme B2 — Nadia et Paul", team: Secteur B }
+  - { name: "Binôme C1 — Awa et Lucas", team: Secteur C }
+  - { name: "Chargé d’études — Étienne", team: Secteur C }
+  - { name: "Véhicule — Kangoo Marais Vivants", team: null }
+
+# Un lot d'import unique pour rendre la section « Lots importés »
+# non vide : l'association Marais Vivants envoie ses points de nidification en GeoJSON, on les importe, ils
+# deviennent des POI dépêchables (importBatchId non nul), distincts des POI posés à la
+# main ci-dessus (importBatchId null).
+importBatches:
+  - name: "Nidification 2026 (Marais Vivants)"
+    sourceFilename: nidification-2026.geojson
+    format: geojson
+    pois:
+      - { name: "Point d'écoute 1", type: nidification, lat: 45.8009, lon: 4.9142 }
+      - { name: "Point d'écoute 2", type: nidification, lat: 45.8071, lon: 4.9312 }
+      - { name: "Point d'écoute 3", type: nidification, lat: 45.8138, lon: 4.9367 }
+      - { name: "Point d'écoute 4", type: nidification, lat: 45.8176, lon: 4.9471 }
+      - { name: "Point d'écoute 5", type: nidification, lat: 45.7932, lon: 4.9331 }
+      - { name: "Point d'écoute 6", type: nidification, lat: 45.7889, lon: 4.9452 }

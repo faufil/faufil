@@ -1,0 +1,42 @@
+# Closes every ACTIVE Operation whose planned end (`plannedEndAt`) has passed,
+# today only those of a `TRIAL` Organization (opening + 24 h). The sweep
+# (`sweepOperationsPastPlannedEnd`, packages/shared) and its process wrapper
+# (apps/api/scripts/sweep-operations-past-planned-end.ts) follow the shape of
+# sweep-operation-history-retention-cronjob.yaml: apps/api image (${API_IMAGE}),
+# reapplied on every deploy, stdout `closed N operation(s)`, non-zero exit on failure
+# (Failed Job kept visible via failedJobsHistoryLimit).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sweep-operations-planned-end
+  namespace: navis
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: sweep-operations-planned-end
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "sweep:operations-planned-end"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

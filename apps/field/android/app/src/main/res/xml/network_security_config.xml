@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces android:usesCleartextTraffic, which the React Native Gradle plugin
+     rewrites to "false" for release builds whatever build.gradle asks for.
+     Plain HTTP stays possible for the "Boîtier local" profile (a box on site with no
+     certificate, whose address changes with every deployment, so no domain to list
+     here). The app itself refuses plain HTTP to any non-local address
+     (src/lib/server-address-policy.ts). The project's own domains always need HTTPS.
+     Checked by src/android-network-security-config.test.ts and the Android workflow. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">navis.earth</domain>
+        <domain includeSubdomains="true">faufil.app</domain>
+        <domain includeSubdomains="true">faufil.org</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,30 @@
+diff --git a/android/src/main/java/com/compassheading/CompassHeadingModule.kt b/android/src/main/java/com/compassheading/CompassHeadingModule.kt
+index 32a353273007b20fe66bbecbc391a72fb165385f..b47aabeb9500eabb9fc07967dd7c3855426bcf5e 100644
+--- a/android/src/main/java/com/compassheading/CompassHeadingModule.kt
++++ b/android/src/main/java/com/compassheading/CompassHeadingModule.kt
+@@ -103,8 +103,6 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
+                 SensorManager.getOrientation(R, orientation)
+                 var newAzimuth = calculateHeading(orientation[0])
+ 
+-                Log.d(NAME, "Raw azimuth: $newAzimuth")
+-
+                 val display = getDisplay()
+                 display?.let {
+                     val rotation = it.rotation
+@@ -116,8 +114,6 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
+                     }
+                 }
+ 
+-                Log.d(NAME, "Adjusted azimuth after rotation: $newAzimuth")
+-
+                 if (abs(mAzimuth - newAzimuth) > mFilter) {
+                     mAzimuth = newAzimuth.toInt()
+                     val params = Arguments.createMap().apply {
+@@ -127,7 +123,6 @@ class CompassHeadingModule(reactContext: ReactApplicationContext) :
+                     reactApplicationContext
+                         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                         .emit("HeadingUpdated", params)
+-                    Log.d(NAME, "Emitting HeadingUpdated event with azimuth: $mAzimuth")
+                 }
+             }
+         }

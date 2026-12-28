@@ -1,0 +1,1 @@
+ALTER TABLE "organizations" ADD COLUMN "app_lock_delay_seconds" integer;

@@ -1,0 +1,30 @@
+{
+	"type": "FeatureCollection",
+	"features": [
+		{
+			"type": "Feature",
+			"properties": { "name": "CHU Nord", "type": "hôpital" },
+			"geometry": { "type": "Point", "coordinates": [2.3478, 48.8584] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Parking Vernes", "type": "parking" },
+			"geometry": { "type": "Point", "coordinates": [2.3462, 48.8546] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Chez Paul", "type": "restaurant" },
+			"geometry": { "type": "Point", "coordinates": [2.3576, 48.8552] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Gare Est", "type": "gare" },
+			"geometry": { "type": "Point", "coordinates": [2.3594, 48.8592] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "PC Calque", "type": "poste" },
+			"geometry": { "type": "Point", "coordinates": [2.3542, 48.8566] }
+		}
+	]
+}

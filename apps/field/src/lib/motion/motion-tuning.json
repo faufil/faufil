@@ -1,0 +1,12 @@
+{
+	"sampleHz": 10,
+	"threshold": 0.35,
+	"maxStep": 2,
+	"gravitySeconds": 5,
+	"confirmSeconds": 3,
+	"activeSamples": 4,
+	"orientationDegrees": 12,
+	"stillAfterSeconds": 60,
+	"silenceSeconds": 20,
+	"reportSeconds": 60
+}

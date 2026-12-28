@@ -1,0 +1,651 @@
+/**
+ * Modèle de page (maquette docs/design-refs/1925-refonte-doc, captures 03 et 09) :
+ * en-tête, titres du plan, étapes, médias, encadrés, blocs repliables, bas de page.
+ * Les couleurs de base sont dans custom.css.
+ */
+
+:root {
+	--faufil-red: oklch(0.48 0.2 27);
+	--faufil-red-soft: color-mix(in oklab, oklch(0.577 0.245 27.3) 11%, transparent);
+	--faufil-amber-bg: oklch(0.94 0.05 75);
+	--faufil-amber-fg: oklch(0.32 0.1 55);
+	/* Échelle `blue` de packages/design-tokens : 100 et 800 */
+	--faufil-blue-bg: oklch(0.93 0.035 240);
+	--faufil-blue-fg: oklch(0.34 0.12 240);
+	--faufil-shadow: oklch(0.2 0.01 55 / 0.08);
+}
+
+html[data-theme="dark"] {
+	--faufil-red: oklch(0.8 0.11 22);
+	--faufil-red-soft: color-mix(in oklab, oklch(0.7 0.19 22) 18%, transparent);
+	--faufil-amber-bg: oklch(0.32 0.1 55);
+	--faufil-amber-fg: oklch(0.94 0.05 75);
+	/* 500 à 22 % et 200 */
+	--faufil-blue-bg: color-mix(in oklab, oklch(0.6 0.17 240) 22%, transparent);
+	--faufil-blue-fg: oklch(0.85 0.065 240);
+	--faufil-shadow: oklch(0 0 0 / 0.3);
+}
+
+/* Colonne de texte et sommaire, comme la maquette : le sommaire part sous 1180 px */
+.theme-doc-markdown {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	overflow-wrap: anywhere;
+}
+
+.theme-doc-markdown > * {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.theme-doc-markdown h1 {
+	margin: 0;
+	font-size: 26px;
+}
+
+.theme-doc-markdown h2 {
+	margin: 26px 0 0;
+	font-size: 21px;
+}
+
+.theme-doc-markdown h3 {
+	margin: 8px 0 0;
+	font-size: 17px;
+}
+
+.theme-doc-markdown p,
+.theme-doc-markdown ul,
+.theme-doc-markdown ol {
+	margin-bottom: 0;
+}
+
+.theme-doc-markdown img,
+.theme-doc-markdown video {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+@media (max-width: 1180px) {
+	.col:has(> .doc-toc),
+	.theme-doc-toc-mobile {
+		display: none;
+	}
+
+	.docItemCol,
+	[class*="docItemCol"] {
+		max-width: 100% !important;
+	}
+}
+
+.doc-toc {
+	position: sticky;
+	top: calc(var(--ifm-navbar-height) + 20px);
+	font-size: 14px;
+}
+
+.doc-toc__title {
+	display: block;
+	margin-bottom: 6px;
+	font-family: var(--ifm-heading-font-family);
+	font-weight: 600;
+}
+
+.doc-toc > div {
+	position: static;
+	max-height: none;
+	overflow: visible;
+}
+
+.doc-toc .table-of-contents {
+	padding: 0;
+	border: 0;
+	font-size: 14px;
+}
+
+.doc-toc .table-of-contents__link {
+	display: block;
+	padding: 5px 0;
+	line-height: 1.4;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-toc .table-of-contents__link--active {
+	color: var(--faufil-primary-text);
+	font-weight: 700;
+}
+
+/* En-tête : icône de la page, titre et description ; pastilles à droite du fil d'Ariane */
+.doc-page-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.doc-page-head__text {
+	min-width: 0;
+}
+
+.theme-doc-markdown .doc-page-head h1 {
+	margin: 0;
+}
+
+.doc-page-description {
+	margin: 2px 0 0;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-tile {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: var(--faufil-radius);
+	background: var(--faufil-primary-soft);
+	color: var(--faufil-primary-text);
+}
+
+.doc-tile svg {
+	width: 20px;
+	height: 20px;
+}
+
+.doc-tile--large {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+}
+
+.doc-tile--danger {
+	background: var(--faufil-red-soft);
+	color: var(--faufil-red);
+}
+
+.doc-tile--neutral {
+	background: var(--faufil-muted);
+	color: var(--faufil-muted-fg);
+}
+
+.breadcrumb-bar {
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.doc-pastilles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.doc-pastille {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 10px;
+	border: 1px solid var(--faufil-line);
+	border-radius: 99px;
+	background: var(--faufil-card);
+	font-size: 13px;
+	line-height: 20px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.doc-pastille svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+}
+
+.doc-pastille--amber {
+	border-color: transparent;
+	background: var(--faufil-amber-bg);
+	color: var(--faufil-amber-fg);
+}
+
+.doc-pastille--green {
+	border-color: transparent;
+	background: var(--faufil-primary-soft);
+	color: var(--faufil-primary-text);
+}
+
+.doc-pastille--blue {
+	border-color: transparent;
+	background: var(--faufil-blue-bg);
+	color: var(--faufil-blue-fg);
+}
+
+/* Pastille dans une ligne (maquette docs/design-refs/2826-badge-auto-hebergement) : à côté
+   d'un titre, d'une carte, d'une limite, ou au début d'un paragraphe. Elle passe sous le titre
+   quand la ligne est pleine. */
+.doc-title-with-pastille,
+.doc-problem__title,
+.section-card__title:has(> .doc-pastille) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+}
+
+.doc-problem__title {
+	min-width: 0;
+}
+
+.doc-pastille--title,
+.doc-problem__title .doc-pastille,
+.doc-pastille--lead {
+	font-family: var(--ifm-font-family-base);
+	letter-spacing: 0;
+}
+
+.doc-pastille--lead {
+	margin-right: 6px;
+	vertical-align: 1px;
+}
+
+.theme-doc-markdown .doc-pastille-note {
+	margin: 16px 0 0;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-pastilles--page {
+	margin-top: -4px;
+}
+
+@media (min-width: 997px) {
+	.doc-pastilles--page {
+		display: none;
+	}
+}
+
+@media (max-width: 996px) {
+	.doc-pastilles--bar {
+		display: none;
+	}
+}
+
+/* Titres du plan : une icône chacun */
+.doc-plan-heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.doc-plan-heading__icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--faufil-muted-fg);
+}
+
+/* Bandeau d'alerte (:::danger) */
+.doc-alert {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+	border-radius: var(--faufil-radius);
+	font-weight: 700;
+}
+
+.doc-alert > svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.doc-alert--danger {
+	background: var(--faufil-red-soft);
+	color: var(--faufil-red);
+}
+
+.doc-alert__body > :last-child {
+	margin-bottom: 0;
+}
+
+/* Listes numérotées en étapes : pastille verte et trait */
+.theme-doc-markdown ol {
+	counter-reset: doc-step;
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	list-style: none;
+}
+
+.theme-doc-markdown ol > li {
+	counter-increment: doc-step;
+	position: relative;
+	min-height: 28px;
+	margin: 0;
+	padding: 1px 0 20px 42px;
+}
+
+.theme-doc-markdown ol > li:last-child {
+	padding-bottom: 0;
+}
+
+.theme-doc-markdown ol > li::before {
+	content: counter(doc-step);
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: var(--faufil-primary);
+	color: var(--faufil-on-primary);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.theme-doc-markdown ol > li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: 13.5px;
+	top: 32px;
+	bottom: 4px;
+	border-left: 1px solid var(--faufil-line);
+}
+
+.theme-doc-markdown ol > li > p {
+	margin: 0;
+}
+
+/* Étapes et capture de téléphone côte à côte, l'une sous l'autre sur téléphone */
+.doc-steps-media {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 220px;
+	gap: 32px;
+	align-items: center;
+}
+
+@media (max-width: 996px) {
+	.doc-steps-media {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Images et vidéos : cadre d'écran ou téléphone */
+.doc-media {
+	margin: 0;
+}
+
+.doc-media__frame {
+	overflow: hidden;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+	box-shadow: 0 4px 12px var(--faufil-shadow);
+}
+
+.doc-media--phone .doc-media__frame {
+	padding: 6px;
+	border: 0;
+	border-radius: 34px;
+	background: #0b0f09;
+	box-shadow: 0 0 0 1px var(--faufil-line), 0 12px 32px var(--faufil-shadow);
+}
+
+.doc-media--phone {
+	width: 100%;
+	max-width: 220px;
+}
+
+.doc-steps-media .doc-media--phone,
+.theme-doc-markdown > .doc-media--phone {
+	margin: 0 auto;
+}
+
+.doc-media--phone img,
+.doc-media--phone video {
+	border-radius: 28px;
+}
+
+.doc-media img,
+.doc-media video {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.doc-media__caption {
+	margin-top: 8px;
+	font-size: 14px;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-video {
+	position: relative;
+}
+
+.doc-video__play {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.doc-video__play svg {
+	box-sizing: content-box;
+	width: 20px;
+	height: 20px;
+	padding: 14px;
+	border-radius: 50%;
+	background: var(--faufil-primary);
+	color: var(--faufil-on-primary);
+	fill: currentColor;
+	box-shadow: 0 4px 12px oklch(0.2 0.01 55 / 0.25);
+}
+
+/* :::cartes : petites cartes côte à côte */
+.doc-cards > ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.doc-cards li {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+}
+
+.doc-cards li > p {
+	margin: 0;
+}
+
+.doc-cards li > p > strong:first-child,
+.doc-cards li > strong:first-child {
+	display: block;
+	font-family: var(--ifm-heading-font-family);
+	font-weight: 600;
+}
+
+.doc-cards .doc-item-text {
+	display: block;
+	margin-top: 4px;
+	font-size: 15px;
+	line-height: 1.45;
+	color: var(--faufil-muted-fg);
+}
+
+/* :::reperes : terme et explication, en deux colonnes */
+.doc-terms {
+	overflow: hidden;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+}
+
+.doc-callout-title {
+	padding: 14px 16px;
+	font-family: var(--ifm-heading-font-family);
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.doc-callout-title + ul > li:first-child {
+	border-top: 1px solid var(--faufil-line);
+}
+
+.doc-terms > ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.doc-terms li {
+	margin: 0;
+	padding: 12px 16px;
+}
+
+.doc-terms li + li {
+	border-top: 1px solid var(--faufil-line);
+}
+
+.doc-terms li > p,
+.doc-terms li:not(:has(> p)) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	margin: 0;
+}
+
+.doc-terms li > p > strong:first-child,
+.doc-terms li > strong:first-child {
+	flex: 0 0 170px;
+}
+
+.doc-terms .doc-item-text {
+	flex: 1 1 260px;
+	min-width: 0;
+	color: var(--faufil-muted-fg);
+}
+
+/* « Limites et problèmes fréquents » : blocs repliables dans une carte */
+.doc-problems {
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+}
+
+.doc-problem + .doc-problem {
+	border-top: 1px solid var(--faufil-line);
+}
+
+.doc-problem > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 13px 16px;
+	font-weight: 700;
+	cursor: pointer;
+	list-style: none;
+}
+
+.doc-problem > summary::-webkit-details-marker {
+	display: none;
+}
+
+.doc-problem__chevron {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	transition: transform 0.15s;
+}
+
+.doc-problem[open] .doc-problem__chevron {
+	transform: rotate(90deg);
+}
+
+.doc-problem__body {
+	padding: 0 16px 14px 42px;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-problem__body > :last-child {
+	margin-bottom: 0;
+}
+
+/* Bas de page : pages précédente et suivante, puis « Une erreur dans cette page ? » */
+.doc-pagination {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 28px;
+}
+
+@media (max-width: 996px) {
+	.doc-pagination {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.doc-pagination > span:empty {
+		display: none;
+	}
+}
+
+.doc-page-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+	color: var(--faufil-fg);
+}
+
+.doc-page-card:hover {
+	border-color: var(--faufil-primary);
+	color: var(--faufil-fg);
+	text-decoration: none;
+}
+
+.doc-page-card--next {
+	flex-direction: row-reverse;
+	text-align: right;
+}
+
+.doc-page-card__text {
+	flex: 1;
+	min-width: 0;
+}
+
+.doc-page-card__label {
+	display: block;
+	font-size: 14px;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-page-card__title {
+	font-family: var(--ifm-heading-font-family);
+	font-weight: 600;
+}
+
+.doc-report {
+	margin: 10px 0 0;
+	font-size: 15px;
+	color: var(--faufil-muted-fg);
+}

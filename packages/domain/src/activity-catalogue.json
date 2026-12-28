@@ -1,0 +1,2084 @@
+[
+	{
+		"id": "general",
+		"group": null,
+		"name": {
+			"fr": "Général",
+			"en": "General"
+		},
+		"icon": "Compass",
+		"description": {
+			"fr": "Pour commencer avec des types courants",
+			"en": "Start with common types"
+		},
+		"poiTypes": [
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#3b82f6",
+				"dangerous": false
+			},
+			{
+				"key": "first-aid-post",
+				"name": {
+					"fr": "Poste de secours",
+					"en": "First aid post"
+				},
+				"icon": "Cross",
+				"color": "#22c55e",
+				"dangerous": false
+			},
+			{
+				"key": "dangerous-area",
+				"name": {
+					"fr": "Zone dangereuse",
+					"en": "Dangerous area"
+				},
+				"icon": "AlertTriangle",
+				"color": "#ef4444",
+				"dangerous": true
+			},
+			{
+				"key": "assembly-point",
+				"name": {
+					"fr": "Point de rassemblement",
+					"en": "Assembly point"
+				},
+				"icon": "Users",
+				"color": "#eab308",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "prohibited",
+				"name": {
+					"fr": "Interdite",
+					"en": "Prohibited"
+				},
+				"strokeColor": "#ef4444",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#ef444433",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "dangerous",
+				"name": {
+					"fr": "Dangereuse",
+					"en": "Dangerous"
+				},
+				"strokeColor": "#f97316",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#f9731633",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "information",
+				"name": {
+					"fr": "Information",
+					"en": "Information"
+				},
+				"strokeColor": "#3b82f6",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": null,
+				"defaultKind": "information"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "pedestrian",
+				"name": {
+					"fr": "Piéton",
+					"en": "Pedestrian"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "heavy-vehicle",
+				"name": {
+					"fr": "Véhicule lourd",
+					"en": "Heavy vehicle"
+				},
+				"icon": "Truck",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "watercraft",
+				"name": {
+					"fr": "Nautique",
+					"en": "Watercraft"
+				},
+				"icon": "Ship",
+				"profile": "nautical"
+			},
+			{
+				"key": "aircraft",
+				"name": {
+					"fr": "Aérien",
+					"en": "Aircraft"
+				},
+				"icon": "Plane",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "mountain-rescue",
+		"group": {
+			"fr": "Secours",
+			"en": "Rescue"
+		},
+		"name": {
+			"fr": "Secours en montagne",
+			"en": "Mountain rescue"
+		},
+		"icon": "MountainSnow",
+		"description": {
+			"fr": "Avalanche, chute, sentier, hélicoptère",
+			"en": "Avalanche, fall, trail, helicopter"
+		},
+		"poiTypes": [
+			{
+				"key": "casualty",
+				"name": {
+					"fr": "Victime",
+					"en": "Casualty"
+				},
+				"icon": "HeartPulse",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "last-known-point",
+				"name": {
+					"fr": "Dernier point vu",
+					"en": "Last known point"
+				},
+				"icon": "Eye",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "helicopter-landing-site",
+				"name": {
+					"fr": "Aire d’hélicoptère",
+					"en": "Helicopter landing site"
+				},
+				"icon": "Helipad",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "hut-or-shelter",
+				"name": {
+					"fr": "Refuge ou abri",
+					"en": "Hut or shelter"
+				},
+				"icon": "Home",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "trailhead",
+				"name": {
+					"fr": "Départ de sentier",
+					"en": "Trailhead"
+				},
+				"icon": "Signpost",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "equipment-cache",
+				"name": {
+					"fr": "Matériel déposé",
+					"en": "Equipment cache"
+				},
+				"icon": "Backpack",
+				"color": "#b45309",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "sector-to-search",
+				"name": {
+					"fr": "Secteur à fouiller",
+					"en": "Sector to search"
+				},
+				"strokeColor": "#7c3aed",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#7c3aed33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-searched",
+				"name": {
+					"fr": "Secteur fouillé",
+					"en": "Sector searched"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "avalanche",
+				"name": {
+					"fr": "Avalanche",
+					"en": "Avalanche"
+				},
+				"strokeColor": "#0369a1",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#0369a133",
+				"defaultKind": "information"
+			},
+			{
+				"key": "slope-to-avoid",
+				"name": {
+					"fr": "Pente à éviter",
+					"en": "Slope to avoid"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "dog-team",
+				"name": {
+					"fr": "Équipe cynophile",
+					"en": "Dog team"
+				},
+				"icon": "Dog",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "4x4",
+				"name": {
+					"fr": "4x4",
+					"en": "4x4"
+				},
+				"icon": "OffRoadCar",
+				"profile": "vehicle"
+			},
+			{
+				"key": "helicopter",
+				"name": {
+					"fr": "Hélicoptère",
+					"en": "Helicopter"
+				},
+				"icon": "Helicopter",
+				"profile": "aerial"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "person-search",
+		"group": {
+			"fr": "Secours",
+			"en": "Rescue"
+		},
+		"name": {
+			"fr": "Recherche de personnes",
+			"en": "Missing person search"
+		},
+		"icon": "Binoculars",
+		"description": {
+			"fr": "Indices, secteurs, équipes cynophiles",
+			"en": "Clues, sectors, dog teams"
+		},
+		"poiTypes": [
+			{
+				"key": "clue",
+				"name": {
+					"fr": "Indice",
+					"en": "Clue"
+				},
+				"icon": "FingerprintPattern",
+				"color": "#be185d",
+				"dangerous": false
+			},
+			{
+				"key": "person-found",
+				"name": {
+					"fr": "Personne retrouvée",
+					"en": "Person found"
+				},
+				"icon": "User",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "place-to-check",
+				"name": {
+					"fr": "Lieu à vérifier",
+					"en": "Place to check"
+				},
+				"icon": "MapPin",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "last-known-point",
+				"name": {
+					"fr": "Dernier point vu",
+					"en": "Last known point"
+				},
+				"icon": "Eye",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "assembly-point",
+				"name": {
+					"fr": "Point de rassemblement",
+					"en": "Assembly point"
+				},
+				"icon": "Users",
+				"color": "#334155",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "sector-to-search",
+				"name": {
+					"fr": "Secteur à fouiller",
+					"en": "Sector to search"
+				},
+				"strokeColor": "#7c3aed",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#7c3aed33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-in-progress",
+				"name": {
+					"fr": "Secteur en cours",
+					"en": "Sector in progress"
+				},
+				"strokeColor": "#b45309",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#b4530933",
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-searched",
+				"name": {
+					"fr": "Secteur fouillé",
+					"en": "Sector searched"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "prohibited",
+				"name": {
+					"fr": "Interdite",
+					"en": "Prohibited"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "dog-team",
+				"name": {
+					"fr": "Équipe cynophile",
+					"en": "Dog team"
+				},
+				"icon": "Dog",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "quad-bike",
+				"name": {
+					"fr": "Quad",
+					"en": "Quad bike"
+				},
+				"icon": "Quad",
+				"profile": "vehicle"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "water-rescue",
+		"group": {
+			"fr": "Secours",
+			"en": "Rescue"
+		},
+		"name": {
+			"fr": "Plage et secours nautique",
+			"en": "Beach and water rescue"
+		},
+		"icon": "LifeBuoy",
+		"description": {
+			"fr": "Baignade, bateaux, recherche en mer ou en lac",
+			"en": "Swimming, boats, search at sea or on a lake"
+		},
+		"poiTypes": [
+			{
+				"key": "person-in-the-water",
+				"name": {
+					"fr": "Personne à l’eau",
+					"en": "Person in the water"
+				},
+				"icon": "PersonSwimming",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "evacuation-point",
+				"name": {
+					"fr": "Point d’évacuation",
+					"en": "Evacuation point"
+				},
+				"icon": "Ambulance",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "floating-object",
+				"name": {
+					"fr": "Objet flottant",
+					"en": "Floating object"
+				},
+				"icon": "Package",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "first-aid-post",
+				"name": {
+					"fr": "Poste de secours",
+					"en": "First aid post"
+				},
+				"icon": "Cross",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "boat-launch",
+				"name": {
+					"fr": "Mise à l’eau",
+					"en": "Boat launch"
+				},
+				"icon": "Anchor",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "supervised-swimming",
+				"name": {
+					"fr": "Baignade surveillée",
+					"en": "Supervised swimming"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "no-swimming",
+				"name": {
+					"fr": "Baignade interdite",
+					"en": "No swimming"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "information"
+			},
+			{
+				"key": "channel",
+				"name": {
+					"fr": "Chenal",
+					"en": "Channel"
+				},
+				"strokeColor": "#0369a1",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": null,
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-to-search",
+				"name": {
+					"fr": "Secteur à fouiller",
+					"en": "Sector to search"
+				},
+				"strokeColor": "#7c3aed",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#7c3aed33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-searched",
+				"name": {
+					"fr": "Secteur fouillé",
+					"en": "Sector searched"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#33415533",
+				"defaultKind": "information"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "beach-team",
+				"name": {
+					"fr": "Équipe de plage",
+					"en": "Beach team"
+				},
+				"icon": "LifeBuoy",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "inflatable-boat",
+				"name": {
+					"fr": "Zodiac",
+					"en": "Inflatable boat"
+				},
+				"icon": "InflatableBoat",
+				"profile": "nautical"
+			},
+			{
+				"key": "jet-ski",
+				"name": {
+					"fr": "Jet-ski",
+					"en": "Jet ski"
+				},
+				"icon": "JetSki",
+				"profile": "nautical"
+			},
+			{
+				"key": "motorboat",
+				"name": {
+					"fr": "Vedette",
+					"en": "Motorboat"
+				},
+				"icon": "Speedboat",
+				"profile": "nautical"
+			},
+			{
+				"key": "4x4",
+				"name": {
+					"fr": "4x4",
+					"en": "4x4"
+				},
+				"icon": "OffRoadCar",
+				"profile": "vehicle"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "event",
+		"group": {
+			"fr": "Secours",
+			"en": "Rescue"
+		},
+		"name": {
+			"fr": "Course et événement",
+			"en": "Race and event"
+		},
+		"icon": "Megaphone",
+		"description": {
+			"fr": "Postes de secours, parcours, public",
+			"en": "First aid posts, course, public"
+		},
+		"poiTypes": [
+			{
+				"key": "casualty",
+				"name": {
+					"fr": "Victime",
+					"en": "Casualty"
+				},
+				"icon": "HeartPulse",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "equipment-needed",
+				"name": {
+					"fr": "Besoin de matériel",
+					"en": "Equipment needed"
+				},
+				"icon": "Package",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "assembly-point",
+				"name": {
+					"fr": "Point de rassemblement",
+					"en": "Assembly point"
+				},
+				"icon": "Users",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "first-aid-post",
+				"name": {
+					"fr": "Poste de secours",
+					"en": "First aid post"
+				},
+				"icon": "Cross",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "marshalled-crossing",
+				"name": {
+					"fr": "Traversée surveillée",
+					"en": "Marshalled crossing"
+				},
+				"icon": "TrafficCone",
+				"color": "#be185d",
+				"dangerous": false
+			},
+			{
+				"key": "aid-station",
+				"name": {
+					"fr": "Ravitaillement",
+					"en": "Aid station"
+				},
+				"icon": "GlassWater",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "emergency-access",
+				"name": {
+					"fr": "Accès des secours",
+					"en": "Emergency access"
+				},
+				"icon": "Ambulance",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "public",
+				"name": {
+					"fr": "Public",
+					"en": "Public"
+				},
+				"strokeColor": "#1d4ed8",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#1d4ed833",
+				"defaultKind": "information"
+			},
+			{
+				"key": "emergency-services-only",
+				"name": {
+					"fr": "Réservée aux secours",
+					"en": "Emergency services only"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "car-park",
+				"name": {
+					"fr": "Parking",
+					"en": "Car park"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#33415533",
+				"defaultKind": "information"
+			},
+			{
+				"key": "closed-to-traffic",
+				"name": {
+					"fr": "Circulation coupée",
+					"en": "Closed to traffic"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "mountain-bike",
+				"name": {
+					"fr": "VTT",
+					"en": "Mountain bike"
+				},
+				"icon": "Bike",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "motorbike",
+				"name": {
+					"fr": "Moto",
+					"en": "Motorbike"
+				},
+				"icon": "Motorbike",
+				"profile": "vehicle"
+			},
+			{
+				"key": "ambulance",
+				"name": {
+					"fr": "Ambulance",
+					"en": "Ambulance"
+				},
+				"icon": "Ambulance",
+				"profile": "vehicle"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			}
+		]
+	},
+	{
+		"id": "forestry",
+		"group": {
+			"fr": "Nature",
+			"en": "Nature"
+		},
+		"name": {
+			"fr": "Travaux forestiers",
+			"en": "Forestry work"
+		},
+		"icon": "Axe",
+		"description": {
+			"fr": "Coupes, dépôts de bois, engins",
+			"en": "Felling, log piles, machinery"
+		},
+		"poiTypes": [
+			{
+				"key": "dangerous-tree",
+				"name": {
+					"fr": "Arbre dangereux",
+					"en": "Dangerous tree"
+				},
+				"icon": "TreeDeciduous",
+				"color": "#dc2626",
+				"dangerous": true
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "spot-with-signal",
+				"name": {
+					"fr": "Point avec réseau",
+					"en": "Spot with signal"
+				},
+				"icon": "Antenna",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "log-pile",
+				"name": {
+					"fr": "Dépôt de bois",
+					"en": "Log pile"
+				},
+				"icon": "LogPile",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "emergency-meeting-point",
+				"name": {
+					"fr": "Rencontre des secours",
+					"en": "Emergency meeting point"
+				},
+				"icon": "Cross",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "site-access",
+				"name": {
+					"fr": "Accès au chantier",
+					"en": "Site access"
+				},
+				"icon": "Signpost",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "power-line",
+				"name": {
+					"fr": "Ligne électrique",
+					"en": "Power line"
+				},
+				"icon": "UtilityPole",
+				"color": "#be185d",
+				"dangerous": false
+			},
+			{
+				"key": "fuel-and-equipment",
+				"name": {
+					"fr": "Carburant et matériel",
+					"en": "Fuel and equipment"
+				},
+				"icon": "Fuel",
+				"color": "#1d4ed8",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "work-site",
+				"name": {
+					"fr": "Chantier",
+					"en": "Work site"
+				},
+				"strokeColor": "#1d4ed8",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": null,
+				"defaultKind": "information"
+			},
+			{
+				"key": "felling-in-progress",
+				"name": {
+					"fr": "Abattage en cours",
+					"en": "Felling in progress"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "to-protect",
+				"name": {
+					"fr": "À protéger",
+					"en": "To protect"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "no-signal",
+				"name": {
+					"fr": "Sans réseau",
+					"en": "No signal"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#33415533",
+				"defaultKind": "information"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "4x4",
+				"name": {
+					"fr": "4x4",
+					"en": "4x4"
+				},
+				"icon": "OffRoadCar",
+				"profile": "vehicle"
+			},
+			{
+				"key": "forestry-machine",
+				"name": {
+					"fr": "Engin forestier",
+					"en": "Forestry machine"
+				},
+				"icon": "Tractor",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "timber-lorry",
+				"name": {
+					"fr": "Grumier",
+					"en": "Timber lorry"
+				},
+				"icon": "HeavyTruck",
+				"profile": "heavy_vehicle"
+			}
+		]
+	},
+	{
+		"id": "wildfire",
+		"group": {
+			"fr": "Nature",
+			"en": "Nature"
+		},
+		"name": {
+			"fr": "Feux de forêt",
+			"en": "Wildfire"
+		},
+		"icon": "Flame",
+		"description": {
+			"fr": "Guet, patrouilles, points d’eau",
+			"en": "Lookouts, patrols, water points"
+		},
+		"poiTypes": [
+			{
+				"key": "fire-start",
+				"name": {
+					"fr": "Départ de feu",
+					"en": "Fire start"
+				},
+				"icon": "Flame",
+				"color": "#dc2626",
+				"dangerous": true
+			},
+			{
+				"key": "smoke-seen",
+				"name": {
+					"fr": "Fumée aperçue",
+					"en": "Smoke seen"
+				},
+				"icon": "Smoke",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "track-blocked",
+				"name": {
+					"fr": "Piste bloquée",
+					"en": "Track blocked"
+				},
+				"icon": "Ban",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "person-to-warn",
+				"name": {
+					"fr": "Personne à prévenir",
+					"en": "Person to warn"
+				},
+				"icon": "PersonWalking",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "water-point",
+				"name": {
+					"fr": "Point d’eau",
+					"en": "Water point"
+				},
+				"icon": "Droplets",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "lookout-point",
+				"name": {
+					"fr": "Point de guet",
+					"en": "Lookout point"
+				},
+				"icon": "Binoculars",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "turning-area",
+				"name": {
+					"fr": "Aire de retournement",
+					"en": "Turning area"
+				},
+				"icon": "UTurn",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "fire",
+				"name": {
+					"fr": "Feu",
+					"en": "Fire"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "patrol-sector",
+				"name": {
+					"fr": "Secteur de patrouille",
+					"en": "Patrol sector"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": null,
+				"defaultKind": "information"
+			},
+			{
+				"key": "closed-to-the-public",
+				"name": {
+					"fr": "Fermée au public",
+					"en": "Closed to the public"
+				},
+				"strokeColor": "#c2410c",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#c2410c33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "fuel-break",
+				"name": {
+					"fr": "Coupure de combustible",
+					"en": "Fuel break"
+				},
+				"strokeColor": "#b45309",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#b4530933",
+				"defaultKind": "information"
+			},
+			{
+				"key": "no-signal",
+				"name": {
+					"fr": "Sans réseau",
+					"en": "No signal"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#33415533",
+				"defaultKind": "information"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-patrol",
+				"name": {
+					"fr": "Patrouille à pied",
+					"en": "Foot patrol"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "lookout-team",
+				"name": {
+					"fr": "Équipe de guet",
+					"en": "Lookout team"
+				},
+				"icon": "Binoculars",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "4x4",
+				"name": {
+					"fr": "4x4",
+					"en": "4x4"
+				},
+				"icon": "OffRoadCar",
+				"profile": "vehicle"
+			},
+			{
+				"key": "water-tender",
+				"name": {
+					"fr": "Camion-citerne",
+					"en": "Water tender"
+				},
+				"icon": "Firetruck",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "wildlife",
+		"group": {
+			"fr": "Nature",
+			"en": "Nature"
+		},
+		"name": {
+			"fr": "Suivi de la faune",
+			"en": "Wildlife monitoring"
+		},
+		"icon": "Bird",
+		"description": {
+			"fr": "Prospection, nids, zones de quiétude",
+			"en": "Surveys, nests, quiet areas"
+		},
+		"poiTypes": [
+			{
+				"key": "sighting",
+				"name": {
+					"fr": "Observation",
+					"en": "Sighting"
+				},
+				"icon": "Eye",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "nest-or-roost",
+				"name": {
+					"fr": "Nid ou gîte",
+					"en": "Nest or roost"
+				},
+				"icon": "Nest",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "animal-in-distress",
+				"name": {
+					"fr": "Animal en détresse",
+					"en": "Animal in distress"
+				},
+				"icon": "PawPrint",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "disturbance",
+				"name": {
+					"fr": "Dérangement",
+					"en": "Disturbance"
+				},
+				"icon": "CircleAlert",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "observation-point",
+				"name": {
+					"fr": "Point d’observation",
+					"en": "Observation point"
+				},
+				"icon": "Binoculars",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "parking",
+				"name": {
+					"fr": "Stationnement",
+					"en": "Parking"
+				},
+				"icon": "ParkingCircle",
+				"color": "#334155",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "sector-to-survey",
+				"name": {
+					"fr": "Secteur à prospecter",
+					"en": "Sector to survey"
+				},
+				"strokeColor": "#7c3aed",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#7c3aed33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-surveyed",
+				"name": {
+					"fr": "Secteur prospecté",
+					"en": "Sector surveyed"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "quiet-area",
+				"name": {
+					"fr": "Zone de quiétude",
+					"en": "Quiet area"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "private-land",
+				"name": {
+					"fr": "Terrain privé",
+					"en": "Private land"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#33415533",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "kayak",
+				"name": {
+					"fr": "Kayak",
+					"en": "Kayak"
+				},
+				"icon": "Kayak",
+				"profile": "nautical"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	},
+	{
+		"id": "local-crisis",
+		"group": {
+			"fr": "Collectivités et services",
+			"en": "Local authorities and services"
+		},
+		"name": {
+			"fr": "Crise locale",
+			"en": "Local crisis"
+		},
+		"icon": "CloudLightning",
+		"description": {
+			"fr": "Inondation, tempête, évacuation",
+			"en": "Flood, storm, evacuation"
+		},
+		"poiTypes": [
+			{
+				"key": "person-to-help",
+				"name": {
+					"fr": "Personne à aider",
+					"en": "Person to help"
+				},
+				"icon": "HeartHandshake",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "road-closed",
+				"name": {
+					"fr": "Route coupée",
+					"en": "Road closed"
+				},
+				"icon": "Construction",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "damage",
+				"name": {
+					"fr": "Dégât",
+					"en": "Damage"
+				},
+				"icon": "HouseCrack",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "place-to-check",
+				"name": {
+					"fr": "Lieu à vérifier",
+					"en": "Place to check"
+				},
+				"icon": "MapPin",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "reception-centre",
+				"name": {
+					"fr": "Centre d’accueil",
+					"en": "Reception centre"
+				},
+				"icon": "Bed",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "command-post",
+				"name": {
+					"fr": "Poste de commandement",
+					"en": "Command post"
+				},
+				"icon": "Flag",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "assembly-point",
+				"name": {
+					"fr": "Point de rassemblement",
+					"en": "Assembly point"
+				},
+				"icon": "Users",
+				"color": "#be185d",
+				"dangerous": false
+			},
+			{
+				"key": "distribution",
+				"name": {
+					"fr": "Distribution",
+					"en": "Distribution"
+				},
+				"icon": "Package",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "school-or-institution",
+				"name": {
+					"fr": "École ou établissement",
+					"en": "School or institution"
+				},
+				"icon": "School",
+				"color": "#334155",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "flooded",
+				"name": {
+					"fr": "Inondée",
+					"en": "Flooded"
+				},
+				"strokeColor": "#0369a1",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#0369a133",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "to-evacuate",
+				"name": {
+					"fr": "À évacuer",
+					"en": "To evacuate"
+				},
+				"strokeColor": "#c2410c",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#c2410c33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "evacuated",
+				"name": {
+					"fr": "Évacuée",
+					"en": "Evacuated"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "prohibited",
+				"name": {
+					"fr": "Interdite",
+					"en": "Prohibited"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "lorry",
+				"name": {
+					"fr": "Camion",
+					"en": "Lorry"
+				},
+				"icon": "HeavyTruck",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "tractor",
+				"name": {
+					"fr": "Tracteur",
+					"en": "Tractor"
+				},
+				"icon": "Tractor",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "boat",
+				"name": {
+					"fr": "Bateau",
+					"en": "Boat"
+				},
+				"icon": "InflatableBoat",
+				"profile": "nautical"
+			},
+			{
+				"key": "bus",
+				"name": {
+					"fr": "Bus",
+					"en": "Bus"
+				},
+				"icon": "Bus",
+				"profile": "heavy_vehicle"
+			}
+		]
+	},
+	{
+		"id": "distribution",
+		"group": {
+			"fr": "Collectivités et services",
+			"en": "Local authorities and services"
+		},
+		"name": {
+			"fr": "Distribution et maraude",
+			"en": "Distribution and outreach"
+		},
+		"icon": "HandTruck",
+		"description": {
+			"fr": "Livraisons, repas, tournées",
+			"en": "Deliveries, meals, rounds"
+		},
+		"poiTypes": [
+			{
+				"key": "delivery",
+				"name": {
+					"fr": "Livraison",
+					"en": "Delivery"
+				},
+				"icon": "Package",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "stop",
+				"name": {
+					"fr": "Point de passage",
+					"en": "Stop"
+				},
+				"icon": "HeartHandshake",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "to-follow-up",
+				"name": {
+					"fr": "À revoir",
+					"en": "To follow up"
+				},
+				"icon": "CircleAlert",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "depot",
+				"name": {
+					"fr": "Dépôt",
+					"en": "Depot"
+				},
+				"icon": "Warehouse",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "meals",
+				"name": {
+					"fr": "Repas",
+					"en": "Meals"
+				},
+				"icon": "Utensils",
+				"color": "#0369a1",
+				"dangerous": false
+			},
+			{
+				"key": "night-shelter",
+				"name": {
+					"fr": "Accueil de nuit",
+					"en": "Night shelter"
+				},
+				"icon": "Bed",
+				"color": "#15803d",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "round-sector",
+				"name": {
+					"fr": "Secteur de tournée",
+					"en": "Round sector"
+				},
+				"strokeColor": "#1d4ed8",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": null,
+				"defaultKind": "information"
+			},
+			{
+				"key": "sector-done",
+				"name": {
+					"fr": "Secteur fait",
+					"en": "Sector done"
+				},
+				"strokeColor": "#15803d",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#15803d33",
+				"defaultKind": "information"
+			},
+			{
+				"key": "to-avoid",
+				"name": {
+					"fr": "À éviter",
+					"en": "To avoid"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "bicycle",
+				"name": {
+					"fr": "Vélo",
+					"en": "Bicycle"
+				},
+				"icon": "Bike",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "van",
+				"name": {
+					"fr": "Fourgon",
+					"en": "Van"
+				},
+				"icon": "Van",
+				"profile": "vehicle"
+			},
+			{
+				"key": "lorry",
+				"name": {
+					"fr": "Camion",
+					"en": "Lorry"
+				},
+				"icon": "HeavyTruck",
+				"profile": "heavy_vehicle"
+			}
+		]
+	},
+	{
+		"id": "field-service",
+		"group": {
+			"fr": "Collectivités et services",
+			"en": "Local authorities and services"
+		},
+		"name": {
+			"fr": "Interventions techniques",
+			"en": "Field service"
+		},
+		"icon": "Wrench",
+		"description": {
+			"fr": "Réseaux, ouvrages, dépannage",
+			"en": "Networks, structures, repairs"
+		},
+		"poiTypes": [
+			{
+				"key": "job",
+				"name": {
+					"fr": "Intervention",
+					"en": "Job"
+				},
+				"icon": "Wrench",
+				"color": "#1d4ed8",
+				"dangerous": false
+			},
+			{
+				"key": "fault",
+				"name": {
+					"fr": "Panne ou défaut",
+					"en": "Fault"
+				},
+				"icon": "Zap",
+				"color": "#dc2626",
+				"dangerous": false
+			},
+			{
+				"key": "danger",
+				"name": {
+					"fr": "Danger",
+					"en": "Danger"
+				},
+				"icon": "AlertTriangle",
+				"color": "#c2410c",
+				"dangerous": true
+			},
+			{
+				"key": "spot-with-signal",
+				"name": {
+					"fr": "Point avec réseau",
+					"en": "Spot with signal"
+				},
+				"icon": "Antenna",
+				"color": "#7c3aed",
+				"dangerous": false
+			},
+			{
+				"key": "structure",
+				"name": {
+					"fr": "Ouvrage",
+					"en": "Structure"
+				},
+				"icon": "Factory",
+				"color": "#334155",
+				"dangerous": false
+			},
+			{
+				"key": "access",
+				"name": {
+					"fr": "Accès",
+					"en": "Access"
+				},
+				"icon": "DoorOpen",
+				"color": "#b45309",
+				"dangerous": false
+			},
+			{
+				"key": "emergency-meeting-point",
+				"name": {
+					"fr": "Rencontre des secours",
+					"en": "Emergency meeting point"
+				},
+				"icon": "Cross",
+				"color": "#15803d",
+				"dangerous": false
+			},
+			{
+				"key": "depot",
+				"name": {
+					"fr": "Dépôt",
+					"en": "Depot"
+				},
+				"icon": "Warehouse",
+				"color": "#be185d",
+				"dangerous": false
+			}
+		],
+		"zoneTypes": [
+			{
+				"key": "job-sector",
+				"name": {
+					"fr": "Secteur d’intervention",
+					"en": "Job sector"
+				},
+				"strokeColor": "#1d4ed8",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": null,
+				"defaultKind": "information"
+			},
+			{
+				"key": "works",
+				"name": {
+					"fr": "Travaux",
+					"en": "Works"
+				},
+				"strokeColor": "#c2410c",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#c2410c33",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "prohibited",
+				"name": {
+					"fr": "Interdite",
+					"en": "Prohibited"
+				},
+				"strokeColor": "#dc2626",
+				"strokeStyle": "solid",
+				"strokeWidth": 2,
+				"fillColor": "#dc262633",
+				"defaultKind": "interdite"
+			},
+			{
+				"key": "no-signal",
+				"name": {
+					"fr": "Sans réseau",
+					"en": "No signal"
+				},
+				"strokeColor": "#334155",
+				"strokeStyle": "dashed",
+				"strokeWidth": 3,
+				"fillColor": "#33415533",
+				"defaultKind": "information"
+			}
+		],
+		"assetTypes": [
+			{
+				"key": "foot-team",
+				"name": {
+					"fr": "Équipe à pied",
+					"en": "Foot team"
+				},
+				"icon": "Footprints",
+				"profile": "pedestrian"
+			},
+			{
+				"key": "vehicle",
+				"name": {
+					"fr": "Véhicule",
+					"en": "Vehicle"
+				},
+				"icon": "Car",
+				"profile": "vehicle"
+			},
+			{
+				"key": "van",
+				"name": {
+					"fr": "Fourgon",
+					"en": "Van"
+				},
+				"icon": "Van",
+				"profile": "vehicle"
+			},
+			{
+				"key": "lifting-machine",
+				"name": {
+					"fr": "Engin de levage",
+					"en": "Lifting machine"
+				},
+				"icon": "Crane",
+				"profile": "heavy_vehicle"
+			},
+			{
+				"key": "drone",
+				"name": {
+					"fr": "Drone",
+					"en": "Drone"
+				},
+				"icon": "Drone",
+				"profile": "aerial"
+			}
+		]
+	}
+]

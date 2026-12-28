@@ -1,0 +1,26 @@
+diff --git a/lib/cli/combine/combine-js-to-schema.js b/lib/cli/combine/combine-js-to-schema.js
+index 96e711ac025cb4e74ffb2936a48bf535b8f36a98..0bb9fa2f4f0fb29aa03602535853dba7e7602eca 100644
+--- a/lib/cli/combine/combine-js-to-schema.js
++++ b/lib/cli/combine/combine-js-to-schema.js
+@@ -41,7 +41,7 @@ function combineSchemas(files, libraryName) {
+ }
+ function expandDirectoriesIntoFiles(fileList, platform, exclude) {
+   return fileList.flatMap(file => {
+-    if (!fs.lstatSync(file).isDirectory()) {
++    if (!fs.statSync(file).isDirectory()) {
+       return [file];
+     }
+     return globSync('**/*{,.fb}.{js,ts,tsx}', {
+diff --git a/lib/cli/combine/combine-js-to-schema.js.flow b/lib/cli/combine/combine-js-to-schema.js.flow
+index c8cec5079b0fedb3d7090cae4612aca116d6a75f..6f8544c2871ce60f5c9aa994a2d1c04e69827dc9 100644
+--- a/lib/cli/combine/combine-js-to-schema.js.flow
++++ b/lib/cli/combine/combine-js-to-schema.js.flow
+@@ -63,7 +63,7 @@ function expandDirectoriesIntoFiles(
+ ): Array<string> {
+   return fileList
+     .flatMap(file => {
+-      if (!fs.lstatSync(file).isDirectory()) {
++      if (!fs.statSync(file).isDirectory()) {
+         return [file];
+       }
+       return globSync('**/*{,.fb}.{js,ts,tsx}', {

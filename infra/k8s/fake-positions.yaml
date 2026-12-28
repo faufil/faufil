@@ -1,0 +1,45 @@
+# The permanent `fake-positions` daemon. Reuses the apps/api image
+# (${API_IMAGE}, substituted by envsubst like api.yaml/command.yaml) but overrides the
+# command to run the driver in daemon mode: it authenticates as an Instance Manager
+# service account, re-discovers the fakes of every TRAINING operation, and animates the
+# ACTIVE ones — no per-operation relaunch.
+#
+# replicas: 1 is load-bearing, not a default: the driver keeps position state in memory
+# (keyed by trackerId), so a second replica would double-pilot every fake. Recreate (not
+# RollingUpdate) rolls the old pod off before the new one starts, so the two never overlap
+# during a deploy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fake-positions
+  namespace: navis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fake-positions
+  template:
+    metadata:
+      labels:
+        app: fake-positions
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: fake-positions
+          image: ${API_IMAGE}
+          # Daemon mode = no --operationId. Credentials + API URL come from env below.
+          command: ["pnpm", "run", "fake:positions"]
+          env:
+            # Tap the in-cluster api Service (api.yaml) rather than the public ingress.
+            - name: VITE_API_URL
+              value: "http://api:3000"
+          envFrom:
+            # FAKE_POSITIONS_IM_EMAIL / FAKE_POSITIONS_IM_PASSWORD live in navis-secrets
+            # (see secret.example.yaml); the account must be an Instance Manager.
+            - configMapRef:
+                name: navis-config
+            - secretRef:
+                name: navis-secrets

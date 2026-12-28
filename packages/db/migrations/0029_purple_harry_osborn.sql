@@ -1,0 +1,1 @@
+ALTER TYPE "public"."route_status" ADD VALUE 'computing' BEFORE 'ok';

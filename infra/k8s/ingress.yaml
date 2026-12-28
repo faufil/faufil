@@ -1,0 +1,166 @@
+# k3s ships Traefik as its default ingress controller — no separate install needed.
+# TLS certs come from certificate.yaml (DNS-01 via le-prod), not an ingress-shim
+# annotation — matches the zota-ingress/zota-certificate pattern already on this cluster.
+#
+# Coupure de navis.earth : app.navis.earth ne fait plus que rediriger vers
+# faufil.app, chemin et paramètres gardés. api., field. et errors.navis.earth n'ont plus
+# de route. L'Ingress garde son nom `navis` pour que `kubectl apply` remplace l'ancien ;
+# l'ancien Ingress `bugsink` (errors.navis.earth) est supprimé par deploy.yml.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: navis-earth-redirect
+  namespace: navis
+spec:
+  redirectRegex:
+    regex: ^https?://app\.navis\.earth/(.*)
+    replacement: https://faufil.app/${1}
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: navis
+  namespace: navis
+  annotations:
+    # <namespace>-<nom>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: navis-navis-earth-redirect@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - app.navis.earth
+      secretName: navis-certificate-tls
+  rules:
+    # Le service n'est jamais atteint : le middleware répond la redirection avant.
+    - host: app.navis.earth
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: command
+                port:
+                  number: 80
+---
+# HTTP vers HTTPS, même adresse, chemin et paramètres gardés. Posé sur chaque
+# Ingress Faufil ci-dessous. Une requête déjà en HTTPS passe sans redirection : Traefik ne
+# renvoie que si l'adresse change. Pas de HSTS, difficile à annuler une fois reçu.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https-redirect
+  namespace: navis
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+# Adresses Faufil : depuis la bascule, les seules qu'utilisent les apps,
+# les e-mails et les liens. Certificats séparés (certificate.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: navis-faufil
+  namespace: navis
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: navis-https-redirect@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - faufil.app
+        - api.faufil.app
+      secretName: faufil-app-certificate-tls
+    - hosts:
+        - field.faufil.org
+      secretName: faufil-field-certificate-tls
+  rules:
+    - host: api.faufil.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 3000
+    - host: faufil.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: command
+                port:
+                  number: 80
+    # Fichiers d'association servis sans redirection, en application/json
+    # (universal-link.yaml).
+    - host: field.faufil.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: universal-link
+                port:
+                  number: 80
+---
+# errors.faufil.app (GlitchTip, glitchtip.yaml). Ingress à part : il remplace
+# `bugsink-faufil`, que deploy.yml supprime, sinon deux Ingress se disputeraient l'adresse.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: glitchtip
+  namespace: navis
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: navis-https-redirect@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - errors.faufil.app
+      secretName: faufil-app-certificate-tls
+  rules:
+    - host: errors.faufil.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: glitchtip
+                port:
+                  number: 8000
+---
+# stats.faufil.app (Umami, umami.yaml). Traefik pose l'adresse du visiteur dans
+# X-Forwarded-For, qu'Umami lit (CLIENT_IP_HEADER) pour le pays et le sel du jour, sans la
+# garder.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: umami
+  namespace: navis
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: navis-https-redirect@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - stats.faufil.app
+      secretName: faufil-app-certificate-tls
+  rules:
+    - host: stats.faufil.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: umami
+                port:
+                  number: 3000

@@ -1,0 +1,90 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.main.category.Démarrer": {
+    "message": "Get started",
+    "description": "The label for category 'Démarrer' in sidebar 'main'"
+  },
+  "sidebar.main.category.Sécurité": {
+    "message": "Safety",
+    "description": "The label for category 'Sécurité' in sidebar 'main'"
+  },
+  "sidebar.main.category.Équipe": {
+    "message": "Team",
+    "description": "The label for category 'Équipe' in sidebar 'main'"
+  },
+  "sidebar.main.category.Carte": {
+    "message": "Map",
+    "description": "The label for category 'Carte' in sidebar 'main'"
+  },
+  "sidebar.main.category.Pilotage": {
+    "message": "Control",
+    "description": "The label for category 'Pilotage' in sidebar 'main'"
+  },
+  "sidebar.main.category.Après l'opération": {
+    "message": "After the Operation",
+    "description": "The label for category 'Après l'opération' in sidebar 'main'"
+  },
+  "sidebar.main.category.Administrer": {
+    "message": "Administer",
+    "description": "The label for category 'Administrer' in sidebar 'main'"
+  },
+  "sidebar.main.category.Aide": {
+    "message": "Help",
+    "description": "The label for category 'Aide' in sidebar 'main'"
+  },
+  "sidebar.main.doc.Accueil": {
+    "message": "Home",
+    "description": "The label for the doc item 'Accueil' in sidebar 'main', linking to the doc intro"
+  },
+  "sidebar.main.doc.Installer sur iPhone": {
+    "message": "Install on iPhone",
+    "description": "The label for the doc item 'Installer sur iPhone' in sidebar 'main', linking to the doc app-terrain/installation/ios"
+  },
+  "sidebar.main.doc.Utiliser l'App Terrain": {
+    "message": "Use the Field App",
+    "description": "The label for the doc item 'Utiliser l'App Terrain' in sidebar 'main', linking to the doc app-terrain/utilisation"
+  },
+  "sidebar.main.doc.Vue d'ensemble": {
+    "message": "Overview",
+    "description": "The label for the doc item 'Vue d'ensemble' in sidebar 'main', linking to the doc app-coordination/pilotage-temps-reel"
+  },
+  "sidebar.main.doc.Se connecter à l'App Coordination": {
+    "message": "Sign in to Faufil Coordination",
+    "description": "The label for the doc item 'Se connecter à l'App Coordination' in sidebar 'main', linking to the doc app-coordination/connexion"
+  },
+  "sidebar.main.doc.Organisations et opérations": {
+    "message": "Organizations and Operations",
+    "description": "The label for the doc item 'Organisations et opérations' in sidebar 'main', linking to the doc app-coordination/administration"
+  },
+  "sidebar.main.doc.En vidéo": {
+    "message": "On video",
+    "description": "The label for the doc item 'En vidéo' in sidebar 'main', linking to the doc videos/index"
+  },
+  "sidebar.main.doc.Dépannage de l'App Terrain": {
+    "message": "Field App troubleshooting",
+    "description": "The label for the doc item 'Dépannage de l'App Terrain' in sidebar 'main', linking to the doc app-terrain/depannage"
+  },
+  "sidebar.main.doc.Dépannage de l'App Coordination": {
+    "message": "Faufil Coordination troubleshooting",
+    "description": "The label for the doc item 'Dépannage de l'App Coordination' in sidebar 'main', linking to the doc app-coordination/depannage"
+  },
+  "sidebar.main.doc.Questions fréquentes": {
+    "message": "Frequently asked questions",
+    "description": "The label for the doc item 'Questions fréquentes' in sidebar 'main', linking to the doc ressources/faq"
+  },
+  "sidebar.main.doc.Vocabulaire": {
+    "message": "Vocabulary",
+    "description": "The label for the doc item 'Vocabulaire' in sidebar 'main', linking to the doc concepts/vocabulaire"
+  },
+  "sidebar.main.doc.Notes de version": {
+    "message": "Release notes",
+    "description": "The label for the doc item 'Notes de version' in sidebar 'main', linking to the doc ressources/notes-de-version"
+  },
+  "sidebar.main.category.Développeurs": {
+    "message": "Developers",
+    "description": "The label for category 'Développeurs' in sidebar 'main'"
+  }
+}

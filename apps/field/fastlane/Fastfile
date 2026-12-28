@@ -1,0 +1,476 @@
+# App Terrain (apps/field) — local one-command release.
+#
+# NOT CI: this is the *local* equivalent of docs/install-android.md §9-10 plus the
+# store uploads (Play internal, TestFlight), driven from a dev machine. CI
+# (.github/workflows/android.yml) only builds; it never uploads.
+# See docs/release-local.md for prerequisites (App Store Connect app record,
+# export compliance, upload auth) and the transistorsoft license.
+#
+#   pnpm --filter @faufil/field release   ->   bundle exec fastlane release
+#
+# `release` chains bump -> android -> ios:
+#   bump    : +1 marketing version (single source of truth = apps/field/VERSION;
+#             the iOS MARKETING_VERSION and Android versionName are
+#             derived from it), and a monotonic build number
+#             (`git rev-list --count HEAD`), both applied to iOS and Android.
+#   android    : assembleRelease + bundleRelease (APK + AAB) with the same
+#                NAVIS_VERSION_* / license gradle properties as the CI workflow,
+#                then `adb install` to a plugged-in phone — preferring a physical
+#                device over a running emulator, or whatever ANDROID_SERIAL names
+#                (see `adb_install_target`). No device attached: the install is
+#                skipped, the APK/AAB still built.
+#   ios_device : development-signed build + cable-install on the connected
+#                iPhone (via ios-deploy) — the operator's own device, no
+#                TestFlight upload. This is what `release` runs. Still needs the
+#                App Store Connect API key (ASC_KEY_*): export can't resolve a
+#                profile carrying Associated Domains on its own, and refuses
+#                Xcode-managed ones, so the profile is minted via the key.
+#                macOS-only; skipped with a message on other platforms.
+#
+# `release_stores` (separate, not in `release`): bump, then the AAB to the
+# Play **internal** track (`android_play`) and the IPA to TestFlight
+# (`ios_testflight`), same version name and build code. Off macOS: Android only.
+# Needs SUPPLY_JSON_KEY (Google Play service account) and, on macOS, ASC_KEY_*.
+# All three store lanes also need the Sentry DSN (`sentry_dsn!`).
+#
+# `ios_testflight` (separate, not in `release`): app-store build +
+# upload_to_testflight, for distributing to *external* testers later. Needs the
+# one-time App Store Connect setup in docs/release-local.md.
+#
+# `ios_submit_release` (separate again): the actual production gesture —
+# submits a build *already on TestFlight* to App Store review. Deliberately
+# never rebuilds/reuploads (that's what `ios_testflight` is for): App Store
+# review admits no concurrent builds, and release notes have no automatic
+# source, so both the target build and the notes are explicit inputs, never
+# inferred. Doesn't touch Xcode at all, so — unlike every lane above — it
+# doesn't require macOS.
+#
+# Device compatibility: IPHONEOS_DEPLOYMENT_TARGET is 15.1, so the target phone
+# must run iOS >= 15.1 (an iPhone 7 maxes out at 15.8.3 — fine if updated).
+
+require 'shellwords' # String#shellescape for the adb install path and target serial
+require 'tmpdir'     # unpack the exported .ipa to hand ios-deploy a .app
+require 'xcodeproj'  # read/write MARKETING_VERSION without agvtool (works off-macOS)
+require_relative 'sentry_dsn'
+
+APP_ROOT = File.expand_path('..', __dir__).freeze                       # apps/field
+XCODEPROJ = File.join(APP_ROOT, 'ios', 'NavisField.xcodeproj').freeze
+XCWORKSPACE = File.join(APP_ROOT, 'ios', 'NavisField.xcworkspace').freeze
+ANDROID_DIR = File.join(APP_ROOT, 'android').freeze
+# The single source of truth for the marketing version. Both the
+# iOS pbxproj (MARKETING_VERSION, written by `write_ios_version`) and the Android
+# versionName are derived from this file, never the reverse.
+VERSION_FILE = File.join(APP_ROOT, 'VERSION').freeze
+SCHEME = 'NavisField'
+
+# Monotonic across commits — both App Store Connect and Play reject a build
+# number <= a previously uploaded one. This is the value read by the `android` /
+# `ios_device` lanes, which run *after* `bump` has committed: at that point
+# `git rev-list --count HEAD` already equals the build code `bump` computed and
+# embedded (it used `count + 1`, then made the commit that brings the count up to
+# it). So the plain count here matches, no `+ 1`. Override with
+# NAVIS_BUILD_NUMBER (which `bump` honours too, keeping the two in step).
+def build_number
+  ENV['NAVIS_BUILD_NUMBER'] || commit_count.to_s
+end
+
+# `git rev-list --count HEAD` only counts the commits the clone has. In a
+# shallow clone (`git clone --depth`) it is a small number (141 instead of ~1385),
+# which Play and App Store Connect refuse as lower than a build already uploaded.
+# Fail before anything is committed or built.
+def commit_count
+  if `git rev-parse --is-shallow-repository`.strip == 'true'
+    UI.user_error!(
+      'Shallow git clone: the build number (commit count) would be too low. ' \
+      'Run `git fetch --unshallow` first, or set NAVIS_BUILD_NUMBER.'
+    )
+  end
+  `git rev-list --count HEAD`.strip.to_i
+end
+
+# The marketing version is read from apps/field/VERSION, the single
+# source of truth. The iOS pbxproj is now *derived* (written by `write_ios_version`
+# below), no longer read here — so `bump` and the Android lane no longer depend on
+# the Xcode project to know the version, and run off-macOS unchanged.
+def marketing_version
+  File.read(VERSION_FILE).strip
+end
+
+# Stamp the marketing + build number onto every build
+# configuration of the iOS app target. The pbxproj is DERIVED from apps/field/VERSION
+# (the source `bump` also writes below), not the source itself — keeping it in sync
+# so an Xcode/archive build reads the same version the lane just set.
+def write_ios_version(marketing, build)
+  project = Xcodeproj::Project.open(XCODEPROJ)
+  project.targets.select { |t| t.name == SCHEME }.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['MARKETING_VERSION'] = marketing
+      config.build_settings['CURRENT_PROJECT_VERSION'] = build
+    end
+  end
+  project.save
+end
+
+# Which device the `android` lane installs onto, or nil when there is none
+# to install onto (in which case the lane keeps the APK and skips the install
+# rather than failing).
+#
+# This replaced an `adb get-state` probe, which only ever works when *exactly one*
+# device is attached: with an emulator running and a phone plugged in it exits
+# non-zero ("error: more than one device/emulator"), which the lane read as "no
+# device connected" and silently skipped the install on a perfectly healthy phone.
+def adb_install_target
+  # Shell-redirected, so this goes through /bin/sh rather than exec'ing adb
+  # directly — an adb missing from PATH is sh's exit 127, not an Errno::ENOENT
+  # raised into the lane. Same "no installable device" outcome either way.
+  table = `adb devices 2>/dev/null`
+  return nil unless $?.success?
+
+  # `adb devices` prints a "List of devices attached" header, then one
+  # "<serial>\t<state>" line per device. Only `device` is installable —
+  # `unauthorized` (the USB debugging prompt was never accepted on the phone)
+  # and `offline` are attached but cannot receive an install.
+  serials = table.lines
+                 .map { |line| line.split(/\s+/) }
+                 .select { |fields| fields.length >= 2 && fields[1] == 'device' }
+                 .map(&:first)
+  return nil if serials.empty?
+
+  # An explicit operator choice always wins over the preference below — adb
+  # honours ANDROID_SERIAL itself, so respecting it here keeps the lane
+  # consistent with a bare `adb install` run by hand in the same shell.
+  wanted = ENV['ANDROID_SERIAL'].to_s
+  unless wanted.empty?
+    return wanted if serials.include?(wanted)
+
+    UI.important("ANDROID_SERIAL=#{wanted} is not an attached, authorized device — ignoring it.")
+  end
+
+  # This lane builds a *release* APK, whose natural target is a real phone; an
+  # emulator only wins when it is the only thing attached.
+  chosen = serials.reject { |serial| serial.start_with?('emulator-') }.first || serials.first
+  if serials.length > 1
+    UI.important(
+      "Several Android devices attached (#{serials.join(', ')}) — installing on #{chosen}. " \
+      'Set ANDROID_SERIAL to override.'
+    )
+  end
+  chosen
+end
+
+lane :release do
+  bump
+  android
+  if FastlaneCore::Helper.mac?
+    ios_device
+  else
+    UI.important('iOS skipped: builds require macOS + Xcode. Android release done.')
+  end
+end
+
+lane :bump do
+  # A bump now *commits and tags*, so it refuses to run on a dirty
+  # tree: embedding unreviewed working-tree changes into a release commit is exactly
+  # what this guards against. First line, so a dirty tree fails before anything is
+  # written (AC: "fails on a dirty tree without modifying anything").
+  ensure_git_status_clean
+
+  # Bump the *minor*, resetting the patch to 0 (1.11.1 -> 1.12.0).
+  # The old "bump the last component" produced the bastard 1.11.1/1.11.2 that were
+  # never tagged nor shipped.
+  major, minor, = marketing_version.split('.').map(&:to_i)
+  next_version = "#{major}.#{minor + 1}.0"
+
+  # Build code = the commit count this bump commit *will* have
+  # (current count + 1), not the count before it exists. That is what makes the
+  # invariant true and checkable: at the tagged commit,
+  # `git rev-list --count HEAD` equals the build code embedded in the binaries.
+  # NAVIS_BUILD_NUMBER still overrides (and then short-circuits this).
+  next_build = ENV['NAVIS_BUILD_NUMBER'] || (commit_count + 1).to_s
+
+  # Source of truth first (apps/field/VERSION), then derive the pbxproj from it.
+  File.write(VERSION_FILE, "#{next_version}\n")
+  write_ios_version(next_version, next_build)
+
+  # Commit the two derived files, then tag. Committing is what removes the "two
+  # builds on the same commit share a build code" collision (a known
+  # caveat), now that the +1 above makes count-at-commit == build code.
+  git_commit(
+    path: [VERSION_FILE, File.join(XCODEPROJ, 'project.pbxproj')],
+    message: "chore(field): release #{next_version} (build #{next_build})"
+  )
+  # Local tag only — pushing the tag is an outbound action, deliberately left to
+  # the operator (never pushed by the lane).
+  add_git_tag(tag: "field-v#{next_version}")
+
+  UI.success("Version -> #{next_version} (build #{next_build}); committed + tagged field-v#{next_version} (tag not pushed).")
+end
+
+# Same gradle invocation for every Android lane (`android`, `android_play`): the
+# version is always injected from apps/field/VERSION + the build number, never the
+# Gradle fallback.
+def build_android(tasks)
+  gradle(
+    project_dir: ANDROID_DIR,
+    tasks: tasks,
+    properties: {
+      'NAVIS_VERSION_NAME' => marketing_version,
+      'NAVIS_VERSION_CODE' => build_number,
+      'NAVIS_TRANSISTORSOFT_LICENSE' => ENV['NAVIS_TRANSISTORSOFT_LICENSE']
+    }.compact
+  )
+end
+
+# Path of the Google Play service-account JSON key (outside the repo, never
+# committed), same model as ASC_KEY_FILEPATH. Checked *before* `bump` in
+# `release_stores` so a missing key fails without leaving a release commit behind.
+def play_json_key!
+  path = ENV['SUPPLY_JSON_KEY'].to_s
+  if path.empty?
+    UI.user_error!(
+      'SUPPLY_JSON_KEY is not set: point it at the Google Play service-account JSON key ' \
+      '(outside the repo). See docs/release-local.md, section "Google Play".'
+    )
+  end
+  UI.user_error!("SUPPLY_JSON_KEY points to a missing file: #{path}") unless File.file?(path)
+  path
+end
+
+# A store build without the Sentry DSN compiles fine and then reports no
+# crash at all (1.57.0). Fine for a fork's own builds, never for
+# ours on the stores: the store lanes stop here, before any compile, and
+# `release_stores` before `bump`. Only says whether the DSN is there, never its value.
+def sentry_dsn!
+  return if SentryDsn.present?(app_root: APP_ROOT)
+
+  UI.user_error!(
+    'No Sentry DSN: store builds need one. Set NAVIS_SENTRY_DSN or write it on one line ' \
+    'in apps/field/sentry-dsn.local (gitignored). See docs/release-local.md.'
+  )
+end
+
+lane :android do
+  build_android(%w[assembleRelease bundleRelease])
+  apk = File.join(ANDROID_DIR, 'app/build/outputs/apk/release/app-release.apk')
+  target = adb_install_target
+  if target
+    # `-s <serial>`, never a bare `adb install`: the target is chosen above, not
+    # left to whatever adb considers the default device.
+    sh("adb -s #{target.shellescape} install -r #{apk.shellescape}")
+    if target.start_with?('emulator-')
+      UI.important("Installed on emulator #{target} — this is a release build, meant for a real phone.")
+    else
+      UI.success("Android APK installed on #{target}.")
+    end
+  else
+    UI.important("No Android device connected — skipped install. APK: #{apk}")
+  end
+end
+
+# Build the AAB (+ the ad-hoc APK) and upload it to the Play **internal**
+# track. Never production: promoting internal -> production stays a deliberate
+# gesture in Play Console, like `ios_submit_release` on the Apple side.
+# No bump here: it ships the version already in apps/field/VERSION, so it can also
+# re-upload after a failed upload. `release_stores` is the lane that bumps first.
+lane :android_play do
+  sentry_dsn!
+  json_key = play_json_key!
+  build_android(%w[assembleRelease bundleRelease])
+  upload_to_play_store(
+    package_name: 'com.navisfield',
+    json_key: json_key,
+    track: 'internal',
+    aab: File.join(ANDROID_DIR, 'app/build/outputs/bundle/release/app-release.aab'),
+    version_name: "#{marketing_version} (#{build_number})",
+    # A Play app that was never published refuses "completed" releases; set
+    # NAVIS_PLAY_RELEASE_STATUS=draft in that case (the release then waits in Play
+    # Console for a manual "Roll out").
+    release_status: ENV['NAVIS_PLAY_RELEASE_STATUS'] || 'completed',
+    # The store listing lives in Play Console, not in the repo (no fastlane/metadata).
+    skip_upload_metadata: true,
+    skip_upload_changelogs: true,
+    skip_upload_images: true,
+    skip_upload_screenshots: true,
+    skip_upload_apk: true
+  )
+  UI.success("Play internal: #{marketing_version} (build #{build_number}) uploaded.")
+end
+
+# The store release in one command: bump (commit + local tag), then the
+# same version name and build code to Play internal and to TestFlight. Off macOS,
+# Android only, with a message (like `release`). Credentials are checked before
+# `bump`, so a missing key never leaves a release commit behind.
+lane :release_stores do
+  sentry_dsn!
+  play_json_key!
+  ios = FastlaneCore::Helper.mac?
+  if ios
+    missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_FILEPATH].select { |k| ENV[k].to_s.empty? }
+    UI.user_error!("Missing #{missing.join(', ')} for the TestFlight upload (docs/release-local.md).") unless missing.empty?
+  end
+
+  bump
+  android_play
+  if ios
+    ios_testflight
+  else
+    UI.important('iOS skipped: builds require macOS + Xcode. Android uploaded to Play internal.')
+  end
+  UI.important(
+    "Push the release commit and its tag so CI builds it: git push && git push origin field-v#{marketing_version}"
+  )
+end
+
+lane :ios_device do
+  UI.user_error!('macOS + Xcode required.') unless FastlaneCore::Helper.mac?
+  api_key = app_store_connect_api_key(
+    key_id: ENV.fetch('ASC_KEY_ID'),
+    issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+    key_filepath: ENV.fetch('ASC_KEY_FILEPATH')
+  )
+  # Même contrainte que `ios_testflight` : l'archive passe en signature
+  # automatique, mais `-exportArchive` échoue en Code=9 « requires a
+  # provisioning profile with the Associated Domains feature » — l'export ne
+  # sait pas résoudre de profil tout seul, et il refuse les profils *Xcode
+  # managed* (« is Xcode managed, but signing settings require a manually
+  # managed profile ») que Xcode a pourtant en local. On mint donc un profil
+  # development *manuel* via la clé API et on signe manuellement.
+  get_provisioning_profile(
+    app_identifier: 'com.navisfield',
+    api_key: api_key,
+    development: true
+  )
+  build_app(
+    workspace: XCWORKSPACE,
+    scheme: SCHEME,
+    export_method: 'development',
+    output_directory: File.join(APP_ROOT, 'ios', 'build'),
+    output_name: 'NavisField.ipa',
+    xcargs: '-allowProvisioningUpdates -allowProvisioningDeviceRegistration',
+    export_options: {
+      signingStyle: 'manual',
+      signingCertificate: 'Apple Development',
+      provisioningProfiles: {
+        'com.navisfield' => lane_context[SharedValues::SIGH_NAME]
+      }
+    }
+  )
+  ipa = lane_context[SharedValues::IPA_OUTPUT_PATH]
+  unless system('command -v ios-deploy >/dev/null 2>&1')
+    UI.important("ios-deploy absent (`brew install ios-deploy`) — pas d'install USB. IPA signé prêt : #{ipa}")
+    next
+  end
+  # `ios-deploy --bundle` attend un **.app**, pas l'`.ipa` : on dézippe le
+  # `Payload/` de l'archive exportée pour lui passer le bundle signé. (Sur un
+  # device iOS >= 17, `xcrun devicectl device install app` ferait l'affaire sans
+  # brew — mais il ne gère pas les iOS antérieurs, d'où ios-deploy ici.)
+  Dir.mktmpdir do |dir|
+    sh("unzip -q #{ipa.shellescape} -d #{dir.shellescape}")
+    app = Dir[File.join(dir, 'Payload', '*.app')].first
+    UI.user_error!("Aucun .app dans #{ipa}") if app.nil?
+    # Install et lancement en deux temps : `--bundle` seul installe même sur un
+    # téléphone verrouillé, alors que le lancement (`--justlaunch`, via lldb)
+    # échoue avec « the device was not, or could not be, unlocked ». On ne fait
+    # donc pas capoter la release pour un écran verrouillé.
+    sh("ios-deploy --bundle #{app.shellescape}")
+    UI.success('Installé sur l\'iPhone branché (iOS >= 15.1 requis).')
+    sh("ios-deploy --noinstall --justlaunch --bundle #{app.shellescape}") do |status|
+      UI.important('Lancement impossible (iPhone verrouillé ?) — ouvre l\'app à la main.') unless status.success?
+    end
+  end
+end
+
+# External testers: app-store build + TestFlight upload, non-interactive via the
+# App Store Connect API key (ASC_KEY_* env). Needs the one-time App Store Connect
+# setup in docs/release-local.md (app record, export compliance).
+lane :ios_testflight do
+  UI.user_error!('macOS + Xcode required.') unless FastlaneCore::Helper.mac?
+  sentry_dsn!
+  api_key = app_store_connect_api_key(
+    key_id: ENV.fetch('ASC_KEY_ID'),
+    issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+    key_filepath: ENV.fetch('ASC_KEY_FILEPATH')
+  )
+  # Mint the App Store distribution profile headlessly and sign the export
+  # manually: export refuses Xcode-managed profiles for an app carrying the
+  # Associated Domains entitlement. force: true regenerates it when a
+  # capability was just added.
+  get_provisioning_profile(
+    app_identifier: 'com.navisfield',
+    api_key: api_key,
+    force: true
+  )
+  # The archive itself still signs automatically (Apple Development).
+  # With no Apple ID signed into Xcode, `-allowProvisioningUpdates` alone fails
+  # with « No Accounts »: hand xcodebuild the same API key so it can create the
+  # development certificate and profile itself. Only the path goes on the
+  # command line, never the key's content; xcodebuild wants it absolute.
+  build_app(
+    workspace: XCWORKSPACE,
+    scheme: SCHEME,
+    export_method: 'app-store',
+    xcargs: [
+      '-allowProvisioningUpdates',
+      "-authenticationKeyPath #{File.expand_path(ENV.fetch('ASC_KEY_FILEPATH')).shellescape}",
+      "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID').shellescape}",
+      "-authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID').shellescape}"
+    ].join(' '),
+    export_options: {
+      signingStyle: 'manual',
+      provisioningProfiles: {
+        'com.navisfield' => lane_context[SharedValues::SIGH_NAME]
+      }
+    }
+  )
+  upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+end
+
+# The manual production gesture: submit a build *already uploaded to
+# TestFlight* for App Store review, without rebuilding or re-uploading. Never
+# folded into `ios_testflight`/`release`: App Store review is a deliberate,
+# one-at-a-time operator decision (Apple refuses concurrent builds in review),
+# distinct from feeding TestFlight continuously.
+lane :ios_submit_release do
+  # Release notes are never auto-generated: submitting empty or stale
+  # notes is worse than not submitting at all. NAVIS_RELEASE_NOTES first (so
+  # this stays scriptable), an interactive prompt only as a fallback, and
+  # either way a blank result is a hard failure, not a silent empty submission.
+  release_notes = ENV['NAVIS_RELEASE_NOTES']
+  if release_notes.to_s.strip.empty? && UI.interactive?
+    release_notes = UI.input("Release notes for this App Store submission (What's New):")
+  end
+  if release_notes.to_s.strip.empty?
+    UI.user_error!(
+      'Release notes required — set NAVIS_RELEASE_NOTES (non-interactive) or run this lane ' \
+      'interactively to be prompted. Refusing to submit empty/stale release notes.'
+    )
+  end
+
+  api_key = app_store_connect_api_key(
+    key_id: ENV.fetch('ASC_KEY_ID'),
+    issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+    key_filepath: ENV.fetch('ASC_KEY_FILEPATH')
+  )
+
+  # NAVIS_SUBMIT_BUILD_NUMBER targets one specific already-uploaded build;
+  # left unset, `deliver` resolves the latest processed build for app_version
+  # on its own — the "most recent by default" half of the AC.
+  target_build = ENV['NAVIS_SUBMIT_BUILD_NUMBER']
+  locale = ENV['NAVIS_RELEASE_NOTES_LOCALE'] || 'en-US'
+
+  deliver(
+    api_key: api_key,
+    app_version: marketing_version,
+    build_number: target_build,
+    skip_binary_upload: true, # already on TestFlight — never rebuild/reupload
+    skip_screenshots: true,   # no local fastlane/metadata/screenshots — leave what's live in ASC
+    skip_metadata: false,     # false so release_notes below is actually sent (only field we set)
+    force: true,              # skip the interactive HTML-report confirmation (already gated above)
+    submit_for_review: true,
+    release_notes: { locale => release_notes }
+  )
+
+  UI.success(
+    "Submitted #{marketing_version} (build #{target_build || 'latest'}) for App Store review."
+  )
+end

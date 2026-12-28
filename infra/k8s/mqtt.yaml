@@ -1,0 +1,116 @@
+# Position relay (spec §6), same configuration and start-up as deploy/compose.yml:
+# never anonymous, user `navis`, the password file written at start from MQTT_PASSWORD
+# (navis-secrets). Every live position crosses it in clear text inside the cluster (no
+# TLS while everything runs on one machine, decided 2026-12-23). The API reaches it as
+# `mqtt://navis:$(MQTT_PASSWORD)@mqtt:1883` (api.yaml), and the NetworkPolicy below lets
+# no other pod open port 1883.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mqtt-config
+  namespace: navis
+data:
+  mosquitto.conf: |
+    listener 1883
+    allow_anonymous false
+    password_file /mosquitto/passwd
+    persistence true
+    persistence_location /mosquitto/data/
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mqtt
+  namespace: navis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mqtt
+  template:
+    metadata:
+      labels:
+        app: mqtt
+    spec:
+      containers:
+        - name: mqtt
+          image: eclipse-mosquitto:2
+          command: ["sh", "-c"]
+          args:
+            - >-
+              mosquitto_passwd -b -c /mosquitto/passwd navis "$MQTT_PASSWORD" &&
+              chown mosquitto:mosquitto /mosquitto/passwd && chmod 0600 /mosquitto/passwd &&
+              exec mosquitto -c /mosquitto/config/mosquitto.conf
+          env:
+            # Only this key: the relay has no business holding the other secrets.
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: MQTT_PASSWORD
+          ports:
+            - containerPort: 1883
+          volumeMounts:
+            - name: config
+              mountPath: /mosquitto/config
+              readOnly: true
+            - name: data
+              mountPath: /mosquitto/data
+            - name: log
+              mountPath: /mosquitto/log
+      volumes:
+        - name: config
+          configMap:
+            name: mqtt-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: mqtt-data
+        - name: log
+          emptyDir: {}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mqtt-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mqtt
+  namespace: navis
+spec:
+  selector:
+    app: mqtt
+  ports:
+    - port: 1883
+      targetPort: 1883
+---
+# Only the API pods connect to the relay. fake-positions and meshtastic-mqtt send their
+# positions through the API over HTTP, and meshtastic-mqtt's own MQTT connection goes to
+# the public Meshtastic broker, outside the cluster. The CronJobs that import
+# @faufil/shared open a connection at start without using it: MQTT_URL is only set in
+# api.yaml, so they try the default localhost address, fail, and log it once.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mqtt-api-only
+  namespace: navis
+spec:
+  podSelector:
+    matchLabels:
+      app: mqtt
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - protocol: TCP
+          port: 1883

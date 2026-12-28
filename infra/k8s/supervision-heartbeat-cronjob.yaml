@@ -1,0 +1,81 @@
+# The "dedans vers dehors" half of supervision: six heartbeats
+# (`navis-realtime`, `navis-disk`, `navis-capacity`, `navis-pods`, `navis-cpu`,
+# `navis-network`, plus the reciprocity check on Uptime Kuma itself) pushed as a dead
+# man's switch. See
+# apps/api/scripts/supervision-heartbeat.ts for the full design note; RBAC is
+# supervision-rbac.yaml. `navis-backup` is NOT here — pg-backup.sh pings it directly.
+#
+# Reuses ${API_IMAGE} like purge-device-debug-logs-cronjob.yaml — no second image to
+# build. Every 5 minutes, matching the thresholds chosen in heartbeat-checks.ts (which
+# were sized against this exact cadence — read that file before changing the schedule).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: supervision-heartbeat
+  namespace: navis
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: supervision-heartbeat
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: supervision-heartbeat
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "supervision:heartbeat"]
+              env:
+                # In-cluster Kubernetes API access for navis-capacity/navis-pods
+                # (kubernetes-api.ts) — KUBERNETES_SERVICE_HOST/PORT are injected by
+                # the kubelet automatically, this only adds the trust anchor. The
+                # ServiceAccount's own projected CA is not in Node's default trust
+                # store (it signs the API server's cert, not a public CA), so without
+                # this every call would fail TLS verification.
+                - name: NODE_EXTRA_CA_CERTS
+                  value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                # Where navis-disk statfs's the postgres PVC — see the volumeMounts
+                # entry below and disk-usage.ts. Overridable for local/manual runs.
+                - name: SUPERVISION_DISK_PATH
+                  value: /postgres-pvc
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                # DATABASE_URL (navis-realtime, and the minute points navis-cpu /
+                # navis-network read), UPTIME_PUSH_* (all eight monitors,
+                # UPTIME_PUSH_CPU, UPTIME_PUSH_NETWORK and UPTIME_PUSH_RAID included,
+                # in navis-secrets). navis-raid reads /proc/mdstat, which
+                # the kernel does not namespace: no mount, no privilege (a test checks it),
+                # NAVIS_NETWORK_CAPACITY_MBPS (navis-network, navis-config: unset
+                # and the check is skipped, the log says so), FEEDBACK_NOTIFY_EMAIL is in navis-config not here (reused as
+                # the reciprocity alert's operator address, see reciprocity.ts).
+                - secretRef:
+                    name: navis-secrets
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
+              volumeMounts:
+                # The StatefulSet `postgres`'s single replica PVC (volumeClaimTemplate
+                # `data`, postgres.yaml) — read-only, statfs only, never opened as a
+                # database. Same PVC `local-path` provisions as a plain node directory,
+                # which is exactly why `df` on it reports the real node
+                # filesystem rather than the PVC's nominal 10Gi request.
+                - name: postgres-pvc
+                  mountPath: /postgres-pvc
+                  readOnly: true
+          volumes:
+            - name: postgres-pvc
+              persistentVolumeClaim:
+                claimName: data-postgres-0
+                readOnly: true

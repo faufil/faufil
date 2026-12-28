@@ -1,0 +1,11 @@
+{
+	"applinks": {
+		"apps": [],
+		"details": [
+			{
+				"appID": "V579KQX9C2.com.navisfield",
+				"paths": ["/verify", "/verify?*", "/join", "/join?*", "/reset-password", "/reset-password?*"]
+			}
+		]
+	}
+}

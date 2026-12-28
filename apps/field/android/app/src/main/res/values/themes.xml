@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch theme (androidx SplashScreen backport). Applied to
+         MainActivity so the Android 12+ mandatory system splash — and, via the
+         backport, every version down to minSdk 24 — shows a white background with the
+         brand icon. values-night/colors.xml and drawable-night/splash_icon.xml give
+         the dark version. The icon is the Faufil ball of yarn in three greens,
+         the adaptive icon's own foreground, so it reads on this white background. `installSplashScreen()`
+         in MainActivity.onCreate then swaps to postSplashScreenTheme (AppTheme) once RN
+         takes over. The white here is the same white as the JS SplashScreen and the iOS
+         LaunchScreen, so the background never moves — no colour flash at the handover. -->
+    <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

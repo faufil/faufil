@@ -1,0 +1,115 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Required at build time (targetSdk 33+) to post a local
+         notification at all; the runtime prompt itself is requested via
+         notifee.requestPermission() at the moment described in
+         useMessageNotifications.ts, not just declared here. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The single buzz when a SOS is sent. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- NavisMotionModule, on a phone without a wake-up accelerometer: keeps the
+         processor reading it while the screen is off, during a Sortie en solo only. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- NavisPhoneMeasuresModule, Wi-Fi or mobile, and the generation of the
+         mobile network from Android 13. Both granted at install, without a prompt.
+         READ_PHONE_STATE is not declared on purpose: it would ask for access to the phone. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE" />
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:networkSecurityConfig="@xml/network_security_config"
+      android:supportsRtl="true">
+      <!-- Resolved from build.gradle's defaultConfig.manifestPlaceholders —
+           "UNDEFINED" is transistorsoft's own documented placeholder for no
+           license key — fully functional in DEBUG builds without one (see
+           docs/adr/0006-background-geolocation-library.md). Set a real key via
+           NAVIS_TRANSISTORSOFT_LICENSE in your own machine-global
+           ~/.gradle/gradle.properties, never committed here — see
+           docs/install-android.md. -->
+      <meta-data
+        android:name="com.transistorsoft.locationmanager.license"
+        android:value="${transistorsoftLicense}" />
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:theme="@style/Theme.App.SplashScreen"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <!-- Mobile magic-link sign-in: packages/db/src/auth.ts emails a
+             link, opened here via apps/field's src/hooks/useMagicLinkDeepLink.ts
+             (plain react-native `Linking`). `singleTask` launchMode above
+             (already set) keeps this reusing the existing task instead of a
+             second instance. The custom `faufil://` scheme below stays
+             registered as an additive fallback/dev convenience — the email
+             itself now sends an App Link instead (intent-filter below),
+             auto-verified against universal-link/.well-known/assetlinks.json
+             served at UNIVERSAL_LINK_DOMAIN (packages/domain/src/auth.ts). -->
+        <intent-filter android:autoVerify="false">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="faufil" android:host="verify" />
+        </intent-filter>
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+              android:scheme="https"
+              android:host="field.faufil.org"
+              android:pathPrefix="/verify" />
+        </intent-filter>
+        <!-- Operation Join Link QR code/poster, opened here via
+             apps/field's src/hooks/useOperationJoinLinkDeepLink.ts. Same
+             custom-scheme-fallback + https-App-Link pair as the
+             magic-link filters above; the App Link is what the QR code
+             actually encodes (buildOperationJoinLinkUrl, packages/domain/src/
+             auth.ts), auto-verified against the same assetlinks.json. -->
+        <intent-filter android:autoVerify="false">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="faufil" android:host="join" />
+        </intent-filter>
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+              android:scheme="https"
+              android:host="field.faufil.org"
+              android:pathPrefix="/join" />
+        </intent-filter>
+        <!-- The password-reset email links to this verified
+             address only. No `faufil://reset-password` filter: any app can
+             declare that scheme and would receive the reset token. -->
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+              android:scheme="https"
+              android:host="field.faufil.org"
+              android:pathPrefix="/reset-password" />
+        </intent-filter>
+      </activity>
+    </application>
+</manifest>

@@ -1,0 +1,49 @@
+# Hourly instance-wide counter snapshot, the raw material the
+# Vue d'ensemble's four tuiles derive their 30-day mini-courbes from. Same shape as
+# purge-device-debug-logs-cronjob.yaml: reuses the apps/api image (${API_IMAGE},
+# substituted by envsubst like fake-positions.yaml/api.yaml/purge-device-debug-logs-cronjob.yaml)
+# rather than shipping a second image, and the capture itself
+# (`captureInstanceStatsSnapshot`, packages/shared) + its process wrapper
+# (apps/api/scripts/capture-instance-stats-snapshot.ts) are the tested logic; this
+# file is only the scheduler.
+#
+# Reports what it captured (the script's stdout: `captured snapshot at …`) and a
+# failure is never silent: the script exits non-zero on error, which k8s marks as a
+# Failed Job, kept visible via failedJobsHistoryLimit below — same visibility
+# contract as the other CronJobs in this directory, no new alerting channel
+# introduced for this.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: capture-instance-stats-snapshot
+  namespace: navis
+spec:
+  schedule: "0 * * * *" # hourly, on the hour
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: capture-instance-stats-snapshot
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "capture:instance-stats-snapshot"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

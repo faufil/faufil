@@ -1,0 +1,147 @@
+# Self-hosted routing (§5.4) — cloud-managed-tier equivalent of
+# docker-compose.yml's optional `ors` service (README's "Routage (ORS, §5.4)").
+# Internal-only: never exposed via ingress.yaml, only apps/api talks to it
+# (ORS_BASE_URL in configmap.yaml) — same boundary as postgres/mqtt.
+#
+# Pinned to a specific version (not docker-compose's `:latest`) — this is a
+# production service on a shared node; an unpinned tag could silently pull a
+# breaking upstream change on a future manual redeploy.
+#
+# Only driving-car and foot-walking are enabled (not driving-hgv, unlike
+# docker-compose.yml's 3-profile local dev config) — a deliberate choice to
+# keep the JVM heap/graph-build footprint down on `navis-cloud`, a single-node
+# cluster that also hosts other, unrelated projects (zota, discourse) with no
+# resource isolation between namespaces beyond k8s limits.
+#
+# Memory is a hard `limits` (not just `requests`, and requests == limits for
+# Guaranteed QoS) precisely so a runaway graph build gets OOM-killed as a
+# contained pod restart, never large enough to reach the node's own OOM killer
+# — which could kill any pod on the node, not just this one. XMX=14g leaves
+# ~4Gi of the 18Gi container limit for non-heap JVM/OS overhead, sized off a
+# real community data point (France .osm.pbf, 3 profiles, ~12GB heap) with
+# headroom, even though this config only builds 2 profiles.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ors-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 25Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ors
+  namespace: navis
+spec:
+  replicas: 1
+  strategy:
+    # Single ReadWriteOnce graphs/files PVC (same reasoning as api.yaml's uploads
+    # PVC) — roll the old pod off before the new one starts.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ors
+  template:
+    metadata:
+      labels:
+        app: ors
+    spec:
+      # Fetches the OSM extract into the PVC before the main container starts,
+      # only if it isn't already there — idempotent, safe on every pod restart
+      # (a normal rollout never re-downloads; only an empty/fresh PVC does).
+      # Swapping to a different region later: exec into a shell against this
+      # PVC (or bump this URL and delete the file), then set REBUILD_GRAPHS=true
+      # below for one rollout, same as the docker-compose README instructions.
+      initContainers:
+        - name: fetch-osm-extract
+          image: curlimages/curl:8.11.1
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /home/ors/files
+              if [ -f /home/ors/files/france-latest.osm.pbf ]; then
+                echo "extract already present, skipping download"
+              else
+                curl -fSL --retry 3 -o /home/ors/files/france-latest.osm.pbf.part \
+                  https://download.geofabrik.de/europe/france-latest.osm.pbf
+                mv /home/ors/files/france-latest.osm.pbf.part /home/ors/files/france-latest.osm.pbf
+              fi
+          volumeMounts:
+            - name: data
+              mountPath: /home/ors
+      containers:
+        - name: ors
+          image: openrouteservice/openrouteservice:v9.9.0
+          ports:
+            - containerPort: 8082
+          env:
+            - name: REBUILD_GRAPHS
+              value: "False"
+            - name: CONTAINER_LOG_LEVEL
+              value: INFO
+            - name: XMS
+              value: 2g
+            - name: XMX
+              value: 14g
+            - name: ors.engine.profile_default.build.source_file
+              value: /home/ors/files/france-latest.osm.pbf
+            - name: ors.engine.profiles.driving-car.enabled
+              value: "true"
+            - name: ors.engine.profiles.foot-walking.enabled
+              value: "true"
+            # foot-walking has no CH/core shortcuts: the default 100k cap (summed over all sources) fails a 9-point city matrix.
+            - name: ors.endpoints.matrix.maximum_visited_nodes
+              value: "20000000"
+          resources:
+            requests:
+              cpu: "4"
+              memory: 18Gi
+            limits:
+              cpu: "8"
+              memory: 18Gi
+          volumeMounts:
+            - name: data
+              mountPath: /home/ors
+          # Graph building on first boot (or after REBUILD_GRAPHS) can take a
+          # long time for a country-sized extract — startupProbe gets a generous
+          # allowance (up to ~2h) before liveness/readiness even start counting,
+          # so k8s doesn't kill/restart a pod that's still legitimately building.
+          startupProbe:
+            httpGet:
+              path: /ors/v2/health
+              port: 8082
+            periodSeconds: 30
+            failureThreshold: 240
+          readinessProbe:
+            httpGet:
+              path: /ors/v2/health
+              port: 8082
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /ors/v2/health
+              port: 8082
+            periodSeconds: 30
+            failureThreshold: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ors-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ors
+  namespace: navis
+spec:
+  selector:
+    app: ors
+  ports:
+    - port: 8082
+      targetPort: 8082

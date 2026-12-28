@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>$(APP_DISPLAY_NAME)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>faufil</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<!-- / docs/install-ios.md §6 — the iOS license key the SDK actually
+	     reads is `TSLocationManagerLicense` (per transistorsoft's own setup docs,
+	     https://docs.transistorsoft.com/react-native/setup/#ios-infoplist). NOT
+	     `co.transistorsoft.locationmanager.license` — that mirrored the *Android*
+	     manifest meta-data name and was wrong here, so a fully-provisioned Release
+	     build still ran unlicensed (free/DEBUG-limited, which the SDK requires a
+	     licence to escape on Release → crash). $(NAVIS_TRANSISTORSOFT_LICENSE)
+	     resolves to empty unless a real key is supplied via the local, gitignored
+	     .xcconfig on the Release configuration — the raw JWT, no surrounding quotes
+	     (quotes become part of the value and invalidate the licence). -->
+	<key>TSLocationManagerLicense</key>
+	<string>$(NAVIS_TRANSISTORSOFT_LICENSE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Faufil utilise l'appareil photo quand vous joignez une photo à un message ou prenez votre photo de profil.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Faufil a besoin de votre position en arrière-plan pour continuer à la transmettre à la Coordination quand l'application n'est pas à l'écran.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Faufil a besoin de votre position pour la transmettre à la Coordination pendant l'opération.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Faufil utilise vos mouvements pour relever votre position moins souvent quand vous ne bougez pas, ce qui économise la batterie pendant l'opération.</string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Outfit-Bold.ttf</string>
+		<string>Outfit-SemiBold.ttf</string>
+		<string>Lato-Regular.ttf</string>
+		<string>Lato-Bold.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+</dict>
+</plist>

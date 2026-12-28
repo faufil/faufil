@@ -1,0 +1,1 @@
+ALTER TABLE "poi_assignments" ADD COLUMN "arrived_at" timestamp with time zone;

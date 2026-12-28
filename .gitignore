@@ -1,0 +1,79 @@
+.claude/settings.local.json
+node_modules/
+.turbo/
+dist/
+.expo/
+.env
+.env.local
+coverage/
+test-results*/
+playwright-report*/
+e2e-results*.json
+blob-report/
+apps/api/data/
+apps/api/certs/
+apps/command/certs/
+# The App Terrain's embedded help, generated from apps/docs by
+# apps/docs/scripts/field-help.mjs before Metro, Jest and typecheck read it. Committed, two
+# green PRs that each changed the docs left it out of date on main.
+apps/field/src/lib/help/help-pages.json
+# Internal certificate of a self-hosted instance: never committed, and a tracked
+# file edited on the server would make `git pull` refuse the next update.
+deploy/certs/*
+!deploy/certs/.gitkeep
+infra/k8s/secret.yaml
+*.osm.pbf
+*.mbtiles
+# scripts/prepare-offgrid-box.sh's default --out — bind-mounted by
+# docker-compose.yml's tileserver service, never committed.
+/offgrid-box-data/
+
+# /design-sync (claude.ai/design)
+.ds-sync/
+ds-bundle/
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules
+apps/command/.ds-build-cache/
+
+design/
+
+.DS_Store
+
+
+# runtime dispatch queue (watchdog)
+.agents/dispatch/
+
+# scratch des boucles d'agents (~/.navis-agents : reviewer, watchdog, worker-*) —
+# diffs de PR récupérés pour relecture, jetons de claim, worktrees de vérification.
+# Jamais committé, et jamais nettoyé non plus : chaque session le voit comme du bruit
+# préexistant qui n'est pas à elle, d'où cette ligne plutôt qu'un ramassage manuel.
+.tmp-review/
+
+# Même bruit, autre répertoire : les sessions parallèles se sont improvisé un
+# scratch dans `.agents/`, à côté des skills et des hooks qui, eux, sont du dépôt.
+# Personne ne l'a jamais sanctionné (le chemin n'apparaît dans aucune skill ni
+# aucun script), et faute de règle un dump s'était déjà glissé dans un commit.
+# Même raison de ne pas ramasser à la main que ci-dessus : des boucles y écrivent
+# en ce moment même.
+.agents/tmp/
+
+# Troisième répertoire de brouillon improvisé par les sessions parallèles (diffs
+# de PR, jetons de claim, JSON de triage). Même traitement que `.tmp-review/` et
+# `.agents/tmp/` : ignoré, jamais ramassé à la main.
+.scratch/
+
+# Cookies de synchronisation de Watchman (le watcher de Metro). Fichiers vides
+# déposés à la racine surveillée et normalement effacés aussitôt ; ils restent
+# quand le serveur Watchman meurt avant (mise en veille, session tuée).
+.watchman-cookie-*
+
+# maintainer-local Sentry DSN for the App Terrain (see apps/field/sentry-dsn.js)
+apps/field/sentry-dsn.local
+
+# Réponses de l'IGN et état des scènes de démo (scripts/captures)
+scripts/captures/cache/
+scripts/captures/etat-*.json
+
+# Laissé par un scripts/nginx-headers.test.sh interrompu.
+.nginx-headers-test.*

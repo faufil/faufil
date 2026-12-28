@@ -1,0 +1,1 @@
+ALTER TABLE "operations" ADD COLUMN "field_replies_enabled" boolean DEFAULT true NOT NULL;

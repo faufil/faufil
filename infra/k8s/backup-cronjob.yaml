@@ -1,0 +1,99 @@
+# Daily off-cluster Postgres backup (P0 "road to beta"). The cluster
+# Postgres (postgres.yaml) is a single-node StatefulSet on one PVC; without this, a lost
+# node/disk loses every operation's data. This CronJob streams a `pg_dump` into a restic
+# repository — encrypted at rest, with retention, off the cluster. Restore is
+# pg-restore.sh (the TimescaleDB pre/post_restore sequence); see infra/k8s/README.md for
+# the tested procedure.
+#
+# THIS FILE EXISTED AND WAS NEVER APPLIED. It sat in the repository, reviewed
+# and documented, from its creation until 2026-08-28, while the cluster ran no `pg-backup`
+# CronJob and no `pg-backup-scripts` ConfigMap at all. When the production database was
+# destroyed there was nothing to restore, and the gap was not in this YAML but in the
+# step that installs it. `deploy.yml` now applies it on every deploy, and
+# apps/api/src/postgres-backup-deployed.test.ts fails if that step is ever dropped
+# again. Writing the backup is not the same act as deploying it.
+#
+# The destination is a `rest-server` on another machine, not OVH object storage:
+# the S3 bucket cost money and was never funded, which is part of why the whole thing
+# stayed on the shelf. restic's `rest:` backend is plain HTTP, so the static restic
+# binary below needs nothing else — the `sftp:` backend was ruled out because it spawns
+# a real `ssh`, and the dynamically-linked Alpine `ssh` does not run in this Debian
+# image (measured).
+#
+# The backup script lives in `infra/k8s/backup/` and is mounted from the
+# `pg-backup-scripts` ConfigMap (created from that dir — see README), so it stays a
+# single reviewed/tested source of truth rather than inline YAML. `restic` (a static
+# binary) is provided by an init container copying it out of the official image, so the
+# job needs no runtime downloads and the main container stays the version-matched
+# timescaledb image (its `pg_dump` must match the pg16 server).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-backup
+  namespace: navis
+spec:
+  schedule: "0 3 * * *" # 03:00 UTC daily
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          initContainers:
+            # Copy the static restic binary into a shared volume so the backup
+            # container (timescaledb image, has pg_dump) can run it — no runtime download.
+            - name: fetch-restic
+              image: restic/restic:0.17.3
+              command: ["/bin/sh", "-c", "cp /usr/bin/restic /tools/restic"]
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+          containers:
+            - name: backup
+              # Pinned to the SAME digest as postgres.yaml, not the sliding `pg16`
+              # tag this used to carry. `pg_dump` must be version-matched to the server,
+              # and the previous line ("verify the tag matches before a real deployment")
+              # was an instruction to a human that nothing enforced. It was already
+              # established that the `pg16` tag moved from TimescaleDB 2.28.3 to 2.29.2
+              # without signalling it; the server is pinned to 2.28.3, so that same tag
+              # here would have silently dumped through a newer pg_dump.
+              # Keep this digest equal to postgres.yaml's — the guard test in
+              # apps/api/src/postgres-backup-deployed.test.ts fails if they diverge.
+              image: timescale/timescaledb-ha@sha256:221175a381d8d9ce8cba264ad6753eb7d660cf2e00c6b0311e95afbf731f8643
+              # bash (not sh): pg-backup.sh relies on `pipefail` to catch a failed pg_dump
+              # in the `pg_dump | restic` pipeline (see the script). The timescaledb image
+              # is Debian-based, so bash is present.
+              command: ["/bin/bash", "-c", "export PATH=/tools:$PATH && bash /scripts/pg-backup.sh"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                # DATABASE_URL, RESTIC_REPOSITORY, RESTIC_PASSWORD. The repository
+                # URL is here and not in navis-config because restic's `rest:` backend takes
+                # its credentials inline in the URL, so the URL is itself a secret.
+                - secretRef:
+                    name: navis-secrets
+              # `navis-cloud` is a single node shared with other projects (see ors.yaml) —
+              # bound the dump+restic spike so it can never starve the node.
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "1"
+                  memory: "1Gi"
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+                - name: scripts
+                  mountPath: /scripts
+          volumes:
+            - name: tools
+              emptyDir: {}
+            - name: scripts
+              configMap:
+                name: pg-backup-scripts
+                defaultMode: 0755

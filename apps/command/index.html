@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Link previews. nginx.conf rewrites the title, the text and the image address
+      with sub_filter, from the start of the address only. The values here are the
+      defaults, so `pnpm dev` shows them as they are. No og:url: an address can carry an id.
+    -->
+    <title>Faufil Coordination</title>
+    <meta name="description" content="Voir ses équipes sur une carte, leur envoyer une destination et échanger des messages. Dans le navigateur." />
+    <meta property="og:title" content="Faufil Coordination" />
+    <meta property="og:description" content="Voir ses équipes sur une carte, leur envoyer une destination et échanger des messages. Dans le navigateur." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Faufil" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:image" content="/apercu-coordination-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Carte des équipes sur le terrain, avec leurs itinéraires et des points d'intérêt" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <script src="/config.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

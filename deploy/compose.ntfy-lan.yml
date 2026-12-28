@@ -1,0 +1,6 @@
+# Added by `deploy/navis` only when NAVIS_NTFY_LAN_PORT is set in deploy/.env: publishes
+# ntfy on the local network for the team's Android phones. Never on the Internet.
+services:
+  ntfy:
+    ports:
+      - "${NAVIS_NTFY_LAN_PORT}:80"

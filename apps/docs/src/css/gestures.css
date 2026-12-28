@@ -1,0 +1,325 @@
+/**
+ * Pages par gestes (maquette docs/design-refs/1925-refonte-doc, écrans 10 à 12) : onglets
+ * « À la coordination » et « Sur le terrain », liste des gestes, une carte par geste, « En cas de
+ * problème ». Les couleurs de base sont dans custom.css.
+ */
+
+.doc-gestures__title,
+.doc-gestures__group,
+.doc-trouble__title {
+	margin: 26px 0 0;
+	font-family: var(--ifm-heading-font-family);
+	font-size: 21px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+/* Onglets */
+.doc-gestures__tabs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px;
+	max-width: 520px;
+	margin: 12px 0 14px;
+	padding: 4px;
+	border-radius: 12px;
+	background: var(--faufil-muted);
+}
+
+.doc-gestures__tab {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border-radius: 9px;
+	color: var(--faufil-muted-fg);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.doc-gestures__tab:hover {
+	color: var(--faufil-fg);
+	text-decoration: none;
+}
+
+.doc-gestures__tab[aria-selected="true"] {
+	background: var(--faufil-card);
+	color: var(--faufil-fg);
+	box-shadow: 0 1px 3px var(--faufil-shadow);
+}
+
+.doc-gestures__tab svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.doc-gestures__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.doc-gestures__panel + .doc-gestures__panel {
+	margin-top: 28px;
+}
+
+.doc-gestures--interactive .doc-gestures__panel + .doc-gestures__panel {
+	margin-top: 0;
+}
+
+.doc-gestures__panel[hidden] {
+	display: none;
+}
+
+/* Le titre du plan reste pour les lecteurs d'écran et les ancres ; l'onglet le montre déjà. */
+.doc-gestures--interactive .doc-gestures__heading {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.theme-doc-markdown .doc-gestures__panel > h2,
+.doc-gestures__panel > p {
+	margin: 0;
+}
+
+.doc-gestures__group {
+	margin-top: 12px;
+}
+
+/* La liste des gestes */
+.theme-doc-markdown .doc-gesture-list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.doc-gesture-list li {
+	margin: 0;
+}
+
+.doc-gesture-list__link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 50px;
+	height: 100%;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: var(--faufil-side);
+	color: var(--faufil-fg);
+	font-size: 15px;
+	line-height: 1.35;
+}
+
+.doc-gesture-list__link:hover {
+	background: var(--faufil-muted);
+	color: var(--faufil-fg);
+	text-decoration: none;
+}
+
+.doc-gesture-list__icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--faufil-primary-text);
+}
+
+.doc-gesture-list__chevron {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-left: auto;
+	color: var(--faufil-muted-fg);
+}
+
+/* Une carte par geste : le texte à gauche, l'image à droite ; sans image, toute la largeur */
+.doc-gesture {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow: hidden;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+	scroll-margin-top: calc(var(--ifm-navbar-height) + 16px);
+}
+
+.doc-gesture--media {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.doc-gesture__text {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	padding: 22px;
+}
+
+.theme-doc-markdown .doc-gesture__text > * {
+	margin: 0;
+}
+
+.theme-doc-markdown .doc-gesture__text > h3 {
+	font-size: 19px;
+}
+
+.doc-gesture__text > h3 + p {
+	margin-top: -8px;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-gesture__media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 250px;
+	padding: 22px;
+	border-left: 1px solid var(--faufil-line);
+	background: var(--faufil-side);
+}
+
+.doc-gesture__media .doc-media--screen {
+	width: 100%;
+	max-width: 400px;
+}
+
+.doc-gesture__media .doc-media--phone {
+	margin: 0 auto;
+}
+
+.doc-gesture__example {
+	font-size: 15px;
+	color: var(--faufil-muted-fg);
+}
+
+.doc-gesture__example > strong:first-child {
+	color: var(--faufil-fg);
+}
+
+/* :::reperes dans une carte : une ligne par repère, le terme au-dessus de son explication */
+.doc-gesture__text .doc-terms {
+	border: 0;
+	border-radius: 0;
+	background: none;
+	font-size: 15px;
+}
+
+.doc-gesture__text .doc-terms li {
+	padding: 9px 0;
+	border-top: 1px solid var(--faufil-line);
+}
+
+.doc-gesture__text .doc-terms li > p,
+.doc-gesture__text .doc-terms li:not(:has(> p)) {
+	gap: 0;
+}
+
+.doc-gesture__text .doc-terms li strong:first-child,
+.doc-gesture__text .doc-terms .doc-item-text {
+	flex-basis: 100%;
+}
+
+/* « Plus de détails » */
+.doc-details {
+	padding-top: 12px;
+	border-top: 1px solid var(--faufil-line);
+}
+
+.doc-details > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	color: var(--faufil-primary-text);
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+	list-style: none;
+}
+
+.doc-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.doc-details__chevron {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	transition: transform 0.15s;
+}
+
+.doc-details[open] .doc-details__chevron {
+	transform: rotate(90deg);
+}
+
+.doc-details__body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 0 0 26px;
+	font-size: 15px;
+	color: var(--faufil-muted-fg);
+}
+
+.theme-doc-markdown .doc-details__body > * {
+	margin: 0;
+}
+
+.theme-doc-markdown .doc-details__body h4 {
+	margin-top: 6px;
+	color: var(--faufil-fg);
+	font-size: 15px;
+}
+
+.doc-details__body strong {
+	color: var(--faufil-fg);
+}
+
+/* « En cas de problème » : sans réseau et limites, dans une seule carte */
+.doc-trouble {
+	display: flex;
+	flex-direction: column;
+}
+
+.doc-trouble__title {
+	margin-bottom: 12px;
+}
+
+.doc-trouble .doc-problems + .sr-only + .doc-problems {
+	border-top: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+.doc-trouble .doc-problems:has(+ .sr-only + .doc-problems) {
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+@media (max-width: 996px) {
+	.theme-doc-markdown .doc-gesture-list,
+	.doc-gesture--media {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.doc-gestures__tabs {
+		max-width: none;
+	}
+
+	.doc-gesture__media {
+		min-height: 0;
+		border-top: 1px solid var(--faufil-line);
+		border-left: 0;
+	}
+}

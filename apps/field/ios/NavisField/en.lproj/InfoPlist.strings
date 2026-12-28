@@ -1,0 +1,7 @@
+/* Asked only when a photo is attached to a message. */
+"NSCameraUsageDescription" = "Faufil uses the camera when you attach a photo to a message or take your profile photo.";
+
+/* Location and motion permission texts, shown by iOS in the phone's language. */
+"NSLocationWhenInUseUsageDescription" = "Faufil needs your location to send it to the Coordination during the operation.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Faufil needs your location in the background to keep sending it to the Coordination when the app is not on screen.";
+"NSMotionUsageDescription" = "Faufil uses your motion to read your location less often when you are not moving, which saves battery during the operation.";

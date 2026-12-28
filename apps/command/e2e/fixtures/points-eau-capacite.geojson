@@ -1,0 +1,35 @@
+{
+	"type": "FeatureCollection",
+	"features": [
+		{
+			"type": "Feature",
+			"properties": { "name": "Bassin Nord", "type": "Bassin", "capacite": 400 },
+			"geometry": { "type": "Point", "coordinates": [2.3522, 48.8566] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Poteau Nord", "type": "Poteau", "capacite": 25 },
+			"geometry": { "type": "Point", "coordinates": [2.35232, 48.8566] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Citerne des Vernes", "type": "Citerne", "capacite": 100 },
+			"geometry": { "type": "Point", "coordinates": [2.3462, 48.8546] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Citerne du Grand Large", "type": "Citerne", "capacite": 200 },
+			"geometry": { "type": "Point", "coordinates": [2.3582, 48.8586] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Poteau La Rize", "type": "Poteau", "capacite": 50 },
+			"geometry": { "type": "Point", "coordinates": [2.3482, 48.8596] }
+		},
+		{
+			"type": "Feature",
+			"properties": { "name": "Puits", "type": "Puits" },
+			"geometry": { "type": "Point", "coordinates": [2.3562, 48.8536] }
+		}
+	]
+}

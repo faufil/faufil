@@ -1,0 +1,110 @@
+// Where Lambert 93 is offered. The EPSG:2154 bounding box also takes in London,
+// Brussels or Turin, so a coarse outline of metropolitan France stands in: mainland and
+// Corsica, a few kilometres beyond the land borders and about 20 km out to sea. Drawn by hand
+// from the borders, it is meant to refuse a foreign place, not to settle a border dispute.
+import { type GeoPoint, isPointInPolygon } from '../geo'
+import type { ZoneGeometry } from '../zone'
+
+// [lon, lat], clockwise from the Belgian border on the North Sea.
+const MAINLAND: [number, number][] = [
+	[2.55, 51.12],
+	[2.6, 50.82],
+	[3.1, 50.8],
+	[3.3, 50.52],
+	[3.65, 50.37],
+	[4.2, 50.27],
+	[4.9, 50.18],
+	[4.95, 49.8],
+	[5.4, 49.62],
+	[5.82, 49.55],
+	[6.37, 49.46],
+	[6.75, 49.17],
+	[7.6, 49.17],
+	[8.23, 49.0],
+	[7.82, 48.6],
+	[7.62, 48.0],
+	[7.57, 47.6],
+	[6.95, 47.5],
+	[6.9, 47.3],
+	[6.45, 46.95],
+	[6.1, 46.55],
+	[6.05, 46.4],
+	[5.96, 46.18],
+	[6.12, 46.14],
+	[6.32, 46.24],
+	[6.55, 46.42],
+	[6.8, 46.45],
+	[6.95, 46.05],
+	[7.05, 45.9],
+	[6.8, 45.75],
+	[7.15, 45.25],
+	[6.75, 44.95],
+	[6.95, 44.55],
+	[6.9, 44.42],
+	[7.72, 44.08],
+	[7.53, 43.79],
+	[7.6, 43.6],
+	[7.0, 43.4],
+	[6.3, 42.95],
+	[5.0, 43.15],
+	[4.2, 43.3],
+	[3.3, 43.1],
+	[3.3, 42.6],
+	[3.17, 42.43],
+	[2.65, 42.34],
+	[1.78, 42.57],
+	[1.45, 42.65],
+	[0.7, 42.86],
+	[0.0, 42.69],
+	[-0.75, 42.83],
+	[-1.4, 43.04],
+	[-1.8, 43.33],
+	[-1.95, 43.45],
+	[-1.55, 44.6],
+	[-1.65, 45.6],
+	[-1.75, 45.95],
+	[-2.6, 46.7],
+	[-2.7, 47.15],
+	[-3.4, 47.25],
+	[-3.7, 47.65],
+	[-4.5, 47.75],
+	[-5.0, 48.0],
+	[-5.25, 48.35],
+	[-5.3, 48.55],
+	[-4.6, 48.75],
+	[-4.0, 48.85],
+	[-3.0, 49.0],
+	[-2.0, 48.75],
+	[-1.9, 48.85],
+	[-1.75, 49.2],
+	[-1.95, 49.45],
+	[-2.05, 49.73],
+	[-1.5, 49.8],
+	[0.0, 49.65],
+	[1.0, 50.15],
+	[1.45, 50.5],
+	[1.5, 50.9],
+	[1.65, 51.05],
+	[2.55, 51.12],
+]
+
+const CORSICA: [number, number][] = [
+	[8.45, 41.33],
+	[8.45, 42.4],
+	[9.3, 43.1],
+	[9.6, 43.1],
+	[9.65, 42.1],
+	[9.45, 41.33],
+	[8.45, 41.33],
+]
+
+const OUTLINES: ZoneGeometry[] = [MAINLAND, CORSICA].map((ring) => ({
+	type: 'Polygon',
+	coordinates: [ring],
+}))
+
+/** Metropolitan France, Corsica included: where Lambert 93 is written and read. */
+export function isInLambert93Area(lat: number, lon: number): boolean {
+	const point: GeoPoint = { lat, lon }
+	return OUTLINES.some((outline) => isPointInPolygon(point, outline))
+}

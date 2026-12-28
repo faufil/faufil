@@ -1,0 +1,47 @@
+# Enforces the announced 30-day retention on device debug logs
+# (apps/field's diagnostic ring-buffer uploads). The purge itself
+# (`purgeExpiredDeviceDebugLogs`, packages/shared) and its process wrapper
+# (apps/api/scripts/purge-device-debug-logs.ts) already existed — nothing invoked them,
+# a gap the security posture review flagged. This CronJob is that missing scheduler,
+# reusing the apps/api image (${API_IMAGE}, substituted by envsubst like
+# fake-positions.yaml/api.yaml) rather than shipping a second image.
+#
+# Reports what it purged (the script's stdout: `deleted N expired row(s)`) and a failure
+# is never silent: the script exits non-zero on error, which k8s marks as a Failed Job,
+# kept visible via failedJobsHistoryLimit below — same visibility contract as
+# backup-cronjob.yaml, no new alerting channel introduced for this.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-device-debug-logs
+  namespace: navis
+spec:
+  schedule: "0 4 * * *" # 04:00 UTC daily — after the 03:00 pg-backup CronJob
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: purge-device-debug-logs
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "purge:device-debug-logs"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

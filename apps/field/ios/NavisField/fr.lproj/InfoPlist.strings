@@ -1,0 +1,7 @@
+/* Demandé seulement pour joindre une photo à un message. */
+"NSCameraUsageDescription" = "Faufil utilise l'appareil photo quand vous joignez une photo à un message ou prenez votre photo de profil.";
+
+/* Textes des demandes de position et de mouvement, affichés par iOS dans la langue du téléphone. */
+"NSLocationWhenInUseUsageDescription" = "Faufil a besoin de votre position pour la transmettre à la Coordination pendant l'opération.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Faufil a besoin de votre position en arrière-plan pour continuer à la transmettre à la Coordination quand l'application n'est pas à l'écran.";
+"NSMotionUsageDescription" = "Faufil utilise vos mouvements pour relever votre position moins souvent quand vous ne bougez pas, ce qui économise la batterie pendant l'opération.";

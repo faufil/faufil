@@ -1,0 +1,70 @@
+# The ServiceAccount `navis-realtime`/`navis-disk`/`navis-backup`
+# never needed: they read Postgres, statfs and an HTTP push URL, none of which touch
+# the Kubernetes API. `navis-capacity` and `navis-pods` (added later) are the
+# first components of `navis` ever to speak to it, and this is the whole cost of that
+# extension named explicitly in the issue.
+#
+# Read-only, and namespaced everywhere it can be: the Role below only grants `list` on
+# `pods` in the `navis` namespace — the strict minimum the issue itself measured
+# ("un Role namespacé sur navis : list sur pods"), matching what
+# kubernetes-api.ts's fetchNamespacePods actually calls (the collection list endpoint,
+# never a per-pod get). Nodes and node metrics are cluster-scoped resources in
+# Kubernetes itself — there is no namespaced equivalent — hence the ClusterRole below.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: supervision-heartbeat
+  namespace: navis
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: supervision-heartbeat-pods-reader
+  namespace: navis
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: supervision-heartbeat-pods-reader
+  namespace: navis
+subjects:
+  - kind: ServiceAccount
+    name: supervision-heartbeat
+    namespace: navis
+roleRef:
+  kind: Role
+  name: supervision-heartbeat-pods-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+# Cluster-scoped because `nodes` and `nodes.metrics.k8s.io` have no namespace — verified:
+# `kubectl auth can-i get nodes --as=system:serviceaccount:navis:default` was
+# `no` before this, same for node metrics. This is the ONE component of `navis` that
+# talks to the Kubernetes API at all, and it stays read-only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: supervision-heartbeat-node-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: supervision-heartbeat-node-reader
+subjects:
+  - kind: ServiceAccount
+    name: supervision-heartbeat
+    namespace: navis
+roleRef:
+  kind: ClusterRole
+  name: supervision-heartbeat-node-reader
+  apiGroup: rbac.authorization.k8s.io

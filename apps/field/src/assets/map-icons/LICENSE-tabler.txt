@@ -1,0 +1,31 @@
+The drawings FireHydrant, FlagSquare, FlagSwallowtail, Crane, OffRoadCar, Firetruck,
+Bulldozer, Speedboat, JetSki, Helipad and Parachute in extra-icon-nodes.json are copied
+from Tabler Icons 3.61.0 (https://tabler.io/icons, icons/outline/), under the licence below.
+So are UTurn (u-turn-left), Stretcher (emergency-bed), Sos, Ladder, HandStop, ScubaDiving,
+Snowboarding, Windsock, Campfire, Mushroom, Deer, Horse, Pig, Bat, Butterfly, Flood,
+WindTurbine (building-wind-turbine) and Pipeline, from the same outline set.
+InflatableBoat, Quad, HeavyTruck, Smoke, LogPile, Nest, Defibrillator, Buoy, Cave,
+Snowmobile, Chainsaw, WaterTank, RoadGate, FinishFlag and Excavator were drawn for this
+project.
+
+MIT License
+
+Copyright (c) 2020-2026 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

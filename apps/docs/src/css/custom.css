@@ -1,0 +1,526 @@
+/**
+ * Thème de la documentation (Infima), aux couleurs et formes de l'App Coordination
+ * (packages/design-tokens, apps/command/src/index.css) : fond crème, cartes blanches à
+ * bordure de 1 px, vert pour les actions (maquette docs/design-refs/1925-refonte-doc).
+ * Lato pour le texte, Outfit pour les titres et les rubriques. Polices servies par le site,
+ * aucun appel à un domaine tiers.
+ */
+
+/* Lato 400 et 700, sous-ensembles latin et latin-ext (static/fonts/OFL-lato.txt) */
+@font-face {
+	font-family: "Lato";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/lato-latin-400.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+		U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: "Lato";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/lato-latin-ext-400.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: "Lato";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("/fonts/lato-latin-700.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+		U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: "Lato";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("/fonts/lato-latin-ext-700.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Outfit variable, un fichier par sous-ensemble (static/fonts/OFL.txt) */
+@font-face {
+	font-family: "Outfit";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("/fonts/outfit-latin.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+		U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: "Outfit";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("/fonts/outfit-latin-ext.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Couleurs de l'App Coordination : warm-25 (fond), blanc (cartes), warm-200 (bordures),
+ * primary-500 (actions), primary-600 (texte vert) */
+:root {
+	--faufil-bg: oklch(0.99 0.004 75);
+	--faufil-card: #fff;
+	--faufil-fg: oklch(0.16 0.008 52);
+	--faufil-muted-fg: oklch(0.42 0.013 58);
+	--faufil-line: oklch(0.88 0.01 66);
+	--faufil-muted: oklch(0.94 0.008 68);
+	--faufil-side: oklch(0.97 0.006 70);
+	--faufil-primary: oklch(0.5 0.15 134.9);
+	--faufil-primary-text: oklch(0.42 0.138 134.9);
+	--faufil-on-primary: oklch(0.99 0.003 80);
+	--faufil-ring: oklch(0.63 0.138 134.9);
+	--faufil-primary-soft: color-mix(in oklab, oklch(0.5 0.15 134.9) 12%, transparent);
+	--faufil-radius: 10px;
+
+	--ifm-color-primary: var(--faufil-primary);
+	--ifm-color-primary-dark: oklch(0.42 0.138 134.9);
+	--ifm-color-primary-darker: oklch(0.34 0.12 134.9);
+	--ifm-color-primary-darkest: oklch(0.27 0.096 134.9);
+	--ifm-color-primary-light: oklch(0.63 0.138 134.9);
+	--ifm-color-primary-lighter: oklch(0.75 0.12 134.9);
+	--ifm-color-primary-lightest: oklch(0.85 0.084 134.9);
+
+	--ifm-background-color: var(--faufil-bg);
+	--ifm-background-surface-color: var(--faufil-card);
+	--ifm-font-color-base: var(--faufil-fg);
+	--ifm-color-emphasis-300: var(--faufil-line);
+	--ifm-toc-border-color: var(--faufil-line);
+	--ifm-link-color: var(--faufil-primary-text);
+	--ifm-menu-color: var(--faufil-fg);
+	--ifm-menu-color-active: var(--faufil-primary-text);
+	--ifm-menu-color-background-active: var(--faufil-primary-soft);
+	--ifm-menu-color-background-hover: var(--faufil-muted);
+	--ifm-global-radius: var(--faufil-radius);
+	--ifm-global-shadow-lw: none;
+	--ifm-navbar-height: 56px;
+	--ifm-navbar-shadow: none;
+	--ifm-navbar-background-color: var(--faufil-card);
+	--ifm-navbar-search-input-background-color: var(--faufil-card);
+	--ifm-navbar-search-input-placeholder-color: var(--faufil-muted-fg);
+	--ifm-footer-background-color: transparent;
+	--ifm-footer-link-color: var(--faufil-muted-fg);
+	--doc-sidebar-width: 256px;
+
+	--ifm-font-family-base: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--ifm-heading-font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--ifm-font-family-monospace: "Geist Mono", ui-monospace, "SF Mono", monospace;
+	--ifm-heading-font-weight: 600;
+	--ifm-line-height-base: 1.6;
+
+	--ifm-code-font-size: 92%;
+	--docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+}
+
+/* Mode nuit : les valeurs sombres de l'App Coordination, sans dessin propre (André, 2026-12-23) */
+html[data-theme="dark"] {
+	--faufil-bg: oklch(0.17 0.008 55);
+	--faufil-card: oklch(0.22 0.009 55);
+	--faufil-fg: oklch(0.97 0.006 70);
+	--faufil-muted-fg: oklch(0.78 0.012 64);
+	--faufil-line: oklch(1 0 0 / 0.12);
+	--faufil-muted: oklch(0.28 0.01 55);
+	--faufil-side: oklch(0.22 0.009 55);
+	--faufil-primary: oklch(0.75 0.12 134.9);
+	--faufil-primary-text: oklch(0.75 0.12 134.9);
+	--faufil-on-primary: oklch(0.15 0.02 134.9);
+	--faufil-primary-soft: color-mix(in oklab, oklch(0.75 0.12 134.9) 16%, transparent);
+
+	--ifm-color-primary-dark: oklch(0.63 0.138 134.9);
+	--ifm-color-primary-darker: oklch(0.5 0.15 134.9);
+	--ifm-color-primary-darkest: oklch(0.42 0.138 134.9);
+	--ifm-color-primary-light: oklch(0.85 0.084 134.9);
+	--ifm-color-primary-lighter: oklch(0.93 0.054 134.9);
+	--ifm-color-primary-lightest: oklch(0.97 0.024 134.9);
+
+	--docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.12);
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+a {
+	text-underline-offset: 3px;
+}
+
+:focus-visible {
+	outline: 3px solid var(--faufil-ring);
+	outline-offset: 2px;
+}
+
+/* Barre du haut : logo, « Documentation », recherche, App Coordination, langue, mode nuit */
+.navbar {
+	border-bottom: 1px solid var(--faufil-line);
+	padding: 0 20px;
+}
+
+.navbar__logo {
+	height: 1.9rem;
+}
+
+.navbar__brand {
+	margin-right: 0;
+}
+
+.navbar__title {
+	margin-left: 4px;
+	padding-left: 12px;
+	border-left: 1px solid var(--faufil-line);
+	font-weight: 400;
+	font-size: 15px;
+	color: var(--faufil-muted-fg);
+}
+
+.navbar__items--right {
+	gap: 8px;
+}
+
+.navbar__items--right > .navbar__item {
+	padding: 0;
+}
+
+.navbar__items--right > .navbar-open-app {
+	padding: 0 14px;
+}
+
+.navbar__search-input {
+	width: 250px;
+	height: 40px;
+	border: 1px solid var(--faufil-line);
+	border-radius: var(--faufil-radius);
+	font-size: 15px;
+}
+
+.navbar-open-app {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--faufil-line);
+	border-radius: var(--faufil-radius);
+	background: var(--faufil-bg);
+	color: var(--faufil-fg);
+	font-weight: 700;
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.navbar-open-app:hover {
+	background: var(--faufil-muted);
+	color: var(--faufil-fg);
+	text-decoration: none;
+}
+
+/* Langue : l'icône seule, le nom de la langue reste lu par les lecteurs d'écran */
+.navbar__items--right .dropdown > .navbar__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	font-size: 0;
+}
+
+.navbar__items--right .dropdown > .navbar__link::after {
+	display: none;
+}
+
+.navbar__items--right .dropdown > .navbar__link svg {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+}
+
+/* Seconde ligne : le fil d'Ariane, sur toute la largeur */
+.breadcrumb-bar {
+	display: flex;
+	align-items: center;
+	min-height: 50px;
+	padding: 8px 16px;
+	border-bottom: 1px solid var(--faufil-line);
+	background: var(--faufil-bg);
+	font-size: 15px;
+}
+
+.breadcrumb-bar nav,
+.breadcrumb-bar .breadcrumbs {
+	margin: 0;
+}
+
+.breadcrumb-bar .breadcrumbs__link {
+	padding: 0;
+	background: none;
+	font-size: 15px;
+}
+
+.breadcrumb-bar a.breadcrumbs__link {
+	color: var(--faufil-primary-text);
+}
+
+.breadcrumb-bar .breadcrumbs__item--active .breadcrumbs__link {
+	color: var(--faufil-fg);
+	font-weight: 700;
+}
+
+.breadcrumb-bar .breadcrumbs__item:not(:last-child)::after {
+	margin: 0 0.6rem;
+}
+
+/* Sur l'accueil, ni recherche dans la barre ni fil d'Ariane */
+html.docs-doc-id-intro .breadcrumb-bar,
+html.docs-doc-id-intro .navbar__search {
+	display: none;
+}
+
+/* Menu latéral : huit rubriques repliables, une icône par page. Il commence sous le fil
+ * d'Ariane, plus sous la barre du haut comme le veut Docusaurus. */
+@media (min-width: 997px) {
+	.theme-doc-sidebar-container {
+		margin-top: 0 !important;
+	}
+
+	.theme-doc-sidebar-container > div {
+		top: var(--ifm-navbar-height);
+		max-height: calc(100vh - var(--ifm-navbar-height));
+	}
+
+	.theme-doc-sidebar-container > div > div {
+		padding-top: 0;
+	}
+}
+
+.theme-doc-sidebar-container {
+	border-right: 1px solid var(--faufil-line) !important;
+	background: var(--faufil-side);
+}
+
+.theme-doc-sidebar-menu {
+	padding: 16px 12px 32px;
+}
+
+.menu {
+	padding: 0 !important;
+}
+
+.menu__link {
+	gap: 10px;
+	min-height: 36px;
+	padding: 6px 10px;
+	border-radius: var(--faufil-radius);
+	font-size: 15px;
+	line-height: 1.3;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+	font-weight: 700;
+}
+
+.menu__icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--faufil-muted-fg);
+}
+
+.menu__link--active .menu__icon {
+	color: inherit;
+}
+
+/* Nom de rubrique : Outfit, petites capitales, flèche à droite */
+.theme-doc-sidebar-item-category-level-1 {
+	margin-top: 6px;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+	justify-content: space-between;
+	font: 600 12px / 1.3 var(--ifm-heading-font-family);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--faufil-muted-fg);
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link--active {
+	color: var(--faufil-muted-fg);
+	background: none;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link:hover {
+	background: var(--faufil-muted);
+}
+
+.menu__link--sublist-caret::after {
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	margin-left: 8px;
+	background: currentColor;
+	-webkit-mask: var(--faufil-chevron) center / 16px no-repeat;
+	mask: var(--faufil-chevron) center / 16px no-repeat;
+	transform: rotate(90deg);
+}
+
+.menu__list-item--collapsed .menu__link--sublist-caret::after {
+	transform: rotate(0deg);
+}
+
+/* Une rubrique qui a sa page : le nom mène à la page, la flèche replie */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__caret {
+	padding: 0 10px;
+	color: var(--faufil-muted-fg);
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__caret::before {
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	background: currentColor;
+	filter: none;
+	-webkit-mask: var(--faufil-chevron) center / 16px no-repeat;
+	mask: var(--faufil-chevron) center / 16px no-repeat;
+	transform: rotate(90deg);
+}
+
+.theme-doc-sidebar-item-category-level-1.menu__list-item--collapsed
+	> .menu__list-item-collapsible
+	> .menu__caret::before {
+	transform: rotate(0deg);
+}
+
+:root {
+	--faufil-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list {
+	margin-top: 2px;
+	padding-left: 0;
+}
+
+/* Pied de page sur une ligne */
+.footer {
+	border-top: 1px solid var(--faufil-line);
+	padding: 18px 32px;
+}
+
+.footer__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 22px;
+	margin: 0;
+	text-align: left;
+	font-size: 14px;
+}
+
+.footer__link-item {
+	color: var(--faufil-muted-fg);
+	text-decoration: underline;
+}
+
+.footer__link-separator {
+	display: none;
+}
+
+/* Mesure d'audience : sur la même ligne que les liens */
+.footer__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 22px;
+}
+
+.footer__audience {
+	align-items: center;
+}
+
+.footer__audience-toggle {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--faufil-muted-fg);
+	font: inherit;
+	font-size: 14px;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* Téléphone : logo, loupe, menu */
+@media (max-width: 996px) {
+	.navbar {
+		padding: 0 6px 0 16px;
+	}
+
+	.navbar__inner {
+		flex-wrap: nowrap;
+	}
+
+	/* Le bouton du menu passe à droite, après la loupe */
+	.navbar__inner > .navbar__items:not(.navbar__items--right) {
+		display: contents;
+	}
+
+	.navbar__toggle {
+		display: flex;
+		align-items: center;
+		order: 2;
+		margin: 0 0 0 4px;
+	}
+
+	.navbar__title,
+	.navbar-open-app,
+	.navbar__items--right .dropdown {
+		display: none;
+	}
+
+	.navbar__items--right {
+		flex: none;
+		order: 1;
+		margin-left: auto;
+	}
+
+	/* Docusaurus pose la recherche en absolu sur téléphone ; elle reprend sa place */
+	.navbar__items--right > div:has(.navbar__search) {
+		position: static;
+	}
+
+	.footer {
+		padding: 18px 16px;
+	}
+
+	.footer__link-item,
+	.footer__audience-toggle,
+	.menu__link {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+	}
+}
+
+/* Enveloppe du champ de recherche (src/theme/SearchBar), sans effet sur la mise en page */
+.navbar__search-wrapper {
+	display: contents;
+}

@@ -1,0 +1,30 @@
+# cert-manager émet le certificat TLS pour docs.navis.earth, qui ne sert plus qu'à
+# rediriger vers docs.faufil.org (ingress.yaml).
+# Réutilise le ClusterIssuer `le-prod` (DNS-01 via l'API OVH) déjà en place sur le
+# cluster — le même que navis-website et le repo navis. Rien à installer côté cert-manager.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: navis-docs-certificate
+  namespace: navis-docs
+spec:
+  secretName: navis-docs-certificate-tls
+  dnsNames:
+    - docs.navis.earth
+  issuerRef:
+    name: le-prod
+    kind: ClusterIssuer
+---
+# docs.faufil.org, certificat séparé de celui de docs.navis.earth.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: faufil-docs-certificate
+  namespace: navis-docs
+spec:
+  secretName: faufil-docs-certificate-tls
+  dnsNames:
+    - docs.faufil.org
+  issuerRef:
+    name: le-prod
+    kind: ClusterIssuer

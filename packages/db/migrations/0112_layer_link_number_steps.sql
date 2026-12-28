@@ -1,0 +1,1 @@
+ALTER TABLE "layer_links" ADD COLUMN "number_steps" jsonb;

@@ -1,0 +1,134 @@
+{
+	"theme.SearchBar.label": {
+		"message": "Rechercher"
+	},
+	"theme.SearchBar.seeAll": {
+		"message": "Voir tous les résultats"
+	},
+	"theme.SearchBar.noResultsText": {
+		"message": "Aucun résultat"
+	},
+	"theme.SearchBar.searchInContext": {
+		"message": "Voir tous les résultats dans « {context} »"
+	},
+	"theme.SearchBar.seeAllOutsideContext": {
+		"message": "Voir les résultats hors de « {context} »"
+	},
+	"theme.SearchPage.existingResultsTitle": {
+		"message": "Résultats pour « {query} »"
+	},
+	"theme.SearchPage.emptyResultsTitle": {
+		"message": "Rechercher dans la documentation"
+	},
+	"theme.SearchPage.documentsFound.plurals": {
+		"message": "1 page trouvée|{count} pages trouvées"
+	},
+	"theme.SearchPage.noResultsText": {
+		"message": "Aucune page trouvée"
+	},
+	"theme.SearchPage.searchContext.everywhere": {
+		"message": "Partout"
+	},
+	"faufil.toc.title": {
+		"message": "Dans cette page"
+	},
+	"faufil.paginator.previous": {
+		"message": "Page précédente"
+	},
+	"faufil.paginator.next": {
+		"message": "Page suivante"
+	},
+	"faufil.report.question": {
+		"message": "Une erreur dans cette page ?"
+	},
+	"faufil.report.link": {
+		"message": "Écrire à l’équipe"
+	},
+	"faufil.gestures.title": {
+		"message": "Que voulez-vous faire ?"
+	},
+	"faufil.gestures.coordination": {
+		"message": "À la coordination"
+	},
+	"faufil.gestures.terrain": {
+		"message": "Sur le terrain"
+	},
+	"faufil.gestures.details": {
+		"message": "Plus de détails"
+	},
+	"faufil.gestures.trouble": {
+		"message": "En cas de problème"
+	},
+	"faufil.media.play": {
+		"message": "Lire la vidéo : {label}"
+	},
+	"faufil.pastille.app-terrain": {
+		"message": "App Terrain"
+	},
+	"faufil.pastille.app-coordination": {
+		"message": "App Coordination"
+	},
+	"faufil.pastille.admin": {
+		"message": "Admin et Éditeur"
+	},
+	"faufil.pastille.sans-reseau": {
+		"message": "Marche sans réseau"
+	},
+	"faufil.pastille.retour-reseau": {
+		"message": "Part au retour du réseau"
+	},
+	"faufil.pastille.auto-hebergement": {
+		"message": "Auto-hébergement"
+	},
+	"faufil.pastille.separator": {
+		"message": " : "
+	},
+	"faufil.pastille.auto-hebergement.note": {
+		"message": "Cette page concerne seulement les personnes qui hébergent Faufil sur leur propre serveur."
+	},
+	"faufil.home.search": {
+		"message": "Rechercher dans la documentation"
+	},
+	"faufil.home.searchSubmit": {
+		"message": "Chercher"
+	},
+	"faufil.search.title": {
+		"message": "Rechercher"
+	},
+	"faufil.search.count": {
+		"message": "1 page parle de « {query} »|{count} pages parlent de « {query} »"
+	},
+	"faufil.search.none": {
+		"message": "Aucune page ne parle de « {query} »"
+	},
+	"faufil.search.help": {
+		"message": "Vous ne trouvez pas ?"
+	},
+	"faufil.search.vocabulary": {
+		"message": "Vocabulaire"
+	},
+	"faufil.search.vocabularyText": {
+		"message": "Les mots de Faufil, avec une image."
+	},
+	"faufil.search.troubleshooting": {
+		"message": "Dépannage"
+	},
+	"faufil.search.troubleshootingText": {
+		"message": "Les problèmes les plus courants."
+	},
+	"faufil.search.writeText": {
+		"message": "Par e-mail."
+	},
+	"faufil.footer.audience": {
+		"message": "Mesure d'audience"
+	},
+	"faufil.footer.audienceRefuse": {
+		"message": "Refuser la mesure d'audience"
+	},
+	"faufil.footer.audienceAccept": {
+		"message": "Accepter la mesure d'audience"
+	},
+	"faufil.footer.licence": {
+		"message": "Licence CC BY-SA 4.0"
+	}
+}

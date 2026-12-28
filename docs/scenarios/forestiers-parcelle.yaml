@@ -1,0 +1,52 @@
+# Scénario de démo — traduit de forestiers-parcelle.md (persona n°1 de la beta).
+# Fixture déclarative (état à t0), pas le déroulé temporel du document — voir sa légende
+# ✅/🟡/💡 pour le récit complet, y compris ce qui n'est délibérément pas modélisable
+# aujourd'hui (SOS, alerte homme isolé, affectation de Zone).
+#
+# Consommé par : pnpm --filter @faufil/api seed:demo -- --scenario=forestiers-parcelle
+
+operation:
+  name: "Parcelle 12 — Bois de Malissard, 14/09"
+  type: TRAINING
+  # Massif du Vercors, coordonnées plausibles à l'échelle d'une parcelle domaniale
+  # (même discipline que wetlands.yaml : crédible, pas cadastral).
+  center: { lat: 45.061, lon: 5.552 }
+  crewSpawnRadiusMeters: 900
+
+poiTypes:
+  # §4 du document : "Arbre dangereux" — dangerous: true par défaut.
+  - { key: arbre_dangereux, name: Arbre dangereux, icon: AlertTriangle, color: "#dc2626", dangerous: true }
+  - { key: acces_vehicule, name: "Accès véhicule / dépôt de grumes", icon: Truck, color: "#7c3aed" }
+
+zoneTypes:
+  # §8 : kind par défaut `interdite` tant que l'abattage est actif, pour que le calcul
+  # d'itinéraire du tracteur de débardage évite la parcelle tant que Karim y travaille.
+  - key: parcelle
+    name: Parcelle en exploitation
+    strokeColor: "#ea580c"
+    strokeStyle: dashed
+    strokeWidth: 2
+    fillColor: "#ea580c22"
+    defaultKind: interdite
+
+zones:
+  - name: "Parcelle 12 — Bois de Malissard"
+    type: parcelle
+    ring:
+      - [5.546, 45.055]
+      - [5.558, 45.055]
+      - [5.558, 45.067]
+      - [5.546, 45.067]
+      - [5.546, 45.055]
+
+pois:
+  - { name: "Accès véhicule — dépôt de grumes", type: acces_vehicule, lat: 45.0555, lon: 5.5475 }
+
+# §7 : Équipe comme repère de secteur, faute d'affectation de Zone.
+teams: ["Parcelle 12"]
+
+crews:
+  # §6 : Karim, seul sur sa parcelle — un Moyen individuel (CONTEXT.md « Asset »).
+  - { name: "Karim — Parcelle 12", team: "Parcelle 12" }
+  # Nadia et Fabien, en binôme sur le tracteur de débardage.
+  - { name: "Débardeur 2 — Nadia et Fabien", team: "Parcelle 12" }

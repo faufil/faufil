@@ -1,0 +1,24 @@
+# ${API_IMAGE}/${GIT_SHA} substituted by the deploy workflow (envsubst) — same image as
+# api.yaml, runs drizzle-kit migrate instead of the server (packages/db).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-${GIT_SHA}
+  namespace: navis
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: migrate
+          image: ${API_IMAGE}
+          command: ["sh", "-c", "cd /app && pnpm --filter @faufil/db db:migrate"]
+          envFrom:
+            - configMapRef:
+                name: navis-config
+            - secretRef:
+                name: navis-secrets

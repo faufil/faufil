@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptive icon background: white under the three-green ball of yarn
+         (drawable/ic_launcher_foreground), like the iOS icon. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Splash background: pure white (colors.card = #FFFFFF), matching the JS
+         SplashScreen and the iOS LaunchScreen so the native→JS handover has no seam.
+         values-night/colors.xml gives the dark one. -->
+    <color name="splash_background">#FFFFFF</color>
+</resources>

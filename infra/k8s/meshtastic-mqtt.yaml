@@ -1,0 +1,42 @@
+# The public-reception daemon (Meshtastic T6). Reuses the apps/api image
+# (${API_IMAGE}, substituted by envsubst like fake-positions.yaml) but overrides the command to
+# run the MQTT daemon: it authenticates as an Instance Manager service account, discovers the
+# registered+bound public Meshtastic nodes cross-op, subscribes to the public broker, and
+# injects their positions via tracker.reportByNode.
+#
+# replicas: 1 (not a default): the daemon holds the discovered node set in memory; a second
+# replica would double-inject every frame. Recreate rolls the old pod off before the new one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meshtastic-mqtt
+  namespace: navis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: meshtastic-mqtt
+  template:
+    metadata:
+      labels:
+        app: meshtastic-mqtt
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: meshtastic-mqtt
+          image: ${API_IMAGE}
+          command: ["pnpm", "run", "meshtastic:mqtt"]
+          env:
+            # Tap the in-cluster api Service (api.yaml) rather than the public ingress.
+            - name: VITE_API_URL
+              value: "http://api:3000"
+          envFrom:
+            # MESHTASTIC_MQTT_IM_EMAIL / MESHTASTIC_MQTT_IM_PASSWORD live in navis-secrets
+            # (see secret.example.yaml); the account must be an Instance Manager.
+            - configMapRef:
+                name: navis-config
+            - secretRef:
+                name: navis-secrets

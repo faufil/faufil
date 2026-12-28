@@ -1,0 +1,113 @@
+# Self-hosted geocoding — cloud-managed-tier Photon instance, the geographic-search
+# equivalent of ors.yaml's routing engine. Internal-only: never exposed via ingress.yaml, only
+# apps/api talks to it (GEOCODER_BASE_URL in configmap.yaml) — same boundary as postgres / mqtt
+# / ors. Pinned to a specific version, not `:latest` (same reasoning as ors.yaml).
+#
+# NOTE (provisioning is a separate step): Photon needs a prebuilt Elasticsearch
+# search index (a country extract, or the full planet ~180 GB). Downloading + applying that
+# index onto the PVC is out of scope here — this manifest only declares the internal Deployment,
+# Service and PVC. Until the index is provisioned the Deployment won't become Ready, and
+# `GEOCODER_BASE_URL` can simply stay unset (or the provider's `unavailable` path returns empty),
+# so nothing breaks in the meantime; `geocode.search` degrades to "no results".
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: photon-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      # Sized for a country/region extract; a full-planet index (~180 GB) needs a larger claim,
+      # to decide when the index is provisioned.
+      storage: 60Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photon
+  namespace: navis
+spec:
+  replicas: 1
+  strategy:
+    # Single ReadWriteOnce index PVC — roll the old pod off before the new one starts (same
+    # reasoning as ors.yaml's Recreate strategy).
+    type: Recreate
+  selector:
+    matchLabels:
+      app: photon
+  template:
+    metadata:
+      labels:
+        app: photon
+    spec:
+      containers:
+        - name: photon
+          # Community Photon image; the search index is provided on the mounted PVC.
+          image: rtuszik/photon-docker:0.6.2
+          ports:
+            - containerPort: 2322
+          env:
+            # Where the image looks for / stores the search index (the mounted PVC).
+            - name: DATA_DIR
+              value: /photon/photon_data
+            # France-only prebuilt DB index (worldwide planet is ~180 GB; ORS
+            # routing is France-only too). The 0.6.2 entrypoint (start-photon.sh) fetches
+            # `by-country-code/${COUNTRY_CODE}/photon-db-<cc>-latest` — kept here for
+            # reference and future auto-updates, BUT the index is provisioned by a one-shot
+            # pre-seed Job from the *dated* archive (photon-db-fr-<date>.tar.bz2): GraphHopper's
+            # `-latest` France symlink is currently a dangling 404, so auto-download can't be
+            # relied on. UPDATE_STRATEGY=DISABLED so the pod serves the pre-seeded index and
+            # never tries to re-fetch the broken `-latest`.
+            - name: COUNTRY_CODE
+              value: "fr"
+            - name: UPDATE_STRATEGY
+              value: "DISABLED"
+          resources:
+            requests:
+              cpu: "1"
+              memory: 4Gi
+            limits:
+              cpu: "2"
+              memory: 8Gi
+          volumeMounts:
+            - name: data
+              mountPath: /photon/photon_data
+          # Probe an actual query: Photon returns 404 on `/` and 400 on a bare `/api`
+          # (no query), so both fail the probe even when healthy — the earlier "/ returns
+          # 200" assumption was wrong. `/api?q=paris` returns 200 only once the ES index is
+          # loaded and serving, which is exactly the readiness signal we want. Generous
+          # startup allowance while the index memory-maps on first boot.
+          startupProbe:
+            httpGet:
+              path: /api?q=paris
+              port: 2322
+            periodSeconds: 30
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /api?q=paris
+              port: 2322
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api?q=paris
+              port: 2322
+            periodSeconds: 30
+            failureThreshold: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: photon-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: photon
+  namespace: navis
+spec:
+  selector:
+    app: photon
+  ports:
+    - port: 2322
+      targetPort: 2322

@@ -1,0 +1,20 @@
+# Crawlers that collect pages to train an AI are refused. Search engines, and the assistants that
+# quote a page with its link, are allowed. nginx.conf refuses the same crawlers, except
+# Google-Extended and Applebot-Extended: these two are only read here, they never appear as a
+# User-Agent.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: MistralAI-Training
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.faufil.org/sitemap.xml
+Sitemap: https://docs.faufil.org/en/sitemap.xml

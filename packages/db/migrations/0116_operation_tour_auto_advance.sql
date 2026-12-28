@@ -1,0 +1,1 @@
+ALTER TABLE "operations" ADD COLUMN "tour_auto_advance_enabled" boolean DEFAULT false NOT NULL;

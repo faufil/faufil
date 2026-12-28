@@ -1,0 +1,923 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1784621613679,
+      "tag": "0000_aromatic_warbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784621655166,
+      "tag": "0001_updated-at-trigger-and-member-role-check",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784660140290,
+      "tag": "0002_nervous_gauntlet",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1784664815043,
+      "tag": "0003_tearful_prodigy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1784704897306,
+      "tag": "0004_quiet_la_nuit",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1784734796496,
+      "tag": "0005_youthful_old_lace",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1784761577472,
+      "tag": "0006_nostalgic_sunset_bain",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1784766794720,
+      "tag": "0007_black_terror",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1784766820030,
+      "tag": "0008_fresh_robin_chapel",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1784792812560,
+      "tag": "0009_colorful_alice",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1784817770926,
+      "tag": "0010_nebulous_puppet_master",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1784819310694,
+      "tag": "0011_remove-poi-geometry-kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1784819332315,
+      "tag": "0012_zones",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1784875143283,
+      "tag": "0013_poi_assignment_routes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1784991496953,
+      "tag": "0014_wakeful_the_liberteens",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1785005381741,
+      "tag": "0015_silly_tigra",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1785010774006,
+      "tag": "0016_lush_mongu",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1785048351720,
+      "tag": "0017_mysterious_clint_barton",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1785078826522,
+      "tag": "0018_pale_kang",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1785147370232,
+      "tag": "0019_outgoing_franklin_richards",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1785163011492,
+      "tag": "0020_classy_silver_samurai",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1785168494223,
+      "tag": "0021_icy_xorn",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1785168494224,
+      "tag": "0022_silky_iron_fist",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1785249354089,
+      "tag": "0023_serious_dark_beast",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1785255096242,
+      "tag": "0024_field_poi_self_assignment_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1785256626695,
+      "tag": "0025_perfect_rawhide_kid",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1785261239637,
+      "tag": "0026_happy_blacklash",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1785265058052,
+      "tag": "0027_vengeful_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1785312041292,
+      "tag": "0028_massive_aqueduct",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1785330712366,
+      "tag": "0029_purple_harry_osborn",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1785400638266,
+      "tag": "0030_secret_microbe",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1785693888205,
+      "tag": "0031_supreme_champions",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1785701363623,
+      "tag": "0032_lethal_killmonger",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1785756801361,
+      "tag": "0033_many_radioactive_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1785762629639,
+      "tag": "0034_nostalgic_mathemanic",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1785766048800,
+      "tag": "0035_nebulous_jackpot",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1785787289653,
+      "tag": "0036_asset_status_reseed",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1785787289654,
+      "tag": "0037_harsh_shiva",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1785824193956,
+      "tag": "0038_fair_electro",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1785825075438,
+      "tag": "0039_smart_satana",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1785951812249,
+      "tag": "0040_pretty_mastermind",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1785955188320,
+      "tag": "0041_icy_scrambler",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1785957836610,
+      "tag": "0042_asset_status_label_nullable_override",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1785958681967,
+      "tag": "0043_meshtastic_t1_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1785960049857,
+      "tag": "0044_asset_status_recolor",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1785968702142,
+      "tag": "0045_blue_cerebro",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1786004348520,
+      "tag": "0046_stiff_stellaris",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1786018862468,
+      "tag": "0047_sweet_tarot",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1786130434915,
+      "tag": "0048_feedback_platform_add_ios",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1786130502978,
+      "tag": "0049_feedback_device_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1786130513289,
+      "tag": "0050_feedback_drop_legacy_device",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1786138481315,
+      "tag": "0051_dangerous_poi_avoidance_radius",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1786212017257,
+      "tag": "0052_operation_role_add_acteur",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1786219405491,
+      "tag": "0053_glamorous_eternity",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1786261011705,
+      "tag": "0054_curved_paibok",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1786353179327,
+      "tag": "0055_account_deletion_schema_prep",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1786356426772,
+      "tag": "0056_poi_type_ordering",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1786371528559,
+      "tag": "0057_asset_type_ordering",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1786372245882,
+      "tag": "0058_zone_type_ordering",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1786378819023,
+      "tag": "0059_device_registration_device_info",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1786389359289,
+      "tag": "0060_bent_sunfire",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1786467326910,
+      "tag": "0061_positions_dedupe_unique_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1786521952215,
+      "tag": "0062_asset_position_history_captured_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1786889291989,
+      "tag": "0063_yellow_stark_industries",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1786911472414,
+      "tag": "0064_parallel_sabretooth",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1786955218139,
+      "tag": "0065_typical_supernaut",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1786955283799,
+      "tag": "0066_violet_human_cannonball",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1786955297931,
+      "tag": "0067_adorable_omega_flight",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1786955357594,
+      "tag": "0068_even_prowler",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1786992034552,
+      "tag": "0069_email-verified-backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1787083817681,
+      "tag": "0070_outstanding_shadow_king",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1787109375927,
+      "tag": "0071_teams_assets_ordering",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1787110918228,
+      "tag": "0072_ambiguous_ultimo",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1787150831540,
+      "tag": "0073_lyrical_namor",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1787224365225,
+      "tag": "0074_asset_status_recolor_v2",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1787675342921,
+      "tag": "0075_messages_position",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1787733047594,
+      "tag": "0076_common_typhoid_mary",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1787756535779,
+      "tag": "0077_invitation_status_add_cancelled",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1787816941018,
+      "tag": "0078_loud_onslaught",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1787866518660,
+      "tag": "0079_striped_maddog",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1787873490063,
+      "tag": "0080_fair_rictor",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1788207732911,
+      "tag": "0081_talented_namor",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1788277981218,
+      "tag": "0082_big_swordsman",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1788625595442,
+      "tag": "0083_sparkling_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1788787465517,
+      "tag": "0084_motionless_nuke",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1788866864704,
+      "tag": "0085_great_the_stranger",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1788876257679,
+      "tag": "0086_nifty_eddie_brock",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1788889943332,
+      "tag": "0087_yummy_maggott",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1788952734388,
+      "tag": "0088_calques-template-copie",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1789474875072,
+      "tag": "0089_user_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1789618465972,
+      "tag": "0090_drop_asset_change_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1789653170269,
+      "tag": "0091_amused_xavin",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1790436453414,
+      "tag": "0092_auth_members_dedupe_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1790494970471,
+      "tag": "0093_material_the_professor",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797601209598,
+      "tag": "0094_server_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797618646119,
+      "tag": "0095_navis_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797667853452,
+      "tag": "0096_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797675023470,
+      "tag": "0097_tier_trial",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797682242404,
+      "tag": "0098_operation_planned_end",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797702633993,
+      "tag": "0099_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797713785896,
+      "tag": "0100_alert_responders",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797721140302,
+      "tag": "0101_solo_outings",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797763378268,
+      "tag": "0102_device_critical_granted",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797780541822,
+      "tag": "0103_calques_tree",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797794994411,
+      "tag": "0104_layer_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797802684375,
+      "tag": "0105_tour_stops",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797820093555,
+      "tag": "0106_asset_status_recolor_v3",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797846760896,
+      "tag": "0107_tour_routes",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1797869748799,
+      "tag": "0108_sticky_hedge_knight",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1797947098019,
+      "tag": "0109_map_layer_legend_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1797965177675,
+      "tag": "0110_message_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1797972825251,
+      "tag": "0111_layer_style_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1797992009062,
+      "tag": "0112_layer_link_number_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1798000451505,
+      "tag": "0113_map_layer_image_size",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1798014393641,
+      "tag": "0114_message_written_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1798022780849,
+      "tag": "0115_organization_deleted_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798040553057,
+      "tag": "0116_operation_tour_auto_advance",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798113792257,
+      "tag": "0117_organization_position_estimate_minutes",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798143804793,
+      "tag": "0118_alert_cause_no_movement",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1798143979515,
+      "tag": "0119_solo_outing_no_movement",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1798150366888,
+      "tag": "0120_application_oauth",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798191955032,
+      "tag": "0121_default_types_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798196802157,
+      "tag": "0122_asset_history_no_cascade",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1798303473054,
+      "tag": "0123_training_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1798329793158,
+      "tag": "0124_team_sms_and_sos_attempt",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1798376195848,
+      "tag": "0125_phone_measures",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1798382954874,
+      "tag": "0126_user_phone_numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1798423467555,
+      "tag": "0127_one_active_assignment_and_dispatch",
+      "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1798432237296,
+      "tag": "0128_sms_relayed_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1798441942385,
+      "tag": "0129_organization_blocked_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1798454668853,
+      "tag": "0130_message_location_mentions",
+      "breakpoints": true
+    }
+  ]
+}

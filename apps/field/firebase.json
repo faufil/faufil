@@ -1,0 +1,7 @@
+{
+	"react-native": {
+		"messaging_auto_init_enabled": false,
+		"messaging_android_notification_delivery_metrics_export_enabled": false,
+		"messaging_installation_id_enabled": false
+	}
+}

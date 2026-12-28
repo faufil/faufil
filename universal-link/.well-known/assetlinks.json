@@ -1,0 +1,15 @@
+[
+	{
+		"relation": ["delegate_permission/common.handle_all_urls"],
+		"target": {
+			"namespace": "android_app",
+			"package_name": "com.navisfield",
+			"sha256_cert_fingerprints": [
+				"16:66:CC:12:52:D6:2F:85:1D:5D:32:2E:BC:4C:48:CC:11:0B:16:E8:72:8F:A5:75:F0:9A:8E:45:F2:2C:78:72",
+				"72:8F:53:B2:1E:C1:6F:77:7B:21:95:BF:14:AC:D5:EE:3D:AB:3F:A7:E0:2A:CF:77:F5:F0:94:F1:FF:A0:F8:1D",
+				"EC:04:CB:26:3C:D6:DF:0F:87:BF:E9:59:5A:85:F3:54:7B:82:FF:52:0F:82:5F:A6:67:73:85:30:42:B8:C1:D5",
+				"08:CD:F2:1C:A0:6F:FF:EE:4E:85:B7:67:5C:3B:52:D1:EE:1F:93:22:54:4E:3A:2C:8E:28:8E:C5:74:2A:B9:10"
+			]
+		}
+	}
+]

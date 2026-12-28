@@ -1,0 +1,1 @@
+ALTER TYPE "public"."alert_cause" ADD VALUE 'no_movement';

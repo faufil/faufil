@@ -1,0 +1,1 @@
+ALTER TABLE "points_of_interest" ADD COLUMN "temporary" boolean DEFAULT false NOT NULL;

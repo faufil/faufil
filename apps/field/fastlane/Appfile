@@ -1,0 +1,12 @@
+# App Terrain (apps/field) — fastlane app identity.
+# apple_id/itc_team are read from the environment so no personal account leaks
+# into the repo; team_id matches DEVELOPMENT_TEAM in the Xcode project.
+app_identifier('com.navisfield')
+apple_id(ENV['FASTLANE_APPLE_ID']) if ENV['FASTLANE_APPLE_ID']
+team_id('V579KQX9C2')
+
+# Android: the Play upload is the `android_play` / `release_stores` lanes,
+# never CI. The service-account JSON key is read from SUPPLY_JSON_KEY
+# (a path outside the repo), never committed.
+package_name('com.navisfield')
+json_key_file(ENV['SUPPLY_JSON_KEY']) if ENV['SUPPLY_JSON_KEY']

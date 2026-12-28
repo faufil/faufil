@@ -1,0 +1,1 @@
+ALTER TABLE "log_entries" ADD COLUMN "new_status_code" text;

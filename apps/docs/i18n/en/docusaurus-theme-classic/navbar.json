@@ -1,0 +1,14 @@
+{
+  "title": {
+    "message": "Documentation",
+    "description": "The title in the navbar"
+  },
+  "logo.alt": {
+    "message": "Faufil",
+    "description": "The alt text of navbar logo"
+  },
+  "item.label.Ouvrir Faufil Coordination": {
+    "message": "Open Faufil Coordination",
+    "description": "Navbar item with label Ouvrir Faufil Coordination"
+  }
+}

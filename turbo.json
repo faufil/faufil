@@ -1,0 +1,45 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	// Turborepo 2.x defaults to `envMode: "strict"`, which drops every env var not
+	// listed here from spawned tasks — without this, `pnpm test`/`pnpm dev` silently
+	// fall back to each package's hardcoded default (e.g. DATABASE_URL's
+	// localhost:5432 fallback), which can point at the wrong database instead of
+	// failing loudly. This list is an allow-list of what reaches tasks (tests, dev), not
+	// an inventory: the full set of server variables is declared in
+	// packages/domain/src/server-config.ts. Add a variable here only when a task
+	// must see it from the caller's shell; unlisted ones are dropped on purpose.
+	"globalPassThroughEnv": [
+		"BETTER_AUTH_SECRET",
+		"CI",
+		"DATABASE_URL",
+		"MQTT_URL",
+		"NAVIS_API_BASE_URL",
+		"NAVIS_TEST_PROCESSES",
+		"NAVIS_WEB_ORIGIN",
+		"PORT",
+		"SMTP_PORT",
+		"VITE_API_URL",
+		"WAITLIST_NOTIFY_EMAIL"
+	],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**", ".next/**", ".expo/**", "build/**"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true
+		},
+		"lint": {
+			"outputs": []
+		},
+		"typecheck": {
+			"dependsOn": ["^build"],
+			"outputs": []
+		},
+		"test": {
+			"dependsOn": ["^build"],
+			"outputs": ["coverage/**"]
+		}
+	}
+}

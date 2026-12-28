@@ -1,0 +1,266 @@
+# Mesure d'audience de faufil.app, de docs.faufil.org et du site, par une
+# instance Umami auto-hébergée (stats.faufil.app). Sans cookie, sans adresse IP enregistrée.
+# PALIER MANAGÉ UNIQUEMENT : une instance auto-hébergée de Faufil ne mesure rien par défaut.
+# Appliqué par deploy.yml à chaque déploiement, sans attendre son démarrage : tant que
+# UMAMI_APP_SECRET et UMAMI_DB_PASSWORD manquent dans navis-secrets, les pods restent en
+# attente et le reste du déploiement passe.
+# Mise en place : section « Mesure d'audience (Umami) » d'infra/k8s/README.md.
+#
+# Sa base PostgreSQL est à part de celle de Faufil (postgres.yaml) et de celle de GlitchTip.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umami-postgres
+  namespace: navis
+spec:
+  replicas: 1
+  # Volume ReadWriteOnce : jamais deux pods sur les mêmes données.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: umami-postgres
+  template:
+    metadata:
+      labels:
+        app: umami-postgres
+    spec:
+      # Pas de runAsUser : l'image officielle démarre en root pour préparer le volume,
+      # puis tourne sous l'utilisateur `postgres`.
+      containers:
+        - name: postgres
+          # postgres:18.7, image officielle, épinglée par digest (index multi-architecture).
+          # Même digest que glitchtip.yaml.
+          image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+          env:
+            - name: POSTGRES_USER
+              value: umami
+            - name: POSTGRES_DB
+              value: umami
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: UMAMI_DB_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            # L'image 18 range ses données sous /var/lib/postgresql/18/docker (PGDATA par
+            # défaut). Le volume est donc monté sur le PARENT, /var/lib/postgresql : monté
+            # sur .../data comme avec les images 17 et avant, il resterait vide et la base
+            # vivrait dans la couche du conteneur, perdue à sa recréation.
+            - name: data
+              mountPath: /var/lib/postgresql
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "umami", "-d", "umami"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # Serveur partagé avec Faufil : limites explicites. 50 Mio mesurés au repos.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: umami-postgres-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: umami-postgres-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: umami-postgres
+  namespace: navis
+spec:
+  selector:
+    app: umami-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umami
+  namespace: navis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: umami
+  template:
+    metadata:
+      labels:
+        app: umami
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001 # utilisateur `nextjs` de l'image
+        runAsGroup: 1001
+      containers:
+        - name: umami
+          # 3.5.1, épinglée par digest (index multi-architecture de umamisoftware/umami:3.5.1).
+          image: umamisoftware/umami@sha256:d7cede5d0b2385330c6dbd8951b8dff0230b8788aac40e21cf2c41903ee745cd
+          # Variables une à une : pas d'`envFrom: navis-secrets`, Umami n'a besoin que des
+          # trois siennes.
+          env:
+            - name: UMAMI_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: UMAMI_DB_PASSWORD
+            # $(UMAMI_DB_PASSWORD) est remplacé par Kubernetes : la variable est déclarée
+            # juste au-dessus. Le mot de passe sort d'`openssl rand -hex`, sans caractère à
+            # échapper dans une URL.
+            - name: DATABASE_URL
+              value: postgresql://umami:$(UMAMI_DB_PASSWORD)@umami-postgres:5432/umami
+            - name: APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: UMAMI_APP_SECRET
+            # Chiffre les secrets de double authentification des comptes Umami.
+            # Sans elle, Umami démarre mais refuse d'activer la double authentification.
+            # `optional` : un Umami déjà en service démarre encore tant que la clé manque.
+            - name: TWO_FACTOR_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: UMAMI_TWO_FACTOR_KEY
+                  optional: true
+            # Le sel qui sert à reconnaître un visiteur change chaque jour : le même
+            # visiteur n'est pas reconnu d'un jour à l'autre. Par défaut, il change chaque
+            # mois.
+            - name: SALT_ROTATION
+              value: day
+            # Aucune statistique ni demande de mise à jour vers l'éditeur.
+            - name: DISABLE_TELEMETRY
+              value: "1"
+            - name: DISABLE_UPDATES
+              value: "1"
+            # L'adresse du visiteur sert au pays et au sel du jour, puis est oubliée :
+            # aucune table ne la garde. Lue dans le X-Forwarded-For posé par Traefik, et
+            # seulement là : par défaut, Umami croirait d'abord un True-Client-IP ou un
+            # X-Real-IP envoyé par le navigateur lui-même.
+            - name: CLIENT_IP_HEADER
+              value: x-forwarded-for
+          ports:
+            - containerPort: 3000
+          # Le premier démarrage crée les tables (migrations Prisma) : la sonde de
+          # démarrage lui laisse 5 minutes avant que les autres prennent le relais.
+          startupProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: 3000
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: 3000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: 3000
+            periodSeconds: 30
+            failureThreshold: 4
+          # Serveur partagé avec Faufil : limites explicites. 250 Mio mesurés au repos.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: umami
+  namespace: navis
+spec:
+  selector:
+    app: umami
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# Umami n'efface rien tout seul. Chaque jour, ce qui a plus de 13 mois part : les événements,
+# leurs données, puis les sessions qui n'ont plus d'événement. Les tables du rejeu et des
+# cartes de chaleur sont vides tant que ces fonctions restent coupées, elles sont purgées
+# quand même. Une seule transaction : en cas d'erreur, rien n'est effacé et le Job reste en
+# échec, visible comme les autres purges (failedJobsHistoryLimit).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-umami-events
+  namespace: navis
+spec:
+  schedule: "30 4 * * *" # 04:30 UTC, après les purges de Faufil
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: purge-umami-events
+              # Même image que umami-postgres, pour son psql.
+              image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+              env:
+                - name: PGHOST
+                  value: umami-postgres
+                - name: PGUSER
+                  value: umami
+                - name: PGDATABASE
+                  value: umami
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: navis-secrets
+                      key: UMAMI_DB_PASSWORD
+              # Lu sur l'entrée standard plutôt que par -c, pour que le journal du Job
+              # affiche le nombre de lignes de chaque DELETE.
+              command: ["sh", "-c"]
+              args:
+                - |
+                  psql -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
+                  DELETE FROM event_data WHERE created_at < now() - interval '13 months';
+                  DELETE FROM session_data WHERE created_at < now() - interval '13 months';
+                  DELETE FROM revenue WHERE created_at < now() - interval '13 months';
+                  DELETE FROM session_replay WHERE created_at < now() - interval '13 months';
+                  DELETE FROM heatmap_event WHERE created_at < now() - interval '13 months';
+                  DELETE FROM website_event WHERE created_at < now() - interval '13 months';
+                  DELETE FROM session_link WHERE created_at < now() - interval '13 months';
+                  DELETE FROM session s
+                    WHERE s.created_at < now() - interval '13 months'
+                      AND NOT EXISTS (
+                        SELECT 1 FROM website_event e WHERE e.session_id = s.session_id
+                      );
+                  SQL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 500m
+                  memory: 128Mi

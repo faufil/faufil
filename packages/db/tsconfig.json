@@ -1,0 +1,13 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"outDir": "dist",
+		"rootDir": "src",
+		// Better Auth's inferred `auth` type pulls in a zod internal type from a
+		// pnpm-store-hashed path tsc can't name portably (TS2742) — this package is
+		// consumed as source by other workspace packages (see "main" in package.json),
+		// not via built .d.ts, so declaration emit isn't needed here.
+		"declaration": false
+	},
+	"include": ["src"]
+}

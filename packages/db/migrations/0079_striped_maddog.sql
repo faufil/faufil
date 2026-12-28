@@ -1,0 +1,22 @@
+-- #1121 — `positions` had no index on `asset_id`/`tracker_id`, so the two Tracker-path
+-- queries in `recomputeAssetPosition` (`packages/shared/src/realtime.ts`) fell back to a
+-- full sequential scan of the whole hypertable on every single position report.
+-- Measured in production on 27/08/2026: 820ms and **4 364 810 rows scanned** for one
+-- `SELECT DISTINCT tracker_id` call, ~4 CPU·seconds, and the identified root cause of
+-- Postgres eating 4-5 cores continuously (#1058). The table has no retention/anonymization
+-- sweep yet (#911), so this only grows (+21% in the two days between the first and second
+-- measurement) — expect this migration to index a comparable multi-million-row table by
+-- the time it runs in production.
+--
+-- Both indexes below are plain `CREATE INDEX`, not `CREATE INDEX CONCURRENTLY`:
+-- `drizzle-kit migrate` (`drizzle-orm`'s node-postgres migrator) wraps every pending
+-- migration file in one `session.transaction(...)` call, and `CREATE INDEX CONCURRENTLY`
+-- cannot run inside a transaction block — Postgres rejects it outright. A plain
+-- `CREATE INDEX` therefore holds a `SHARE` lock on `positions` for the whole build:
+-- reads are unaffected, but INSERTs (i.e. every incoming position report) block until
+-- each index finishes building. On a multi-million-row hypertable this can take from
+-- several seconds to a few minutes depending on the chunk count at deploy time — budget
+-- a short write-stall window for this deploy, the same trade-off `positions_dedupe_unique_index`
+-- (migration 0061) already accepted for this same table.
+CREATE INDEX "positions_asset_captured_at_idx" ON "positions" USING btree ("asset_id","captured_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "positions_tracker_asset_captured_at_idx" ON "positions" USING btree ("tracker_id","asset_id","captured_at" DESC NULLS LAST) WHERE tracker_id IS NOT NULL;

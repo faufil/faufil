@@ -1,0 +1,3 @@
+# Files of apps/field/src that still import the static `colors`, `palette` or `theme` from
+# theme. Remove a line when its file moves to useTheme/themedStyles; the guard
+# refuses a stale line and any file not listed here.

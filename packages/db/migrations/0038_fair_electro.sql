@@ -1,0 +1,2 @@
+ALTER TABLE "zone_type_templates" ADD COLUMN "default_kind" "zone_kind" DEFAULT 'information' NOT NULL;--> statement-breakpoint
+ALTER TABLE "zone_types" ADD COLUMN "default_kind" "zone_kind" DEFAULT 'information' NOT NULL;

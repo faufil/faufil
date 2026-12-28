@@ -1,0 +1,30 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex ->
+  // Default lockFiles (see ReactSettingsExtension.autolinkLibrariesFromCommand) only watch
+  // yarn.lock/package-lock.json/package.json/react-native.config.js under apps/field/. A pnpm
+  // install at the workspace root touches none of those, so a Gradle build that runs between a
+  // `git pull` and the matching `pnpm install` can cache a stale autolinking model (missing a
+  // just-added dependency), and that stale model then survives every later build, including
+  // `gradlew clean`. `node_modules/.modules.yaml` at the workspace root is rewritten
+  // by pnpm on every install (it carries a `prunedAt` timestamp), so adding it here guarantees
+  // the next install invalidates the cache.
+  def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+  def command = isWindows
+      ? ["cmd", "/c", "npx", "@react-native-community/cli", "config"]
+      : ["npx", "@react-native-community/cli", "config"]
+  ex.autolinkLibrariesFromCommand(
+      command,
+      ex.settings.layout.rootDirectory.dir("../").asFile,
+      ex.settings.layout.rootDirectory.dir("../").files(
+          "yarn.lock",
+          "package-lock.json",
+          "package.json",
+          "react-native.config.js",
+          "../../node_modules/.modules.yaml"
+      )
+  )
+}
+rootProject.name = 'NavisField'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')

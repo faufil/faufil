@@ -1,0 +1,1 @@
+ALTER TABLE "poi_assignment_routes" ADD COLUMN "steps" jsonb;

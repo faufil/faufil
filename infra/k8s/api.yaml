@@ -1,0 +1,127 @@
+# ${API_IMAGE} is substituted by the deploy workflow (envsubst) — see
+# .github/workflows/deploy.yml and infra/k8s/README.md for a manual apply.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: navis
+spec:
+  # replicas: 1 is load-bearing, not a default — two independent reasons, and each
+  # one alone is enough to keep it at 1:
+  #   1. The uploads PVC is ReadWriteOnce (see the strategy comment below).
+  #   2. The realtime event bus (packages/realtime/src/event-bus.ts) is a Node
+  #      EventEmitter, i.e. process-local. Application mutations (messages, status
+  #      changes) feed it in-process, and tRPC subscriptions iterate it to fill the
+  #      SSE streams. A second replica would deliver a mutation only to the SSE
+  #      clients connected to that same pod — realtime would break *silently*, with
+  #      data correctly in Postgres and only the live push lost (observed for real
+  #      during the 2026-08-25 audit).
+  # Fixing (1) alone does not make it safe to scale: (2) needs a shared bus first.
+  replicas: 1
+  strategy:
+    # Single ReadWriteOnce uploads PVC (local file storage) — two pods can't
+    # mount it at once, so roll the old pod off before the new one starts.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      # read-only access to this namespace's pods and their metrics (api-metrics-rbac.yaml).
+      serviceAccountName: api
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: api
+          image: ${API_IMAGE}
+          ports:
+            - containerPort: 3000
+          # Same sha/timestamp command reports (see command.yaml's build-arg),
+          # computed once per deploy run in deploy.yml's build-and-push job. Surfaced by
+          # GET /health as sha/builtAt.
+          env:
+            - name: GIT_SHA
+              value: "${GIT_SHA}"
+            - name: BUILT_AT
+              value: "${BUILT_AT}"
+            # Trust the in-cluster API server's certificate for the services read.
+            - name: NODE_EXTRA_CA_CERTS
+              value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            # V8 heap sized for the 1Gi limit below. Uncapped, a heavy request
+            # (an Operation's zip export) widens the young generation by ~130 MB and
+            # never gives it back; 16 MB semi-spaces keep it near 50 MB. The export's
+            # volume test runs under these flags.
+            - name: NODE_OPTIONS
+              value: --max-old-space-size=512 --max-semi-space-size=16
+            # The relay refuses anonymous clients (mqtt.yaml). The password is hex
+            # (secret.example.yaml), so it goes into the address without encoding. Kubernetes
+            # expands $(MQTT_PASSWORD) from the entry above it; envsubst leaves $(...) alone.
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: MQTT_PASSWORD
+            - name: MQTT_URL
+              value: mqtt://navis:$(MQTT_PASSWORD)@mqtt:1883
+          envFrom:
+            - configMapRef:
+                name: navis-config
+            - secretRef:
+                name: navis-secrets
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/uploads
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          # Was QoS BestEffort like postgres, so equally evictable. Sized off
+          # 401Mi observed on 2026-08-27: the request covers the steady state, the
+          # limit gives a Node process room to breathe without letting a leak reach
+          # the node's own OOM killer, which could take any pod on the box.
+          # No CPU limit (44m observed) — nothing here is CPU-bound, and a cap would
+          # only add throttling risk for no eviction benefit.
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 100m
+            limits:
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: api-uploads
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: api-uploads
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: navis
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 3000
+      targetPort: 3000

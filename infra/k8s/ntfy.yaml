@@ -1,0 +1,78 @@
+# Same image/config as docker-compose.yml's `ntfy` service — serveur UnifiedPush,
+# le rationale (push Android, pas d'`upstream-base-url` iOS) y est
+# détaillé. Interne au cluster comme `mqtt`/`ors` (pas d'entrée dans `ingress.yaml`) ;
+# l'exposition publique pour le palier managé est une action humaine délibérée — voir
+# la section "Notifications push" d'infra/k8s/README.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: navis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ntfy
+  template:
+    metadata:
+      labels:
+        app: ntfy
+    spec:
+      containers:
+        - name: ntfy
+          # Vérifier le tag le plus récent avant un vrai déploiement.
+          image: binwiederhier/ntfy:v2.11.0
+          args: ["serve"]
+          env:
+            # base-url compose les endpoints UnifiedPush remis aux distributeurs.
+            # Défaut au nom de service interne ; à repasser sur le host public (et
+            # activer `NTFY_BEHIND_PROXY`) au moment de l'exposition — action humaine,
+            # voir README. Tant que ntfy n'est pas exposé, l'interne suffit.
+            - name: NTFY_BASE_URL
+              value: http://ntfy
+            - name: NTFY_LISTEN_HTTP
+              value: ":80"
+            # Accès anonyme en lecture/écriture (défaut ntfy) : voulu — un distributeur
+            # UnifiedPush s'abonne à un topic aléatoire `up*` qu'il génère lui-même, donc
+            # pas d'ACL par topic possible ; l'accès est gouverné par ce défaut anonyme.
+            # Rien d'autre exposé (pas de pièces jointes, pas d'UI de compte).
+            - name: NTFY_AUTH_DEFAULT_ACCESS
+              value: read-write
+            # Cache SQLite persistant : UnifiedPush retient les messages pour un
+            # distributeur qui interroge en différé.
+            - name: NTFY_CACHE_FILE
+              value: /var/lib/ntfy/cache.db
+            - name: NTFY_CACHE_DURATION
+              value: "12h"
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/ntfy
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ntfy-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ntfy-data
+  namespace: navis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ntfy
+  namespace: navis
+spec:
+  selector:
+    app: ntfy
+  ports:
+    - port: 80
+      targetPort: 80

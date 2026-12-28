@@ -1,0 +1,27 @@
+# ${API_IMAGE}/${GIT_SHA} substituted by the deploy workflow (envsubst) — same image as
+# migrate-job.yaml, runs the drift check instead of applying migrations: compares the
+# migration files at this commit against what's actually recorded as applied in the target
+# database, and fails (non-zero exit) if the migration job reported success without actually
+# applying everything expected.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: check-migrations-${GIT_SHA}
+  namespace: navis
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: check-migrations
+          image: ${API_IMAGE}
+          command: ["sh", "-c", "cd /app && pnpm --filter @faufil/db db:check-migrations"]
+          envFrom:
+            - configMapRef:
+                name: navis-config
+            - secretRef:
+                name: navis-secrets

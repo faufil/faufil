@@ -1,0 +1,38 @@
+# Supprime les Mesures du téléphone reçues il y a plus de 30 jours
+# (`purgeExpiredPhoneMeasures`, packages/shared). Même forme que
+# purge-device-debug-logs-cronjob.yaml : image de l'API, échec visible comme Job Failed.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-phone-measures
+  namespace: navis
+spec:
+  schedule: "15 4 * * *" # 04:15 UTC daily, after purge-device-debug-logs
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: purge-phone-measures
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "purge:phone-measures"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

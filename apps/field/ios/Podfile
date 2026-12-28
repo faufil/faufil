@@ -1,0 +1,70 @@
+def node_require(script)
+  # Resolve script with node to allow for hoisting
+  require Pod::Executable.execute_command('node', ['-p',
+    "require.resolve(
+      '#{script}',
+      {paths: [process.argv[1]]},
+    )", __dir__]).strip
+end
+
+# Resolve react_native_pods.rb with node to allow for hoisting
+node_require('react-native/scripts/react_native_pods.rb')
+# react-native-permissions@4+ dropped the old per-permission Pod subspec
+# scheme (`pod 'Permission-LocationWhenInUse', :path => '.../ios/LocationWhenInUse'`
+# — that folder no longer ships a .podspec at all in the installed 5.6.0) in
+# favor of this setup script + `setup_permissions([...])` call below. See
+# node_modules/react-native-permissions/README.md's "iOS" setup section.
+node_require('react-native-permissions/scripts/setup.rb')
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+# Only 'LocationWhenInUse' is actually requested anywhere in this app
+# (apps/field/src/lib/location/foreground-only-provider.ts, the fallback
+# provider — the default 'transistorsoft' provider handles its own location
+# permission natively, independent of this library). Matches the existing
+# Info.plist usage-description keys already present for this permission.
+setup_permissions(['LocationWhenInUse'])
+
+target 'NavisField' do
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+    # @maplibre/maplibre-react-native — required post-install hook, see
+    # https://maplibre.org/maplibre-react-native/docs/setup/react-native
+    $MLRN.post_install(installer)
+
+    # Xcode 27.3 refuses to archive a target below iOS 15.0, and several
+    # pods still ship resource bundles aimed at iOS 9 to 13. Raise every Pods
+    # target to the app's own minimum, never lowering one already higher, so a
+    # future dependency is covered without naming it here.
+    min_ios = Gem::Version.new(min_ios_version_supported)
+    installer.pods_project.targets.each do |pod_target|
+      pod_target.build_configurations.each do |build_config|
+        current = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        # Unset: the target inherits the Pods project's value, set by `platform`.
+        next if current.nil? || Gem::Version.new(current) >= min_ios
+
+        build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios.to_s
+      end
+    end
+  end
+end
