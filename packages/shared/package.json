@@ -17,7 +17,7 @@
 		"@faufil/realtime": "workspace:*",
 		"@trpc/server": "^11.0.0",
 		"better-auth": "^1.7.32",
-		"zod": "^3.24.1"
+		"zod": "^4.6.6"
 	},
 	"devDependencies": {
 		"typescript": "^5.7.2",
