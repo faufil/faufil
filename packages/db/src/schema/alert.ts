@@ -58,6 +58,7 @@ export const alerts = pgTable(
 		// The SOS attempt, as the SMS link carries it (`smsSosAttemptKey`):
 		// the queued SOS and the SMS confirmed by the Coordination meet on it.
 		sosAttemptKey: text('sos_attempt_key'),
+		relayedRecordId: uuid('relayed_record_id'), // The record that opened it, as `messages`
 	},
 	// Le registre de l'App PC lit « les Alertes de cette Opération, actives d'abord ».
 	(table) => [

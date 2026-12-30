@@ -39,7 +39,7 @@ The Operations the person belongs to.
 
 Send a file to import, and read what it holds.
 
-Formats: geojson, kml, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.
+Formats: geojson, kml, gpx, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.
 
 - **Permission**: `layers:write`
 - **Parameters**: `id` (path)
@@ -219,3 +219,16 @@ The Organizations where the person may create a training Operation.
 - **Permission**: `training:write`
 - **Response**: `organizations` (`id`, `name`, `tag`)
 - **Errors**: 401, 403, 429
+
+## Connectors {#connecteurs}
+
+### `POST /readings` {#post-readings}
+
+Send the readings of devices enrolled in a Connector.
+
+Authenticate with the Connector's key: `Authorization: Bearer fck_…`. Each reading has `deviceId`, `lat`, `lon`, `capturedAt` (ISO 8601), and optionally `deviceName`, `accuracy` (m, 30 when absent), `heading` (degrees), `speed` (m/s), `altitude` (m, not kept yet), `batteryLevel` (%). One result per reading, in order: `stored`, `duplicate`, `unknown_device`, `not_linked`, `paused`, `operation_not_open`, `operation_closed`, `too_many`, `invalid`. A refused reading does not stop the others.
+
+- **Permission**: Connector key (`fck_…`)
+- **Body**: JSON, `readings`
+- **Response**: `results` (`status`)
+- **Errors**: 400, 401, 403, 413, 429

@@ -125,8 +125,8 @@ export async function recomputeAssetPosition(
 		heading: current.heading,
 		speed: current.speed,
 		lastCapturedAt: current.lastCapturedAt,
+		relayedRecordId: null, // Over internet, it replaces a deposited one
 	}
-
 	// Only move the CURRENT position forward in GPS time. This recompute is
 	// fire-and-forget (`recomputeAssetPosition(...).catch(...)`, no `await` in the MQTT
 	// handler), so a burst of reports starts many of them concurrently and nothing

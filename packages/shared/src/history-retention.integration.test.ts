@@ -262,10 +262,7 @@ describe('sweepExpiredOperationHistory', () => {
 			.from(assignments)
 			.where(eq(assignments.operationId, operation.id))
 		expect(assignmentRow.userId).toBe(userId)
-		const [operationRow] = await db
-			.select()
-			.from(operations)
-			.where(eq(operations.id, operation.id))
+		const [operationRow] = await db.select().from(operations).where(eq(operations.id, operation.id))
 		expect(operationRow.historyAnonymizedAt).toBeNull()
 	})
 
@@ -290,10 +287,7 @@ describe('sweepExpiredOperationHistory', () => {
 		// shortcut) — this is what resets historyAnonymizedAt alongside closedAt.
 		const reopened = await caller.operation.update({ id: operation.id, status: 'ACTIVE' })
 		expect(reopened.closedAt).toBeNull()
-		const [afterReopen] = await db
-			.select()
-			.from(operations)
-			.where(eq(operations.id, operation.id))
+		const [afterReopen] = await db.select().from(operations).where(eq(operations.id, operation.id))
 		expect(afterReopen.historyAnonymizedAt).toBeNull()
 
 		// Fresh, legitimately-nominative Assignment added while reopened.

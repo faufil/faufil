@@ -156,6 +156,74 @@ its size and a download link.
 
 :::
 
+### :icone[map-pin-plus] Attach a place {#joindre-un-lieu}
+
+A message can carry a place: a point of interest, an Asset or a point on the map. The reader
+clicks it to see it on the map.
+
+1. Click the pin next to the paperclip.
+2. Pick from the list, type a name or paste coordinates.
+3. Add text if you like: it is optional.
+4. Send.
+
+[The "Attach a place" list above the field: the points of interest from nearest to farthest, then the greyed Assets, and Pick on the map](/img/captures/en/coordination/joindre-un-lieu.webp)
+
+**Example.** In the Binôme Laval thread, "Citerne de Laval" with "Fill up here before you go up."
+
+:::details
+
+The list shows the points of interest, then the Assets. In the thread of an Asset that has a
+position, it goes from nearest to farthest: a point of interest shows its distance, an Asset the time of its position. Elsewhere it is in alphabetical
+order. An Asset that is paused or has no position stays greyed out, with the reason, and cannot be
+attached.
+
+Pasted coordinates are read in the six formats of **Place by coordinates**. The list shows the
+point in decimal degrees, with the format it recognized.
+
+With the keyboard, the arrows move through the list, **Enter** attaches the place and **Escape**
+closes the list. The cursor then goes back to the field.
+
+**Pick on the map** waits for a click on the map. **Cancel** or **Escape** go back to the message
+without losing the text. When the map is folded, or on a phone, Control opens for the click, then
+the thread comes back.
+
+A message carries one place: picking another one replaces the first, the cross removes it. The
+place stays in the draft when you switch threads, and a failed send keeps it.
+
+The place is frozen when sent: a point of interest moved later does not change the message.
+Attaching an Asset shows its position at that moment to every reader of the thread.
+
+**Message each** carries no place.
+
+:::
+
+### :icone[at-sign] Mention an Asset {#mentionner-un-moyen}
+
+Type `@` then the start of an Asset's name to name it in the text. The reader clicks the name to
+see the Asset on the map, where it is now.
+
+1. Type `@` at the start of a word.
+2. Go on with the start of a word of the name: `@v` offers "Drone de veille" and "VTT de liaison".
+3. Choose with the mouse, or with the arrows then **Enter**.
+
+[After "Join @v", the list above the field: Drone de veille, Patrouille Valcroissant and VTT de liaison, each with its Team](/img/captures/en/coordination/mentionner-un-moyen.webp)
+
+**Example.** "Join @Drone de veille at the car park" in the Binôme Laval thread.
+
+:::details
+
+The list shows each Asset with its Team. Accents and capitals do not count. An e-mail address does
+not open the list. **Esc** closes it and leaves the text as it is.
+
+The chosen name shows in colour in the field. Editing it turns it back into plain text;
+**Backspace** right after the name removes it whole. Mentions stay in the draft when you switch
+threads.
+
+A mention does not notify the Asset and does not show it the message: only the thread's readers
+see it. It holds no position, so a paused Asset can be mentioned.
+
+:::
+
 ::groupe[Read]
 
 ### :icone[image] View a photo full size {#voir-une-photo-en-grand}
@@ -477,12 +545,58 @@ recipients of the event who are still members of the Operation.
 - **On iPhone, when the app is closed**, the notification keeps the general text, written in the
   iPhone's language.
 
+**Opening of the Operation.** When the Operation becomes "Open", each person assigned to an Asset
+receives "Operation open": "Open Faufil to send your position.". The person who opened it receives
+it too, if they are assigned to an Asset. The notification rings like a new destination.
+
+- Tap the notification, or **Open**, to open the app on this Operation, even if another one is
+  on screen.
+- The notification goes away when you open the Operation.
+- Nothing shows if the app already shows this Operation, or if the Operation is no longer open
+  when the notification arrives. On iPhone, with the app closed, this last case is not checked.
+- An Observer and a person without an Asset receive nothing. Closing the Operation or moving it
+  back to preparation sends no notification.
+
 :pastille[Auto-hébergement] The other events do not make the phone ring yet.
 
 The permanent, silent tracking notification shows your Asset's status and the time of the last
 position. On Android, a second notification is added on the way, without network or during a
 solo outing ([The tracking notification](/app-terrain/suivi-position#la-notification-de-suivi-android)).
 They update in the background, without ringing. Everything else appears when you open the app.
+
+#### Notification buttons {#boutons-des-notifications}
+
+Some notifications have buttons:
+
+- SOS, Missed check-in, Signal lost, no movement: **Take charge** and **Map**.
+- Message from coordination: **Reply**.
+- New destination: **Accept** and **Route**.
+- Tracking, on the way: **I've arrived** and **Route**.
+- Operation open: **Open**.
+- Solo outing: **All good**.
+
+What the buttons do:
+
+- **Take charge** and **I've arrived** open the app, which asks you to unlock the phone: a press
+  in a pocket does nothing. The app makes the gesture and shows the result.
+- **Map** and **Route** open the **Map**, on the Alert or on the route.
+- **Reply** and **Accept** do not open the app. The reply quotes the message and goes into the
+  same thread. The notification then says "Reply sent", or "Will be sent when the network is
+  back" until the server has received it.
+- In a thread you cannot write in, the notification has no **Reply** button.
+- An Information, a low battery and an Alert already taken in charge have no button.
+- For an Operation other than the one open, the app offers to open it. The gesture never goes
+  into another Operation.
+- Session expired: the notification says "Not sent. Open Faufil to sign in again.".
+
+Limits:
+
+- **On iPhone, with the app closed**, **Reply** also shows in a thread you cannot write in.
+  Nothing is sent, and the notification says "You cannot reply in this thread.".
+- **A message the app saw before the server** (the check every 15 seconds) has no **Reply**
+  button. Tap the notification to reply in the **Messages** tab.
+- :pastille[Auto-hébergement] **Reply** and **Accept** only exist on notifications sent by the
+  server. Alert notifications have their buttons.
 
 #### Urgent notifications {#notifications-urgentes}
 

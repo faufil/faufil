@@ -9,7 +9,7 @@ share_description: "Install the app on an iPhone with TestFlight, the Apple app 
 
 # Install the Field App on iOS
 
-The **TestFlight** link is public. Installing it gives access to no operation until you join one.
+The app is a **test version** on TestFlight, not on the App Store yet. The link is public. Installing it gives access to no operation until you join one.
 Scanning its QR code is enough, with no invitation to an Organization. See **[Getting
 started](/demarrage-rapide)**.
 
@@ -18,18 +18,15 @@ started](/demarrage-rapide)**.
 :::cartes
 
 - **An iPhone** A recent one.
-- **The install page** Provided by your Organization (`field.faufil.org/install`). It
-  recognizes your phone and sends you to the right place: TestFlight, or the App Store
-  depending on availability.
+- **The install page** [field.faufil.org/install](https://field.faufil.org/install).
 
 :::
 
 ## Steps {#étapes}
 
-1. **Open the install page.**\
-   Follow the TestFlight, or App Store, link.
+1. **Open the install page on the iPhone**, then the TestFlight link.
 2. **Install TestFlight if needed.**\
-   Then install and open the app.
+   Accept the test, then install and open the app.
 3. **Set location to Always.**\
    Including in the background. The install page guides you through this step.
 4. **Sign in.**\

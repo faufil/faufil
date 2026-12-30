@@ -15,3 +15,8 @@ export function onOutboxDrainRequested(listener: () => void): () => void {
 		listeners.delete(listener)
 	}
 }
+
+// A drain loop listens here: what it sends keeps its order with what is written elsewhere.
+export function hasDrainLoop(): boolean {
+	return listeners.size > 0
+}

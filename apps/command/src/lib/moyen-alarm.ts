@@ -32,24 +32,6 @@ export function alarmsByAsset(
 	return byAsset
 }
 
-// A card fades while another Moyen is selected or hovered, unless it is in alarm: the
-// operator must never lose sight of it.
-export function isAttenuated(hasAnyFocus: boolean, isFocused: boolean, inAlarm: boolean): boolean {
-	return hasAnyFocus && !isFocused && !inAlarm
-}
-
-// Something is selected or hovered, and this Moyen is neither: the list fades it.
-export function isAttenuatedAsset(
-	assetId: string,
-	selectedAssetIds: Set<string>,
-	hoveredAssetId: string | null | undefined,
-	inAlarm: boolean,
-): boolean {
-	const hasAnyFocus = selectedAssetIds.size > 0 || (hoveredAssetId ?? null) !== null
-	const isFocused = selectedAssetIds.has(assetId) || hoveredAssetId === assetId
-	return isAttenuated(hasAnyFocus, isFocused, inAlarm)
-}
-
 // One alarm per Moyen: the gravest cause, then the oldest.
 export function gravestAlarm(a: MoyenAlarm, b: MoyenAlarm): MoyenAlarm {
 	const byCause = ALARM_RANK[a.cause] - ALARM_RANK[b.cause]

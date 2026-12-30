@@ -41,6 +41,15 @@ export function invalidateForEntry(
 				queryClient.invalidateQueries({ queryKey })
 			}
 			return
+		// What the deposited records changed: positions, messages, Alertes.
+		case 'records-deposit':
+			for (const queryKey of [
+				trpc.position.listMyOrganizationCurrentAssets.queryKey({ operationId: entry.operationId }),
+				trpc.message.list.queryKey({ operationId: entry.operationId, kind: 'mine' }),
+			]) {
+				queryClient.invalidateQueries({ queryKey })
+			}
+			return
 		case 'sos-raise':
 		case 'solo-check-in':
 		case 'solo-end':

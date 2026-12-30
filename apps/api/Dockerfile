@@ -31,6 +31,7 @@ COPY apps/api/package.json apps/api/
 COPY packages/db/package.json packages/db/
 COPY packages/domain/package.json packages/domain/
 COPY packages/i18n/package.json packages/i18n/
+COPY packages/meshcore/package.json packages/meshcore/
 COPY packages/realtime/package.json packages/realtime/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter "@faufil/api..."
@@ -40,6 +41,7 @@ COPY apps/api apps/api
 COPY packages/db packages/db
 COPY packages/domain packages/domain
 COPY packages/i18n packages/i18n
+COPY packages/meshcore packages/meshcore
 COPY packages/realtime packages/realtime
 COPY packages/shared packages/shared
 # `seed:demo` reads its scenario from docs/scenarios/ (apps/api/scripts/demo-scenario.ts), and

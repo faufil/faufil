@@ -7,10 +7,12 @@ import { useLongPressMenu, usePoiTapMenu } from './use-long-press-menu'
 // the touch on a POI for its summary. On the canvas, the long press fires MapLibre's own
 // `contextmenu` event at the finger, the one use-map-canvas-menu.ts listens to: a sent DOM event
 // would not reach it (MapLibre takes it only between a mouse's `mousedown` and `mouseup`).
+// While « Mesurer » takes the touches (`measuring`), a POI touched goes to the measure.
 export function usePhoneMapGestures(
 	ref: RefObject<HTMLElement | null>,
 	phone: boolean,
 	mapRef: RefObject<MapRef | null>,
+	measuring = false,
 ) {
 	const onCanvasMenu = useCallback(
 		(x: number, y: number) => {
@@ -28,5 +30,5 @@ export function usePhoneMapGestures(
 		[mapRef],
 	)
 	useLongPressMenu(ref, phone, onCanvasMenu)
-	usePoiTapMenu(ref, phone)
+	usePoiTapMenu(ref, phone && !measuring)
 }

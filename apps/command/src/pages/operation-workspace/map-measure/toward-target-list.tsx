@@ -9,20 +9,47 @@ import { towardRowText } from './toward-row-text'
 import type { MeasureTarget, TowardRow } from './toward-target-model'
 import type { BetweenAssets } from './use-between-assets'
 
-function targetValue(target: MeasureTarget): string {
+export function targetValue(target: MeasureTarget): string {
 	return target.kind === 'all' || target.kind === 'point'
 		? target.kind
 		: `${target.kind}:${target.id}`
 }
 
-function parseTarget(value: string): MeasureTarget {
+export function parseTarget(value: string): MeasureTarget {
 	if (value === 'point') return { kind: 'point', at: null }
 	const [kind, id] = value.split(':')
 	if ((kind === 'poi' || kind === 'asset') && id) return { kind, id }
 	return { kind: 'all' }
 }
 
-// « Vers »: every Moyen, a point on the map, a POI or a Moyen.
+// « Vers »'s choices: every Moyen, a point on the map, a POI or a Moyen.
+export function TargetOptions({ between }: { between: BetweenAssets }) {
+	const { t } = useTranslation()
+	const { pois } = between.toward
+	return (
+		<>
+			<option value="all">{t('workspace.map.measure.towardAll')}</option>
+			<option value="point">{t('workspace.map.measure.towardPoint')}</option>
+			{pois.length > 0 && (
+				<optgroup label={t('workspace.map.measure.towardPois')}>
+					{pois.map((poi) => (
+						<option key={poi.id} value={`poi:${poi.id}`}>
+							{poi.name}
+						</option>
+					))}
+				</optgroup>
+			)}
+			<optgroup label={t('workspace.map.measure.towardAssets')}>
+				{between.assets.map((asset) => (
+					<option key={asset.id} value={`asset:${asset.id}`}>
+						{asset.name}
+					</option>
+				))}
+			</optgroup>
+		</>
+	)
+}
+
 export function TargetSelect({ between }: { between: BetweenAssets }) {
 	const { t } = useTranslation()
 	const { toward } = between
@@ -35,24 +62,7 @@ export function TargetSelect({ between }: { between: BetweenAssets }) {
 				value={targetValue(toward.target)}
 				onChange={(event) => toward.setTarget(parseTarget(event.target.value))}
 			>
-				<option value="all">{t('workspace.map.measure.towardAll')}</option>
-				<option value="point">{t('workspace.map.measure.towardPoint')}</option>
-				{toward.pois.length > 0 && (
-					<optgroup label={t('workspace.map.measure.towardPois')}>
-						{toward.pois.map((poi) => (
-							<option key={poi.id} value={`poi:${poi.id}`}>
-								{poi.name}
-							</option>
-						))}
-					</optgroup>
-				)}
-				<optgroup label={t('workspace.map.measure.towardAssets')}>
-					{between.assets.map((asset) => (
-						<option key={asset.id} value={`asset:${asset.id}`}>
-							{asset.name}
-						</option>
-					))}
-				</optgroup>
+				<TargetOptions between={between} />
 			</select>
 		</label>
 	)

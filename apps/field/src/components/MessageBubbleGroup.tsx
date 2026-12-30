@@ -12,6 +12,7 @@ import { MessageQuote } from './MessageQuote'
 import { MissingFileNotices } from './MissingFileNotice'
 import { QueuedFiles, QueuedMessageFooter } from './QueuedMessageParts'
 import { ReceivedGroupFooter } from './ReceivedGroupFooter'
+import { ReceivedRecordFooter } from './ReceivedRecordFooter'
 import { SentFooter } from './SentFooter'
 import { Text } from './Text'
 
@@ -119,7 +120,7 @@ function MessageBubble(props: BubbleProps) {
 	const { item, isSelf, isLastInGroup, author, language, maxBubbleWidth } = props
 	const { t } = useTranslation()
 	const time = isLastInGroup ? formatLocaleTime(language, item.createdAt) : null
-
+	const lineWidth = maxBubbleWidth - 2 * spacing[3] // The text's, inside the padding
 	return (
 		<View>
 			<View
@@ -145,17 +146,17 @@ function MessageBubble(props: BubbleProps) {
 						author={author}
 						time={formatLocaleTime(language, item.createdAt)}
 						language={language}
-						width={maxBubbleWidth - 2 * spacing[3]}
+						width={lineWidth}
 						isSelf={isSelf}
 					/>
 				)}
 				{isSelf && item.kind === 'message' && <MissingFileNotices messageId={item.id} />}
 				{item.kind === 'queued' && item.files && (
-					<QueuedFiles files={item.files} width={maxBubbleWidth - 2 * spacing[3]} />
+					<QueuedFiles files={item.files} width={lineWidth} />
 				)}
 				<MessageBody // No empty line for files only; The place and mentions
 					{...{ isSelf, messageId: item.id, text: item.text }}
-					{...{ location: item.location, mentions: item.mentions }}
+					{...{ location: item.location, mentions: item.mentions, lineWidth }}
 				/>
 				{item.urgent && (
 					<Text style={[styles.urgentBadge, isSelf && styles.pillOnSelfBubble]}>
@@ -171,6 +172,9 @@ function MessageBubble(props: BubbleProps) {
 					time={isLastInGroup ? { receivedAt: item.createdAt, writtenAt: item.writtenAt } : null}
 					language={language}
 				/>
+			)}
+			{item.kind === 'message' && item.received && (
+				<ReceivedRecordFooter received={item.received} />
 			)}
 			{isSelf && item.kind === 'queued' && (
 				<QueuedMessageFooter

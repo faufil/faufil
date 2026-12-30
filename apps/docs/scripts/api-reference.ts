@@ -1,9 +1,7 @@
-// La page « Référence de l'API » de la rubrique Développeurs, en français et en anglais,
-// écrite depuis apps/api/openapi.json. `node scripts/api-reference.ts` (depuis apps/docs) réécrit
-// les deux pages ; tests/api-reference.test.ts échoue quand elles ne suivent plus le fichier.
-//
-// Le français d'un résumé ou d'une description est rangé sous son texte anglais : un texte
-// changé dans l'API fait échouer le script tant que sa traduction n'est pas mise à jour.
+// La page « Référence de l'API » de la rubrique Développeurs, en français et en anglais, écrite
+// depuis apps/api/openapi.json par `node scripts/api-reference.ts` (depuis apps/docs) ;
+// tests/api-reference.test.ts échoue quand elles ne suivent plus le fichier. Le français est rangé
+// sous le texte anglais : un texte changé dans l'API fait échouer le script sans sa traduction.
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -44,6 +42,7 @@ const TAGS: Record<string, { id: string; fr: string; en: string }> = {
 	positions: { id: 'positions', fr: 'Positions', en: 'Positions' },
 	places: { id: 'poi-et-zones', fr: 'POI et Zones', en: 'POIs and Zones' },
 	training: { id: 'entrainement', fr: 'Entraînement', en: 'Training' },
+	connectors: { id: 'connecteurs', fr: 'Connecteurs', en: 'Connectors' },
 }
 
 const FRENCH: Record<string, string> = {
@@ -75,8 +74,12 @@ const FRENCH: Record<string, string> = {
 		"Supprimer une Opération d'entraînement et ses personnages.",
 	'What the person does in the Operation, read in one call.':
 		"Ce que fait la personne dans l'Opération, lu en un seul appel.",
-	'Formats: geojson, kml, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.':
-		"Formats : geojson, kml, geopackage, shapefile (un shapefile dans un zip). Au plus 200 Mo. Envoyer ensuite le `stageId` reçu à la route d'écriture.",
+	'Send the readings of devices enrolled in a Connector.':
+		'Envoyer les relevés des appareils inscrits dans un Connecteur.',
+	"Authenticate with the Connector's key: `Authorization: Bearer fck_…`. Each reading has `deviceId`, `lat`, `lon`, `capturedAt` (ISO 8601), and optionally `deviceName`, `accuracy` (m, 30 when absent), `heading` (degrees), `speed` (m/s), `altitude` (m, not kept yet), `batteryLevel` (%). One result per reading, in order: `stored`, `duplicate`, `unknown_device`, `not_linked`, `paused`, `operation_not_open`, `operation_closed`, `too_many`, `invalid`. A refused reading does not stop the others.":
+		"S'authentifier avec la clé du Connecteur : `Authorization: Bearer fck_…`. Chaque relevé porte `deviceId`, `lat`, `lon`, `capturedAt` (ISO 8601), et au choix `deviceName`, `accuracy` (m, 30 sans valeur), `heading` (degrés), `speed` (m/s), `altitude` (m, pas encore gardée), `batteryLevel` (%). Un résultat par relevé, dans l'ordre : `stored`, `duplicate`, `unknown_device`, `not_linked`, `paused`, `operation_not_open`, `operation_closed`, `too_many`, `invalid`. Un relevé refusé n'empêche pas les autres.",
+	'Formats: geojson, kml, gpx, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.':
+		"Formats : geojson, kml, gpx, geopackage, shapefile (un shapefile dans un zip). Au plus 200 Mo. Envoyer ensuite le `stageId` reçu à la route d'écriture.",
 }
 
 const WORDS = {
@@ -91,6 +94,7 @@ const WORDS = {
 		],
 		permission: 'Permission',
 		anyToken: 'aucune, tout jeton valide',
+		connectorKey: 'clé de Connecteur (`fck_…`)',
 		parameters: 'Paramètres',
 		path: 'chemin',
 		query: 'requête',
@@ -113,6 +117,7 @@ const WORDS = {
 		],
 		permission: 'Permission',
 		anyToken: 'none, any valid token',
+		connectorKey: 'Connector key (`fck_…`)',
 		parameters: 'Parameters',
 		path: 'path',
 		query: 'query',
@@ -180,7 +185,8 @@ function routeSection(method: string, path: string, op: Operation, locale: Local
 	const out = [`### \`${where}\` {#${anchor}}`, '', translate(op.summary, locale, where), '']
 	if (op.description) out.push(translate(op.description, locale, where), '')
 	const permission = op.security?.flatMap((requirement) => Object.values(requirement).flat())[0]
-	out.push(line(words.permission, permission ? `\`${permission}\`` : words.anyToken, words))
+	const who = op.security?.some((r) => 'ConnectorKey' in r) ? words.connectorKey : words.anyToken
+	out.push(line(words.permission, permission ? `\`${permission}\`` : who, words))
 	const params = (op.parameters ?? []).map((p) => {
 		const place = p.in === 'path' ? words.path : words.query
 		return `\`${p.name}\` (${p.required ? place : `${place}, ${words.optional}`})`

@@ -14,7 +14,7 @@ import { formatMessageTime } from './messages-panel-helpers'
 const POI_OR_ASSET_ICON = 'text-sky-700 dark:text-sky-400'
 const POINT_ICON = 'text-orange-700 dark:text-orange-400'
 
-function locationIcon(location: MessageLocation): { Icon: LucideIcon; className: string } {
+export function locationIcon(location: MessageLocation): { Icon: LucideIcon; className: string } {
 	const stored = location.icon
 		? ICON_COMPONENTS[location.icon as keyof typeof ICON_COMPONENTS]
 		: null
@@ -26,7 +26,7 @@ function locationIcon(location: MessageLocation): { Icon: LucideIcon; className:
 }
 
 // The two lines of the card (maquette 1186, 01 and 06): what the place is, then where and when.
-function locationLines(
+export function locationLines(
 	location: MessageLocation,
 	state: MessageLocationState,
 	t: TFunction,

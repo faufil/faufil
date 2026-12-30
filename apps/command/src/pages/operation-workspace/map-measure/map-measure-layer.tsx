@@ -10,8 +10,9 @@ import { INK, INK_LABEL, MUTED, MUTED_LABEL, NO_CLICK } from './measure-ink'
 import type { MeasureLeg } from './measure-model'
 import { PointMark } from './measure-point-mark'
 import type { MeasureView } from './measure-tab'
+import { MeasureTabLayer } from './measure-tab-layer'
+import { PhoneAimLayer } from './phone-aim-layer'
 import { TableRouteLayer } from './table-route-layer'
-import { BetweenTabLayer } from './toward-target-layer'
 
 // A leg without a path, or still waiting for the server, is a grey dashed straight line.
 
@@ -56,9 +57,18 @@ export function MapMeasureLayer({ measure }: { measure: MeasureView }) {
 	const { summary, placed, between, table } = measure
 	if (!measure.active) return null
 	if (table?.open) return <TableRouteLayer table={table} />
-	if (measure.tab === 'between' && between) return <BetweenTabLayer between={between} />
+	const aim = measure.phone && <PhoneAimLayer measure={measure} />
+	if (measure.tab !== 'distance' && between) {
+		return (
+			<>
+				<MeasureTabLayer measure={measure} phone={!!measure.phone} />
+				{aim}
+			</>
+		)
+	}
 	return (
 		<>
+			{aim}
 			<Source id="map-measure-source" type="geojson" data={legsGeoJSON(summary.legs)}>
 				<Layer
 					id="map-measure-casing"

@@ -13,6 +13,7 @@ import { RefreshButton } from '../components/RefreshButton'
 import { SignOutConfirmSheet } from '../components/SignOutConfirmSheet'
 import { useActiveOperationStatus } from '../hooks/useActiveOperationStatus'
 import { useFieldSession } from '../hooks/useFieldSession'
+import { useOperationOpenedNotification } from '../hooks/useOperationOpenedNotification'
 import { useSafeAreaTopInset } from '../hooks/useSafeAreaTopInset'
 import { useSignOut } from '../hooks/useSignOut'
 import {
@@ -124,16 +125,12 @@ export function OperationPickerScreen({ navigation, hasAutoSelected, onAutoSelec
 	const trpc = useTRPC()
 	const safeAreaTopInset = useSafeAreaTopInset()
 	const { session } = useFieldSession()
-	// The logged-in user's identity, shown once in the header and again on
-	// the empty state (no row-level repeat: same person on every row
-	// added nothing the header didn't already say).
+	// The user's identity, in the header and on the empty state (not repeated on each row).
 	const userName = session?.user.name ?? ''
 	const userImage = session?.user.image ?? null
 	// Logout that first deregisters this device from the push registry.
 	const signOut = useSignOut()
-	// Shared between the empty-state and non-empty-list sign-out entry points
-	// below: pressing "Se déconnecter" now opens a confirmation naming what's lost
-	// (not-yet-sent positions/messages/status changes) instead of firing immediately.
+	// Both sign-out entry points open a confirmation naming what's lost (unsent entries).
 	const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false)
 	// A new Operation created on the PC used to only ever reach this list on an
 	// explicit "Rafraîchir" tap, unlike Assignment which already propagates live.
@@ -188,6 +185,8 @@ export function OperationPickerScreen({ navigation, hasAutoSelected, onAutoSelec
 			navigation.replace('Main', { operationId: selectable[0].operation.id })
 		}
 	}, [hasAutoSelected, selectable, navigation, onAutoSelected])
+	// « Opération ouverte » touched, app closed or on this list: straight to that Operation.
+	useOperationOpenedNotification(null, (id) => navigation.replace('Main', { operationId: id }))
 
 	// Amendment — resuming a tracked Operation is now decided once, at
 	// the root (App.tsx's `resolveRootScreen`/`initialRouteName`), before this screen

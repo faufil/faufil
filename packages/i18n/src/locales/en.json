@@ -665,6 +665,18 @@
 			"closedTrial": "<strong>The Operation is closed.</strong> You can review it, or create another one.",
 			"next": "What's next"
 		},
+		"openingBanner": {
+			"preparingTitle": "Operation in preparation",
+			"preparingAdmin": "Field positions will arrive when it opens.",
+			"preparing": "Field positions will arrive when an Admin opens it.",
+			"preparingAdminLine": "<strong>Operation in preparation.</strong> Field positions will arrive when it opens.",
+			"preparingLine": "<strong>Operation in preparation.</strong> Field positions will arrive when an Admin opens it.",
+			"opened_zero": "<strong>Operation open.</strong> None of the {{total}} assets sends its position yet.",
+			"opened_one": "<strong>Operation open.</strong> {{count}} asset out of {{total}} sends its position.",
+			"opened_other": "<strong>Operation open.</strong> {{count}} assets out of {{total}} send their position.",
+			"showMissing_one": "Show the other one",
+			"showMissing_other": "Show the {{count}} others"
+		},
 		"trialOpening": {
 			"end": "The Operation will end <strong>{{when}}, at {{time}}</strong>. You can close it earlier. It cannot be reopened, but you can create another one.",
 			"assets": "Assets",
@@ -846,6 +858,13 @@
 		"breadcrumb": "Breadcrumb",
 		"skipToContent": "Skip to main content",
 		"help": "Help"
+	},
+	"whatsNew": {
+		"title": "What’s new",
+		"open_one": "See it",
+		"open_other": "See all {{count}}",
+		"week": "Week of {{date}}",
+		"fullNotes": "Read the full release notes"
 	},
 	"operationMembers": {
 		"title": "Members",
@@ -1209,43 +1228,43 @@
 		"table": { "actions": "Actions", "showMore": "Show more" },
 		"navLink": "Administration",
 		"title": "Instance administration",
-		"subtitle": "Instance health, adoption by Organization and items to address. Last refreshed {{seconds}}s ago.",
 		"notAuthorized": "This section is reserved for Instance Managers.",
 		"loadError": "Couldn't check your permissions. Please try again.",
 		"overview": {
+			"refreshed": "Refreshed {{seconds}}s ago",
 			"attentionSignals": {
 				"title": "To address",
 				"summary": "{{total}}",
 				"loading": "Loading…",
 				"empty": "Nothing to address.",
 				"silentTrackers": {
-					"title": "{{count}} Trackers without a position on open Operations",
-					"title_one": "{{count}} Tracker without a position on an open Operation",
+					"title": "Trackers without a position on open Operations",
+					"title_one": "Tracker without a position on an open Operation",
 					"detailSince": "{{operations}}: no frame for over {{age}}",
 					"detailNever": "{{operations}}: no frame ever received",
 					"action": "Open supervision"
 				},
 				"expiredOrgInvites": {
-					"title": "{{count}} expired Organization invites with no response",
-					"title_one": "{{count}} expired Organization invite with no response",
+					"title": "Expired Organization invites with no response",
+					"title_one": "Expired Organization invite with no response",
 					"detail": "Issued {{dates}}, never claimed",
 					"action": "Reissue"
 				},
 				"untreatedFeedback": {
-					"title": "{{count}} untreated Feedback items",
-					"title_one": "{{count}} untreated Feedback item",
+					"title": "Untreated Feedback items",
+					"title_one": "Untreated Feedback item",
 					"detail": "including {{count}} bugs, oldest {{age}} ago",
 					"detail_one": "including {{count}} bug, oldest {{age}} ago",
 					"action": "Triage feedback"
 				},
 				"orgsWithoutOperation": {
-					"title": "{{count}} Organizations created with no Operation for 14+ days",
-					"title_one": "{{count}} Organization created with no Operation for 14+ days",
+					"title": "Organizations created with no Operation for 14+ days",
+					"title_one": "Organization created with no Operation for 14+ days",
 					"action": "View record"
 				},
 				"inactiveUsers": {
-					"title": "{{count}} users with no session for 15+ days",
-					"title_one": "{{count}} user with no session for 15+ days",
+					"title": "Users with no session for 15+ days",
+					"title_one": "User with no session for 15+ days",
 					"detail": "Verified but inactive accounts, across every Organization",
 					"action": "View directory"
 				},
@@ -1283,16 +1302,24 @@
 					"silent_one": "{{count}} Asset without a position for over 2 min",
 					"allFresh": "Every Asset is up to date"
 				}
+			},
+			"openOperations": {
+				"title": "Open Operations",
+				"seeAll": "All Operations",
+				"loading": "Loading…",
+				"empty": "No open Operation."
 			}
 		},
 		"nav": {
 			"overview": "Overview",
+			"accounts": "Accounts",
+			"activity": "Activity",
+			"open": "Open the menu",
 			"organizations": "Organizations",
 			"invitations": "Invitations",
 			"operations": "Operations",
 			"users": "Users",
 			"field": "Field",
-			"journal": "Journal",
 			"feedback": "Feedback",
 			"actions": "Actions",
 			"registry": "Instance audit log",
@@ -1549,12 +1576,33 @@
 				"alerts": "Alerts",
 				"alertsTraining": "{{count}} in Training",
 				"alertsByCause": "{{cause}}: {{real}}, Training: {{training}}",
-				"versions": "Versions",
-				"version": "{{version}}: {{count}}",
+				"versions": "App versions",
 				"versionsEmpty": "Nothing sent over 30 days",
-				"oldVersions": "Versions too old to send their log are not counted."
+				"oldVersions": "Versions too old to send their log are not counted.",
+				"versionPeople_one": "{{count}} person",
+				"versionPeople_other": "{{count}} people"
 			},
 			"title": "Trackers in service",
+			"titleHelp": "People assigned to an Asset in an open Operation.",
+			"search": "Name or email",
+			"group": {
+				"silent_one": "{{count}} with no position",
+				"silent_other": "{{count}} with no position",
+				"total_one": "{{count}} Tracker",
+				"total_other": "{{count}} Trackers",
+				"showOthers_one": "Show the other one",
+				"showOthers_other": "Show the {{count}} others"
+			},
+			"absentees": {
+				"title": "Accounts with no Tracker in service",
+				"reason": {
+					"observerWithoutAsset": "Observer: no Asset",
+					"noAsset": "No Asset assigned",
+					"operationPreparing": "Operation in preparation",
+					"operationClosed": "Operation closed",
+					"noOperation": "No Operation"
+				}
+			},
 			"loading": "Loading…",
 			"empty": "No Tracker matches.",
 			"filterOrganization": "Organization",
@@ -1567,7 +1615,6 @@
 				"tier": "State",
 				"tracker": "Tracker",
 				"asset": "Asset",
-				"operation": "Operation",
 				"lastReceived": "Last position",
 				"lag": "Delay"
 			},
@@ -1618,7 +1665,6 @@
 		},
 		"apiKeys": {
 			"navLink": "API keys",
-			"title": "Instance API keys",
 			"subtitle": "Keys for automated calls (for example the faufil.org site). A key acts on behalf of its creator, but only for its own permission: everything else is refused.",
 			"nameLabel": "Key name",
 			"namePlaceholder": "faufil.org site",
@@ -1632,7 +1678,7 @@
 			"loading": "Loading…",
 			"empty": "No API keys.",
 			"revokedBadge": "Revoked",
-			"neverUsed": "never used",
+			"neverUsed": "never",
 			"revokeAction": "Revoke",
 			"revokeConfirmTitle": "Revoke the key “{{name}}”?",
 			"revokeConfirmDescription": "Calls using this key will be refused immediately. This cannot be undone.",
@@ -1647,7 +1693,8 @@
 				"name": "Key",
 				"key": "Start",
 				"lastUsed": "Last used",
-				"state": "Status"
+				"state": "Status",
+				"limit": "Limit"
 			},
 			"createdBy": "Created by {{name}} on {{date}}",
 			"activeBadge": "Active",
@@ -1657,10 +1704,10 @@
 			"expiryDays_other": "{{count}} days",
 			"rateLimitLabel": "Requests per hour",
 			"expiresColumn": "Expires",
-			"expiresOn": "on {{date}}",
 			"neverExpires": "never",
 			"perHour": "{{count}} per hour",
-			"unlimited": "no limit"
+			"unlimited": "no limit",
+			"unnamed": "Unnamed key"
 		},
 		"applications": {
 			"navLink": "Applications",
@@ -1703,7 +1750,9 @@
 				"state": "Status"
 			},
 			"enabledBadge": "Active",
-			"menuTrigger": "Actions for {{name}}"
+			"menuTrigger": "Actions for {{name}}",
+			"empty": "No applications.",
+			"clientIdCopied": "{{name}} identifier copied"
 		},
 		"agents": {
 			"navLink": "Agents",
@@ -1726,8 +1775,14 @@
 			"columns": {
 				"agent": "Agent",
 				"access": "Access",
-				"lastUsed": "Last activity"
+				"lastUsed": "Last activity",
+				"organizations": "Organizations",
+				"role": "Role",
+				"state": "Status"
 			},
+			"none": "none",
+			"roleVaries": "Depends on the Organization",
+			"roleIn": "{{name}}: {{role}}",
 			"menu": {
 				"trigger": "Actions for {{name}}",
 				"open": "Open details",
@@ -1847,11 +1902,23 @@
 			"errorLastManager": "The last Instance Manager cannot be removed.",
 			"errorAgent": "An Agent cannot be an Instance Manager."
 		},
+		"participants": {
+			"count": "{{count}} participants",
+			"count_one": "{{count}} participant"
+		},
+		"freshAssets": {
+			"ratio": "{{fresh}} of {{total}}",
+			"label": "Up-to-date Assets: {{fresh}} of {{total}}",
+			"none": "none",
+			"notApplicable": "not applicable"
+		},
 		"operations": {
 			"searchPlaceholder": "Operation name",
 			"filterOrganization": "Organization",
 			"allOrganizations": "All",
 			"statusFilterLabel": "Status",
+			"openCount": "{{count}} open",
+			"openCount_one": "{{count}} open",
 			"allStatuses": "All",
 			"status": {
 				"PREPARING": "In preparation",
@@ -1876,8 +1943,8 @@
 				"status": "Status",
 				"type": "Type",
 				"owningOrganization": "Owning Organization",
-				"members": "Members",
-				"assets": "Assets",
+				"participants": "Participants",
+				"freshAssets": "Up-to-date Assets",
 				"lastActivity": "Last activity"
 			},
 			"menu": {
@@ -1953,7 +2020,6 @@
 			"searchPlaceholder": "Name or tag",
 			"tierFilterLabel": "Tier",
 			"allTiers": "All",
-			"tagLine": "Tag {{tag}}",
 			"loading": "Loading…",
 			"noMatch": "No Organization matches.",
 			"tier": {
@@ -1963,8 +2029,6 @@
 			},
 			"detail": {
 				"back": "Organizations",
-				"createdOn": "Tag {{tag}} · Created on {{date}}",
-				"createdByInvite": "Tag {{tag}} · Created on {{date}} by invitation from {{name}}",
 				"trialDeletion": "Deletion scheduled on {{date}}: Trial with no open Operation for 180 days.",
 				"notFound": "Organization not found.",
 				"loadError": "Could not load this Organization. Please retry.",
@@ -1976,12 +2040,13 @@
 					"lastSession": "Last session"
 				},
 				"never": "never",
-				"operations": "Owned Operations",
+				"operations": "Operations",
 				"noOperations": "No Operations",
 				"operationColumns": {
 					"name": "Operation",
 					"status": "Status",
-					"members": "Members"
+					"members": "Participants",
+					"lastActivity": "Activity"
 				},
 				"space": {
 					"title": "Storage used",
@@ -2013,48 +2078,62 @@
 					"reopens": "It can create, open and invite again. Closed Operations stay closed.",
 					"unblockError": "Could not unblock the Organization.",
 					"blockedOn": "Blocked on {{date}}."
+				},
+				"memberCount_one": "{{count}} member",
+				"memberCount_other": "{{count}} members",
+				"operationCount_one": "{{count}} Operation",
+				"operationCount_other": "{{count}} Operations",
+				"summary": "{{members}}, {{operations}}. Last activity {{ago}}.",
+				"summaryNoActivity": "{{members}}, {{operations}}. No activity.",
+				"info": {
+					"title": "Details",
+					"tag": "Tag",
+					"createdAt": "Created on",
+					"invitedBy": "Invited by"
 				}
 			},
 			"adoption": {
-				"title": "Adoption by Organization",
-				"subtitle": "sorted by risk",
-				"seeAll": "All Organizations",
-				"loading": "Loading…",
 				"empty": "No Organization yet.",
 				"never": "never",
 				"ago": "{{age}} ago",
 				"columns": {
 					"organization": "Organization",
-					"state": "Status",
 					"tier": "Tier",
 					"members": "Members",
 					"operations": "Operations",
-					"freshAssets": "Up-to-date Assets",
 					"lastActivity": "Last activity",
-					"storage": "Space"
-				},
-				"freshAssets": {
-					"none": "none",
-					"ratio": "{{fresh}} of {{total}}"
+					"storage": "Space",
+					"state": "State"
 				},
 				"health": {
-					"neverUsed": "Never used since creation",
+					"neverUsed": "Never used",
 					"incompleteStart": "Incomplete start",
-					"mostlySilentAssets": "Mostly silent Assets",
-					"activeInProgress": "Active, open Operation",
+					"mostlySilentAssets": "Assets without a position",
+					"activeInProgress": "Operation open",
 					"dormant": "Dormant",
-					"activeDaily": "Active, daily use",
-					"activeOccasional": "Active, occasional use"
+					"activeDaily": "Used in the last 24 hours",
+					"activeOccasional": "Used in the last 30 days"
 				},
 				"menu": {
 					"trigger": "Actions for {{name}}",
 					"openFiche": "Open record"
+				},
+				"memberCount_one": "{{count}} member",
+				"memberCount_other": "{{count}} members",
+				"healthRule": {
+					"neverUsed": "Created 14 days ago or more, without an Operation.",
+					"incompleteStart": "Created less than 14 days ago, without an Operation.",
+					"mostlySilentAssets": "An Operation is open, and less than half of its Assets sent a position in the last 2 minutes.",
+					"activeInProgress": "At least one Operation is open.",
+					"dormant": "No open Operation, and no activity for 30 days or more.",
+					"activeDaily": "No open Operation, and some activity in the last 24 hours.",
+					"activeOccasional": "No open Operation, and some activity in the last 30 days."
 				}
 			},
 			"directory": {
 				"sortLabel": "Sort by",
 				"sort": {
-					"risk": "Risk",
+					"risk": "Follow up first",
 					"activity": "Activity",
 					"name": "Name",
 					"storage": "Space"
@@ -2077,10 +2156,13 @@
 			"agentBadge": "Agent",
 			"unverifiedBadge": "Email not verified",
 			"noOrganization": "None",
+			"organizationCount_one": "{{count}} Organization",
+			"organizationCount_other": "{{count}} Organizations",
+			"moreOrganizations_one": "and {{count}} more",
+			"moreOrganizations_other": "and {{count}} more",
 			"never": "never",
 			"columns": {
 				"name": "Name",
-				"badges": "Status",
 				"organizations": "Organizations",
 				"lastSession": "Last session"
 			},
@@ -2092,11 +2174,6 @@
 				"back": "Users",
 				"notFound": "User not found.",
 				"loadError": "Could not load this record. Try again.",
-				"verified": "Email verified",
-				"unverified": "Email not verified",
-				"createdOn": "Created on {{date}}",
-				"lastSession": "Last session {{age}}",
-				"noSession": "No session",
 				"organizations": "Organizations",
 				"noOrganizations": "No Organization",
 				"organizationColumns": {
@@ -2108,18 +2185,29 @@
 				"operationColumns": {
 					"name": "Operation",
 					"role": "Role",
-					"status": "Status"
+					"status": "Status",
+					"organization": "Organization"
 				},
 				"devices": "Devices",
 				"noDevices": "No registered device.",
 				"deviceUnknownVersion": "Unknown version",
 				"deviceLastSeen": "seen {{age}}",
-				"audited": "Opening this record is written to the Instance audit log."
+				"audited": "Opening this record is written to the Instance audit log.",
+				"dissolvedOrganization": "Dissolved Organization",
+				"account": {
+					"title": "Account",
+					"email": "Email",
+					"verified": "Verified",
+					"unverified": "Not verified",
+					"createdAt": "Created on",
+					"lastSession": "Last session"
+				}
 			}
 		},
 		"feedback": {
 			"navLink": "Feedback",
 			"filterStatus": "Status",
+			"toSortCount": "{{count}} to sort",
 			"loading": "Loading…",
 			"empty": "No feedback.",
 			"kind": {
@@ -2271,9 +2359,8 @@
 				"1y": "1 y"
 			},
 			"loading": "Loading…",
-			"notConfigured": "Collection is not configured. Set NAVIS_NODE_EXPORTER_URL to follow the machine that runs Faufil.",
+			"notConfigured": "Collection is not configured. Set FAUFIL_NODE_EXPORTER_URL to follow the machine that runs Faufil.",
 			"noData": "No point collected over this period.",
-			"usedOfTotal": "{{used}} GB of {{total}}",
 			"axis": {
 				"mbps": "{{value}} MB/s",
 				"gb": "{{value}} GB"
@@ -2294,6 +2381,7 @@
 					"share": "Faufil's share of the machine: memory {{mem}}, CPU {{cpu}}",
 					"shareUnknown": "Faufil's share of the machine: unknown (the machine is not measured)"
 				},
+				"peak": "peak {{value}}",
 				"dbConnectionsOf": "{{open}} of {{max}}",
 				"figures": {
 					"requests": "Requests per minute",
@@ -2306,22 +2394,17 @@
 				}
 			},
 			"disk": {
-				"title": "Disk",
-				"none": "No tracked mount point is visible in node-exporter."
+				"title": "Disk"
 			},
 			"memory": {
 				"title": "Memory"
 			},
 			"cpu": {
-				"title": "CPU",
-				"cores_one": "{{used}} core of {{total}}",
-				"cores_other": "{{used}} cores of {{total}}"
+				"title": "CPU"
 			},
 			"network": {
 				"title": "Network",
-				"rates": "↑ {{up}} MB/s · ↓ {{down}} MB/s",
-				"capacityUndeclared": "Line throughput not declared (NAVIS_NETWORK_CAPACITY_MBPS).",
-				"capacityShare": "Share of the line: ↑ {{up}} · ↓ {{down}}"
+				"capacityUndeclared": "Line throughput not declared (FAUFIL_NETWORK_CAPACITY_MBPS)."
 			},
 			"machine": "Machine",
 			"summary": {
@@ -2333,8 +2416,26 @@
 					"memory": "Memory {{percent}} % used.",
 					"cpu": "Processor {{percent}} % busy.",
 					"network": "Network line {{percent}} % busy."
-				}
-			}
+				},
+				"basis": {
+					"mean": "Average over the last 10 minutes.",
+					"last": "Latest reading."
+				},
+				"staleSince": "No reading since {{time}}.",
+				"staleNever": "No reading received."
+			},
+			"now": {
+				"title": "Now",
+				"measuredAt": "measured at {{time}}",
+				"peak": "Peak over {{period}}: {{value}}, at {{time}}",
+				"coresOf_one": "core of {{total}}",
+				"coresOf_other": "cores of {{total}}",
+				"coresValue_one": "{{value}} core",
+				"coresValue_other": "{{value}} cores",
+				"of": "of {{total}}"
+			},
+			"evolution": "Over time",
+			"curvePeak": "peak {{value}}"
 		},
 		"dataPurge": {
 			"title": "Purge position history",
@@ -2386,7 +2487,6 @@
 				"copyLink": "Copy link",
 				"revoke": "Revoke"
 			},
-			"organizationLine": "Organization: {{name}}",
 			"linkCopied": "Link copied",
 			"revokeConfirmTitle": "Revoke this invitation?",
 			"revokeConfirmDescription": "The link stops working at once and cannot be reactivated. To invite again, create another invitation.",
@@ -2403,7 +2503,9 @@
 				"sendEmailLabel": "Email the link",
 				"submit": "Create invitation"
 			},
-			"errorNotFound": "This invitation no longer exists."
+			"errorNotFound": "This invitation no longer exists.",
+			"resend": "Resend",
+			"resendLabel": "Resend the invitation to {{email}}"
 		},
 		"secretOnce": {
 			"title": "Key shown only once",
@@ -2529,6 +2631,8 @@
 			"unknownAuthor": "Unknown author.",
 			"unknownAsset": "Unknown Asset.",
 			"badSignature": "Invalid signature.",
+			"unknownStatus": "Status unknown in this Operation.",
+			"readOnlyRole": "An Observer cannot change an Asset's status.",
 			"notAssigned": "This person was not on this Asset at that time.",
 			"future": "The SMS time is in the future.",
 			"paused": "Asset paused: only the SOS goes through.",
@@ -2681,7 +2785,6 @@
 			"beforePause": "Last before the pause",
 			"crew": "Crew",
 			"aboardSince": "On board since {{time}}",
-			"nobodyAboard": "Nobody on board",
 			"battery": "Battery",
 			"percent": "{{percent}}%",
 			"lastMessage": "Last message",
@@ -3214,7 +3317,7 @@
 				"minimapPerimeter": "Black frame: the Operation's Perimeter",
 				"source": {
 					"dropTitle": "Drop a file here, or click to pick one",
-					"dropFormats": "GeoJSON, KML, GeoPackage, zipped shapefile, PNG or JPG image",
+					"dropFormats": "GeoJSON, KML, GPX, GeoPackage, zipped shapefile, PNG or JPG image",
 					"or": "or",
 					"addressLabel": "Source address",
 					"formatLabel": "Format",
@@ -3224,6 +3327,7 @@
 						"overpass": "Overpass",
 						"arcgis": "ArcGIS FeatureServer",
 						"vrt": "VRT",
+						"gpx": "GPX",
 						"geopackage": "GeoPackage",
 						"archive": "Zip (shapefile or GeoPackage)"
 					},
@@ -3276,7 +3380,11 @@
 					"color": "Color",
 					"poiTitle": "POIs and Zones",
 					"poiBody": "Points where an Asset can be sent, visible on the Field app. They form an import batch that can be hidden or archived.",
-					"poiUnavailable": "Only for GeoJSON or KML files under 2,000 objects.",
+					"poiRefusal": {
+						"too-many": "2,000 objects at most, this source has {{total}}.",
+						"lines-only": "This source only has lines.",
+						"pmtiles": "A PMTiles file can only be added as a layer."
+					},
 					"visibleForAll": "The layer will be on for everyone. You can change this afterwards."
 				},
 				"errors": {
@@ -3814,15 +3922,38 @@
 				"tableCopied": "Table copied",
 				"tableCopyMinutes": "From ↓ to → (minutes)",
 				"tableCopyMeters": "From ↓ to → (metres)",
-				"tableClose": "Back to the panel"
+				"tableClose": "Back to the panel",
+				"tabAccess": "Access area",
+				"areaMinutes": "{{minutes}} min",
+				"areaCount_one": "{{count}} Asset",
+				"areaCount_other": "{{count}} Assets",
+				"areaProgress": "{{done}} of {{total}}",
+				"checkAll": "Check all",
+				"uncheckAll": "Uncheck all",
+				"areaUnavailable": "Unavailable",
+				"areaVehicle": "Vehicle",
+				"areaLimit": "30 Assets at most",
+				"areaFollow": "Follow the Assets",
+				"fromHere": "Measure from here",
+				"nearestHere": "See who is nearest",
+				"showAccess": "Show access area",
+				"phone": {
+					"nextLeg": "+ {{distance}}",
+					"addPoint": "Add this point",
+					"addNamed": "Add {{name}}",
+					"aimHere": "Aim here",
+					"aimNamed": "Aim at {{name}}",
+					"copyTable": "Copy the table",
+					"copied": "Copied",
+					"nearestOfEach": "Nearest to each",
+					"empty": "Put the crosshair on a place, then add it.",
+					"close": "Close the measure"
+				}
 			},
 			"createAssetHere": "Create an Asset here",
 			"createPoiHere": "Create a POI here",
-			"trailWindow": "Trail window",
 			"showTrail": "Show trail",
 			"hideTrail": "Hide trail",
-			"settings": "Map settings",
-			"basemap": "Basemap",
 			"basemapStreets": "Streets",
 			"basemapPositron": "Minimal",
 			"basemapDark": "Dark",
@@ -3839,35 +3970,61 @@
 			},
 			"terrain": {
 				"toggle": "3D",
-				"exaggeration": "Terrain exaggeration",
 				"dragBlocked": "Markers can't be moved in 3D",
 				"switchTo2d": "Switch to 2D",
-				"switchTo2dToAdd": "Switch to 2D to add here"
+				"switchTo2dToAdd": "Switch to 2D to add here",
+				"view": "3D view",
+				"rotateLeft": "Rotate the map left",
+				"rotateRight": "Rotate the map right",
+				"adjustRelief": "Adjust the terrain",
+				"relief": "Terrain",
+				"unavailable": "Terrain unavailable"
 			},
-			"showAssetLabels": "Show Asset names",
-			"showPoiLabels": "Show POI names",
-			"positionEstimate": "Show estimated position",
-			"positionEstimateHelp": {
-				"title": "Estimated position",
-				"body": "Shows where an asset with no recent position may be."
-			},
-			"dispersedCrew": "Dispersed crew",
-			"dispersedCrewHelp": {
-				"title": "Dispersed crew",
-				"body": "Shape: where each person stands once the crew has split up. Point: the center only."
+			"display": {
+				"title": "Map display",
+				"close": "Close",
+				"reset": "Reset",
+				"basemap": "Basemap",
+				"basemapIgnPlan": "IGN Plan",
+				"basemapIgnOrtho": "IGN Ortho",
+				"onMap": "On the map",
+				"assetLabels": "Asset names",
+				"poiLabels": "POI names",
+				"positionEstimate": "Estimated position",
+				"positionEstimateHelp": {
+					"title": "Estimated position",
+					"body": "Where an Asset without a recent position may be."
+				},
+				"dispersedCrew": "Dispersed crew",
+				"dispersedCrewHelp": {
+					"title": "Dispersed crew",
+					"body": "When the people of an Asset are far apart: a shape that links them, or a single point."
+				},
+				"trail": "Trail",
+				"trailHelp": {
+					"title": "Trail",
+					"body": "Shown for Assets that are selected, hovered or en route."
+				},
+				"trailWindow": "Duration",
+				"trailWindowGroup": "Trail duration",
+				"trailSmoothing": "Smoothing",
+				"trailSmoothingGroup": "Trail smoothing",
+				"trailSmoothingHelp": {
+					"title": "Smoothing",
+					"body": "Keeps one point per interval."
+				},
+				"smoothing30s": "30 s",
+				"smoothing1m": "1 min",
+				"smoothing5m": "5 min",
+				"smoothing10m": "10 min",
+				"smoothing30m": "30 min"
 			},
 			"dispersedCrewShape": "Shape",
 			"dispersedCrewPoint": "Point",
 			"dispersedAssetLabel": "{{name}} · dispersed",
 			"crewPlaceSeen": "Seen {{age}} ago",
 			"positionEstimateLabel": "Estimated, seen {{age}} ago",
-			"trailSmoothing": "Smoothing",
 			"trailSmoothingNone": "None",
-			"trailSmoothing30s": "30s",
-			"trailSmoothing1m": "1m",
-			"trailSmoothing5m": "5m",
-			"trailSmoothing10m": "10m",
-			"trailSmoothing30m": "30m",
 			"markerGroupLabel_one": "{{count}} grouped item, click to zoom",
 			"markerGroupLabel_other": "{{count}} grouped items, click to zoom",
 			"markerGroupAlarm": "Contains an asset in alert",
@@ -3911,6 +4068,7 @@
 			"empty": "No messages in this thread.",
 			"emptyThreads": "No threads yet.",
 			"composerPlaceholder": "Message to {{name}}…",
+			"noUserNotice": "Nobody will read this message in the app.",
 			"send": "Send",
 			"sendToAll": "To all",
 			"sendToAllLabel": "Send to all",
@@ -3929,7 +4087,22 @@
 				"deleted": "deleted",
 				"show": "Show {{name}} on the map"
 			},
+			"place": {
+				"attach": "Attach a place",
+				"search": "Name or coordinates",
+				"clear": "Clear",
+				"pois": "Points of interest",
+				"assets": "Assets",
+				"coordinates": "Coordinates",
+				"distance": "{{distance}} away",
+				"noPosition": "no position",
+				"none": "No place found",
+				"pickOnMap": "Pick on the map",
+				"clickMap": "Click on the map",
+				"remove": "Remove {{name}}"
+			},
 			"mentionShow": "Show {{name}} on the map",
+			"mentionList": "Mention an asset",
 			"cancelReply": "Remove the quote",
 			"readOnly": "Read only",
 			"writtenAt": "Written at {{time}}",
@@ -3943,6 +4116,7 @@
 			"othersCount_other": "{{count}} others",
 			"unknownMoyen": "Unknown Asset",
 			"you": "You",
+			"nameRemoved": "Name removed",
 			"unreadFilter": "Unread",
 			"yesterday": "Yesterday",
 			"newMessagesSeparator": "New messages",
@@ -4177,20 +4351,15 @@
 			"deleteFootnoteArchiveLink": "To simply stop seeing these objects, archive the batch instead.",
 			"deleteConfirm": "Delete {{count}} objects",
 			"wizard": {
-				"title": "Import a file",
-				"dropTitle": "Drop a GeoJSON or KML file",
-				"dropSubtitle": "Or click to browse your files.",
-				"errorGeneric": "This file could not be read.",
-				"errorNoUsableFeature": "This file has no usable point or polygon.",
-				"errorTooLarge": "{{count}} objects detected, beyond the {{max}} objects allowed per import.",
+				"title": "Import POI and Zones",
 				"previewHint": "Nothing is created yet. Check that the counts match what you expect.",
 				"previewPoints": "→ Points of Interest",
 				"previewPolygons": "→ Zones",
-				"previewIgnored": "ignored, not supported yet",
+				"previewIgnored": "lines, ignored",
 				"lotNameHelp": "This is the name shown in the map's Layers control, for you and every other coordinator.",
 				"attributeMapping": "Attribute → POI Type mapping",
 				"attributeNone": "No mapping",
-				"attributeNoneHelp": "Every imported point will take the “{{type}}” Type.",
+				"allPointsType": "Type for every point",
 				"attributeMappingHelp": "A missing Type is created right here from the list, same as in Settings › POI types. An unmapped value takes the first Type.",
 				"objectCount_one": "{{count}} object",
 				"objectCount_other": "{{count}} objects",
@@ -4535,11 +4704,11 @@
 				"soloNoMovementMinutes": "Still for",
 				"batteryLowThresholdPercent": "Report a battery below",
 				"teamSms": "Number for the team's SMS",
-				"teamSmsDescription": "Without internet, the Field app prepares an SMS to this number.",
+				"teamSmsDescription": "The Field app does not send SMS yet. You can turn this setting off.",
 				"teamSmsNumber": "Number",
 				"teamSmsName": "Displayed name",
 				"teammateSms": "SMS between teammates",
-				"teammateSmsDescription": "Without internet, teammates text each other on their own plan.",
+				"teammateSmsDescription": "The Field app does not send SMS yet. You can turn this setting off.",
 				"unit": {
 					"minutes": "min",
 					"percent": "%"
@@ -4659,6 +4828,7 @@
 			}
 		},
 		"moyenLine": {
+			"noPosition": "No position",
 			"lastSeen": "Seen {{age}} ago",
 			"lastContact": "Last contact {{age}} ago",
 			"enRoute": "On the way to {{name}}",
@@ -4667,6 +4837,7 @@
 			"onSite": "On site: {{name}}",
 			"onSiteSince": "On site: {{name}}, for {{age}}",
 			"lowestBattery": "Lowest battery in the crew: {{percent}} %",
+			"noUser": "No user",
 			"alarm": {
 				"sos": "SOS · {{age}}",
 				"check_in_missed": "Check-in missed · {{age}}",
@@ -4797,6 +4968,84 @@
 		"error": "Sending failed. Please try again."
 	},
 	"field": {
+		"beacon": {
+			"sectionTitle": "Without internet",
+			"linkRow": "Link a beacon",
+			"linkRowSubtitle": "Over Bluetooth",
+			"rowLinked": "Beacon linked, battery {{battery}}%",
+			"rowLinkedNoBattery": "Beacon linked",
+			"rowDisconnected": "Disconnected since {{time}}",
+			"rowToConfigure": "Beacon to set up",
+			"rowTooOld": "Beacon to update",
+			"lostTitle": "Beacon disconnected",
+			"lostBody": "For {{age}}",
+			"back": "Back",
+			"chooseTitle": "Link a beacon",
+			"searching": "Searching",
+			"searchAgain": "Search again",
+			"kindMeshcore": "MeshCore, code 123456",
+			"kindOther": "Meshtastic",
+			"link": "Link",
+			"linkLabel": "Link {{name}}",
+			"noneFound": "No beacon found. Turn it on and bring it close to the phone.",
+			"prepare": "Prepare a beacon",
+			"otherFirmware": "This beacon does not run MeshCore. Install MeshCore to link it.",
+			"install": "See how to install MeshCore",
+			"bluetoothOff": "Bluetooth is off.",
+			"turnOnBluetooth": "Turn Bluetooth on",
+			"denied": "Faufil has no access to Bluetooth.",
+			"locationMissing": "Faufil needs location access to search for beacons.",
+			"openSettings": "Open settings",
+			"unsupported": "This phone has no Bluetooth.",
+			"linkFailed": "The beacon does not answer. Check its code, then try again.",
+			"configureTitle": "Set up this beacon?",
+			"forOperation": "MeshCore, for {{operation}}",
+			"change": {
+				"frequency": "Frequency",
+				"relay": "Relays other beacons",
+				"region": "MeshCore region",
+				"channel": "Channel added",
+				"publicPosition": "Position visible to all"
+			},
+			"mhz": "{{value}} MHz",
+			"yes": "Yes",
+			"no": "No",
+			"none": "None",
+			"otherOperation": "Another operation",
+			"leavesPublic": "It will leave its public network.",
+			"configure": "Set up",
+			"cancel": "Cancel",
+			"failed": "That did not work. Try again.",
+			"mineTitle": "My beacon",
+			"linkedBluetooth": "Linked over Bluetooth",
+			"disconnectedSince": "Disconnected since {{time}}",
+			"badge": {
+				"ready": "Ready",
+				"toConfigure": "To set up",
+				"update": "To update",
+				"disconnected": "Disconnected"
+			},
+			"row": {
+				"type": "Type",
+				"battery": "Battery",
+				"channel": "Channel",
+				"frequency": "Frequency",
+				"program": "Firmware",
+				"lastCheck": "Last check",
+				"batteryAt": "Battery at {{time}}"
+			},
+			"percent": "{{value}}%",
+			"tooOldHint": "Too old for Faufil",
+			"reachHint": "Turn the beacon on and bring it close to the phone.",
+			"howToUpdate": "See how to update it",
+			"checkAgain": "Check again",
+			"remove": "Remove this beacon",
+			"removeTitle": "Remove this beacon?",
+			"removeBody": "Without its earlier settings, it keeps the operation’s channel.",
+			"removeRestore": "Remove and restore its settings",
+			"removeOnly": "Remove only",
+			"notInRange": "The beacon is out of reach: its settings were not restored."
+		},
 		"refresh": "Refresh",
 		"mapSearch": {
 			"open": "Search",
@@ -5254,7 +5503,8 @@
 			"myTeam": "Your team",
 			"nobodyElse": "Nobody else in the field.",
 			"noPosition": "No position",
-			"showOnMap": "Show on the map"
+			"showOnMap": "Show on the map",
+			"noUser": "No user"
 		},
 		"messages": {
 			"empty": {
@@ -5312,15 +5562,25 @@
 			"receivedAt": "Received at {{time}}",
 			"receivedOn": "Received on {{date}} at {{time}}",
 			"deletedAuthor": "Deleted account",
+			"nameRemoved": "Name removed",
 			"dismissFailed": "Dismiss this refused message",
 			"pausedPositionNotice": "While paused, this message will be sent without a position.",
+			"mention": { "list": "Mention an asset" },
 			"place": {
 				"myPosition": "My position",
 				"distance": "{{distance}} away",
 				"authorAt": "Author’s position at {{time}}",
 				"paused": "paused",
 				"noPosition": "Position unknown",
-				"backToMessages": "Back to Messages"
+				"backToMessages": "Back to Messages",
+				"attach": "Attach a place",
+				"searchPlaceholder": "Name or coordinates",
+				"chooseOnMap": "Choose on the map",
+				"pois": "Points of interest",
+				"assets": "Assets",
+				"seenAt": "seen at {{time}}",
+				"attachPoint": "Attach this point",
+				"remove": "Remove {{name}}"
 			},
 			"attachment": {
 				"photos_one": "Photo",
@@ -5340,7 +5600,7 @@
 				"close": "Close"
 			},
 			"files": {
-				"attach": "Attach a photo or a PDF",
+				"attach": "Attach a photo, a PDF or a place",
 				"takePhoto": "Take a photo",
 				"choosePhoto": "Choose a photo",
 				"choosePdf": "Choose a PDF",
@@ -5370,6 +5630,30 @@
 			}
 		},
 		"notifications": {
+			"actions": {
+				"acknowledge": "Take charge",
+				"map": "Map",
+				"reply": "Reply",
+				"accept": "Accept",
+				"route": "Route",
+				"arrived": "I’ve arrived",
+				"open": "Open",
+				"send": "Send",
+				"replyPlaceholder": "Your reply",
+				"otherOperation": "This notification is about another Operation.",
+				"goToOperation": "Open this Operation"
+			},
+			"answer": {
+				"replySent": "Reply sent",
+				"accepted": "Destination accepted",
+				"queued": "Will be sent when the network is back",
+				"signedOut": "Not sent. Open Faufil to sign in again.",
+				"notSent": "Not sent. Open Faufil to try again.",
+				"cannotReply": "You cannot reply in this thread.",
+				"destinationChanged": "This destination has changed since.",
+				"alertTaken": "This Alert was already taken in charge.",
+				"alertChanged": "This Alert has changed since."
+			},
 			"arrivalTitle": "Arrived: {{poiName}}",
 			"urgentMessageTitle": "Urgent · {{author}}",
 			"mission": {
@@ -5423,6 +5707,10 @@
 				"urgentMessage": {
 					"title": "Urgent: new message",
 					"body": "You received an urgent message."
+				},
+				"operationOpened": {
+					"title": "Operation open",
+					"body": "Open Faufil to send your position."
 				},
 				"sosLifted": {
 					"title": "SOS lifted",
@@ -5633,7 +5921,8 @@
 			"pushStateLabel": "Status",
 			"pushStateNoProvider": "No channel available on this device",
 			"pushStateNotAnnounced": "Channel available but not offered by the server",
-			"pushStateAwaitingPermission": "Awaiting permission",
+			"pushStateRegistering": "Registering",
+			"pushStateRetrying": "Registration failed, retrying automatically: {{message}}",
 			"pushStateRegistered": "{{channel}} · {{address}}",
 			"pushStateError": "Error: {{message}}"
 		},
@@ -5653,28 +5942,28 @@
 		},
 		"sos": {
 			"button": "SOS",
-			"sentButton": "Sent",
+			"sentButton": "Received",
 			"queuedButton": "Pending",
-			"sentOpenLabel": "SOS sent, open",
+			"sentOpenLabel": "SOS received, open",
 			"queuedOpenLabel": "SOS waiting for network, open",
 			"buttonLabel": "Send an SOS",
 			"buttonHint": "Press and hold for 3 seconds to send an SOS",
 			"queuedTitle": "SOS waiting for network",
 			"queuedBody": "It will go out as soon as the network is back. Your position is being tracked again.",
-			"sentTitle": "SOS sent",
-			"sentBody": "Coordination has been notified.",
+			"sentTitle": "SOS received",
+			"sentBody": "Coordination has been notified",
 			"acknowledgedTitle": "SOS acknowledged",
-			"acknowledgedBody": "Someone is on it.",
+			"acknowledgedBody": "Someone is on it",
 			"refusedTitle": "SOS not sent",
 			"refusedBody": "The server refused it. Alert coordination another way.",
 			"dismiss": "Dismiss",
 			"lift": "Lift the SOS",
 			"liftConfirmTitle": "Lift the SOS?",
-			"liftConfirmBody": "The alert will be closed for everyone.",
+			"liftConfirmBody": "The alert will be closed for everyone",
 			"liftConfirm": "Yes, lift it",
 			"liftCancel": "Keep it",
 			"liftFailed": "Could not lift the SOS right now. Try again when the network is back.",
-			"unconfirmed": "Last state received from the server.",
+			"unconfirmed": "Last state received from the server",
 			"holdTitle": "Keep holding",
 			"holdRemaining": "{{seconds}} s left to send the SOS",
 			"holdUnit": "s",
@@ -5683,7 +5972,86 @@
 			"shortTitle": "Hold 3 s to send",
 			"shortBody": "SOS not sent",
 			"sendingTitle": "Sending the SOS…",
-			"sendingBody": "Keep the app open."
+			"sendingBody": "Keep the app open.",
+			"blockedButton": "Not sent",
+			"blockedOpenLabel": "SOS not sent, open",
+			"pendingTitle": "SOS not received yet",
+			"pendingAttempt": "{{sending}}, attempt {{attempt}}",
+			"blockedTitle": "SOS not sent",
+			"blockedBody": "It will go out as soon as the network is back",
+			"receivedAtTitle": "SOS received at {{time}}",
+			"acknowledgedByBody": "{{name}} is on it",
+			"rowInternet": "Internet",
+			"rowReceived": "Received over internet"
+		},
+		"receivedRecords": {
+			"unknownTeammate": "Unknown teammate",
+			"sosTitle": "SOS · {{name}}",
+			"sosBody": {
+				"sms": "Received by SMS. Not passed on to the Coordination yet.",
+				"beacon": "Received by beacon. Not passed on to the Coordination yet."
+			},
+			"receivedBy": {
+				"sms": "Received by SMS",
+				"beacon": "Received by beacon"
+			},
+			"unverified": "Not verified"
+		},
+		"sends": {
+			"title": "Sends",
+			"channels": "Ways to send",
+			"recent": "Recent sends",
+			"none": "Nothing sent in the last 24 h",
+			"internet": "Internet",
+			"via": {
+				"wifi": "Wi-Fi",
+				"cellular": "Mobile data",
+				"offline": "No network",
+				"sms": "SMS",
+				"beacon": "Beacon",
+				"satellite": "Satellite"
+			},
+			"sending": {
+				"wifi": "Sending over Wi-Fi",
+				"cellular": "Sending over mobile data",
+				"offline": "Sending…",
+				"sms": "SMS to check",
+				"beacon": "Sending by beacon",
+				"satellite": "Sending by satellite"
+			},
+			"received": "Received",
+			"waiting_one": "{{count}} send waiting",
+			"waiting_other": "{{count}} sends waiting",
+			"openLabel": "{{state}}. Open sends",
+			"rowSending": "Not received yet",
+			"rowWaiting": "Waiting for internet",
+			"rowFailed": "Refused by the server",
+			"rowWaitingServer": "Waiting for the server",
+			"rowReceivedBy": {
+				"wifi": "Received over Wi-Fi at {{time}}",
+				"cellular": "Received over mobile data at {{time}}",
+				"offline": "Received at {{time}}",
+				"sms": "Received by SMS at {{time}}",
+				"beacon": "Received by beacon at {{time}}",
+				"satellite": "Received by satellite at {{time}}"
+			},
+			"serverDown": "Server unreachable",
+			"quoted": "“{{text}}”",
+			"kind": {
+				"poi-create": "Point",
+				"asset-set-status": "Status",
+				"poi-mark-arrived": "Arrival",
+				"poi-acknowledge": "Dispatch seen",
+				"poi-unassign": "Dispatch left",
+				"poi-self-assign": "Dispatch taken",
+				"message-send": "Message",
+				"sos-raise": "SOS",
+				"solo-check-in": "Check-in",
+				"solo-end": "Solo outing ended",
+				"solo-extend": "Solo outing extended",
+				"tour-advance": "Tour",
+				"records-deposit": "Teammates’ records"
+			}
 		},
 		"alerts": {
 			"loadFailed": "Can’t load the alerts right now.",

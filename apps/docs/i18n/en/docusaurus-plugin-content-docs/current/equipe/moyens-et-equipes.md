@@ -198,10 +198,12 @@ One row per Asset in **Control**, with its status, its battery and how old its p
 
 Each Asset takes two lines, with a stripe in the color of its status on the left edge.
 
-- **Line 1**: the name, the crew's photos, then the chevron that expands the crew (absent for an
-  Asset with no crew). Past 3 people, "+N" follows the first 3 photos. A person with no photo
-  shows their initials. Hover the photos to read the names. When you hover the card, **Locate**
-  and "…" take their place. Expanded, the crew shows each person's photo.
+- **Line 1**: the name, the number of unread messages, the crew's photos, then the chevron that
+  expands the crew (absent for an Asset with no crew). Up to 3 people, each has a photo; past
+  that, 2 photos then "+N". A person with no photo shows their initials. Hover the photos to read
+  the names. When you hover the card, it turns light gray; **Locate** and "…" take the place of
+  the photos. On a touch screen, "…" stays next to the photos and its menu starts with
+  **Locate**. Expanded, the crew shows each person's photo.
 - **Line 2**: the Solo Outing if there is one, the status, then what the status calls for.
   - **En route**: the destination, the distance and the estimated arrival time
     ("1.2 km · 8 min"). Without a computed route, the distance is given as the crow flies
@@ -209,12 +211,22 @@ Each Asset takes two lines, with a stripe in the color of its status on the left
   - **Active** on a POI: the POI and the time spent on site.
   - **Available**: the lowest battery in the crew (in amber below 25 %).
   - **Unavailable** and **Out of service**: **Seen … ago**, see below.
+  - An Asset nobody is assigned to: **No user**, after the status, with or without a position.
+    A destination or an Alert comes first.
 
 Hover over line 2 to read the same information as one sentence.
 
+In **Messages**, the thread of an Asset with no user says so under its name, and above the field:
+**No user. Nobody will read this message in the app.** The message is still sent.
+
+When you hover, a circle appears at the corner of the Asset's icon. A click on the Asset or on
+this circle selects it: the circle turns green and checked, and the Asset's card turns pale
+green. With the keyboard, Tab reaches the circle and Space checks it. The list fades no Asset;
+only the map fades the others.
+
 **Asset in Alert.** While an SOS, Check-in missed or Signal lost Alert is open on an Asset, its
-card gets a light red background, with no border, and selecting another Asset does not fade it.
-Line 2 starts with a red badge ("SOS · 2 min", "Check-in missed · 18 min", "Signal lost ·
+card gets a light red background, with no border, and selecting another Asset does not fade it
+on the map. Line 2 starts with a red badge ("SOS · 2 min", "Check-in missed · 18 min", "Signal lost ·
 32 min"), whose duration counts from when the Alert opened. It replaces the Solo Outing chip and
 the **Seen … ago**. A low battery Alert does not change the card. The badge can be reached with
 the keyboard and its tooltip gives the full sentence, with the last position. See
@@ -239,7 +251,7 @@ In the "⋯" menu at the top of the panel, **Compact view** reduces each Asset t
 status color, the name, the estimated arrival time of an En route Asset that has a route, the
 contact and the status. An Alert badge takes the place of the ETA, Contact and Status columns
 there. The same menu expands or collapses all crews, and **Help on positions** explains how fresh
-a position is.
+a position is. An Asset nobody is assigned to shows the "No user" icon after its name.
 
 [The compact view: one line per Asset, with the contact and the status](/img/captures/en/coordination/vue-compacte.webp)
 
@@ -254,7 +266,7 @@ remembers your choice. **Edit** switches back to the detailed view while you edi
 
 :::
 
-#### On a phone {#sur-un-téléphone}
+### :icone[smartphone] The list on a phone {#sur-un-téléphone}
 
 Below 768 pixels wide, each Asset fits on one line: its icon, its name, then the line 2 described
 above. The unread messages of its thread are on the right.
@@ -297,7 +309,7 @@ address opens the same sheet: copy it to send it to another member of the operat
 At the top of the sheet: the type, the Team, the status (an Admin or an Editor changes it in one
 click), then **Send**, **Message**, **Locate** and the same "…" menu as in the list.
 
-#### What "Now" shows {#ce-que-montre-maintenant}
+#### "Now" {#ce-que-montre-maintenant}
 
 The tab updates live. Each block appears only when it applies to the Asset, in this order:
 
@@ -309,8 +321,8 @@ The tab updates live. Each block appears only when it applies to the Asset, in t
 - **Next points** of the Tour, with **Send to the next point** and **Open routing**.
 - **Position**: its age, its accuracy, the speed and the coordinates, to copy. Without a
   position: **Place on map**. During a Pause, only the time of the last position.
-- **Crew**: each person on board, since when, and their battery. Without a crew: **Assign a
-  person**.
+- **Crew**: each person on board, since when, and their battery. Nobody assigned: **No user**.
+  **Assign a person** is to the right of the title.
 - **Last message**, with **Reply**.
 - **Last trip**: its destination, its times, its distance and its duration. It does not appear
   while the Asset is on its way. **See trip** opens the "Trips" tab.
@@ -327,8 +339,6 @@ A position read out on the radio or received by SMS places the Asset on the map.
 **Example.** Patrouille Valcroissant reads out "31T 691763 4956824" on the radio at 15:08. The
 window shows **1.2 km from its last position**.
 
-:::details
-
 Six formats are recognized: decimal degrees, degrees and minutes, degrees minutes seconds, UTM,
 MGRS and Lambert 93. **Format** imposes one. A text that reads two ways, a UTM without its band
 letter for example, asks which reading is meant.
@@ -340,9 +350,7 @@ history and the Journal, and the window says so before anything is sent.
 Only Admins, and Editors for their own Organization's Assets, have this command. It does not
 exist on a closed Operation. It needs no SMS number.
 
-:::
-
-#### What "Trips" shows {#ce-que-montre-trajets}
+#### "Trips" {#ce-que-montre-trajets}
 
 A Trip is one move of the Asset, read from its positions. A Dispatch makes a single Trip, from the
 moment it is sent to the arrival or the cancellation, stops included. Outside a Dispatch, a Trip
@@ -370,7 +378,7 @@ A Trip in progress grows with each position received. For a past Trip, the Asset
 map. **Show all on the map** draws every Trip in the list. When you leave the tab, the drawing
 goes away and the Asset's Trace comes back if it was shown.
 
-#### What "History" shows {#ce-que-montre-historique}
+#### "History" {#ce-que-montre-historique}
 
 The tab shows the Asset's day and where it was at a given time.
 
@@ -401,7 +409,7 @@ public link.
 
 :::
 
-#### Open a person's sheet {#la-fiche-dune-personne}
+### :icone[user] Open a person's sheet {#la-fiche-dune-personne}
 
 In an Asset's crew, open a person's "…" menu and choose **Open sheet**. In an Asset's sheet, click
 a person in the crew.
@@ -431,7 +439,7 @@ and drop.
 
 :::
 
-#### On a phone {#la-fiche-sur-un-téléphone}
+### :icone[smartphone] The sheet on a phone {#la-fiche-sur-un-téléphone}
 
 Below 768 pixels wide, tap an Asset in the list or on the map: its sheet opens in the panel, at
 half height, over the map.

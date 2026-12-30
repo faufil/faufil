@@ -1,6 +1,5 @@
-// The iOS loc-keys of a push. The OS draws a killed-app alert from the
-// app's own Localizable.strings, so the payload stays nominative-free; a key the installed
-// build does not have shows raw on the phone.
+// The iOS loc-keys of a push. The OS draws a killed-app alert from the app's own
+// Localizable.strings; a key the installed build does not have shows raw on the phone.
 import { notificationTextStem } from '@faufil/domain'
 
 import type { NotificationPayload } from './transport'
@@ -24,6 +23,7 @@ const STEM_SINCE: Record<string, { since: [number, number, number]; older: strin
 	alertAcknowledged: { since: [1, 65, 0], older: 'generic' },
 	alertClosed: { since: [1, 65, 0], older: 'generic' },
 	nextPoint: { since: [1, 65, 0], older: 'dispatch' },
+	operationOpened: { since: [1, 67, 0], older: 'generic' },
 }
 
 // `1.63.0 (1934)` → [1, 63, 0]. Anything else is an unknown build.

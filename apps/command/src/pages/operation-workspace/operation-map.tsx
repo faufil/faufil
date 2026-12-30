@@ -32,6 +32,7 @@ import { MapMeasureLayer } from './map-measure/map-measure-layer'
 import { MapMeasureControls } from './map-measure/map-measure-panel'
 import { useOperationMapMeasure } from './map-measure/use-operation-map-measure'
 import { MapOverlayNotices } from './map-overlay-notices'
+import { MapPointPickBanner, pointPickMapProps } from './map-point-pick'
 import { MapReferenceLayers } from './map-reference-layers'
 import { MapSourceLayers } from './map-source-layers'
 import { useMessageMapBubble } from './message-map-bubble-host'
@@ -179,13 +180,11 @@ export function OperationMap({
 	const phone = usePhoneMap() // The phone's controls and gestures
 	const displayPreferences = useLayoutMapDisplayPreferences(phone)
 	const shownStyleId = useBasemapFallback(displayPreferences.mapStyleId)
-	// The Calques control's whole state (catalog + local
-	// checked/opacity preferences), shared by the popover UI below and the
-	// raster renderer/attribution mounted inside the map itself.
 	// « Voir la fiche »: not on a public link nor in the Rejeu. Closed, Observateur aside.
 	const openAssetSheet = useOpenAssetSheet(operationId)
 	const closedToMe = isReadOnlyViewer && workspace?.operation?.status === 'CLOSED'
 	const sheetOpenable = !!workspace && !replayActive && !closedToMe
+	// The Calques' state (catalog, checked, opacity), shared by their popover and the map's layers.
 	const mapReferenceLayers = useMapReferenceLayers({
 		operationId,
 		overrides: workspace?.layerWorkspace.visibilityOverrides,
@@ -271,7 +270,7 @@ export function OperationMap({
 	// « Mesurer »: see map-measure/.
 	const measure = useOperationMapMeasure({
 		...{ operationId, drawSessionOpen, contextMenus, positions, assets, pois, drawFlat: flat },
-		...{ onDrawModeChange, onDrawPerimeterModeChange, setEditingZoneId },
+		...{ onDrawModeChange, onDrawPerimeterModeChange, setEditingZoneId, mapRef },
 		...{ phone, replayActive: replayActive || !!replayTab, operationClosed, isReadOnlyViewer },
 		...{ statuses, assetTypes, filteredOutAssetIds, hoveredAssetId, onHoverAsset },
 	})
@@ -474,7 +473,7 @@ export function OperationMap({
 		hoveredAssetId,
 		hoveredPoiId,
 		selectedAssetIds,
-		...{ assetPadById: overlays.assetPadById, measureLabels: measure.markers.labels },
+		...{ assetPadById: overlays.assetPadById, measure: measure.markers },
 		...{ shown3d: terrain.shown3d, alarmedAssetIds: overlays.alarmedAssetIds },
 	})
 
@@ -504,7 +503,7 @@ export function OperationMap({
 
 	useLocateTarget({ mapRef, locateTarget, pois, zones })
 	useMapBottomInset(mapRef, mapLoaded, bottomInset) // Under the panel on a phone
-	usePhoneMapGestures(mapContainerRef, phone, mapRef) // Long press for right click, POI tap
+	usePhoneMapGestures(mapContainerRef, phone, mapRef, !!measure.pick) // Long press, POI tap
 
 	// See use-cancel-drag-on-click.ts.
 	useCancelDragOnClick(assetDrag)
@@ -526,13 +525,13 @@ export function OperationMap({
 	}, [drawModeActive, editingZoneId, drawPerimeterActive, routeLinesGeoJSON, hoistTerraDrawLayers])
 
 	return (
-		<div ref={mapContainerRef} className="relative h-full w-full">
+		<div ref={mapContainerRef} className="operation-map relative h-full w-full">
 			<MapLibreMap
 				ref={mapRef}
 				mapStyle={MAP_STYLES[shownStyleId]}
 				initialViewState={initialMapViewState(initialCenter, initialZoom)}
 				onLoad={handleMapLoad}
-				onClick={measure.mapClick(clearSelectionOnMapClick)}
+				{...pointPickMapProps(workspace?.mapPointPick, measure.mapClick(clearSelectionOnMapClick))}
 				onMoveEnd={handleMoveEnd}
 				onWheel={handleWheel}
 				onRotate={handleRotate}
@@ -541,7 +540,7 @@ export function OperationMap({
 				attributionControl={false}
 				boxZoom={false}
 			>
-				<MapCompass phone={phone} />
+				<MapCompass phone={phone} terrain={terrain} />
 				{/* Every reference layer goes under the Zones, so
 				under every operational data layer and the Calque settings veil. */}
 				<MapReferenceLayers operationId={operationId} layers={mapReferenceLayers.activeLayers} />
@@ -622,6 +621,7 @@ export function OperationMap({
 				)}
 			/>
 			{messageBubble.dock}
+			<MapPointPickBanner pick={workspace?.mapPointPick} />
 
 			{/* Unified map search, hidden in the read-only Rejeu (live included). */}
 			{!replay && !replayTab && (
@@ -644,7 +644,7 @@ export function OperationMap({
 				onSelect={onAddToSelection}
 			/>
 			<MapControls
-				{...{ phone, mapRef, bottomInset, operationId }}
+				{...{ phone, mapRef, bottomInset, operationId, measure }}
 				settings={{ ...displayPreferences, terrain }}
 			/>
 			<MapMeasureControls measure={measure} />
@@ -657,8 +657,7 @@ export function OperationMap({
 				setRouteNoticeAcknowledged={setRouteNoticeAcknowledged}
 				computingAssignments={computingAssignments}
 				assetById={assetById}
-				selectedAssetIds={selectedAssetIds}
-				onClearSelection={onClearSelection}
+				{...{ selectedAssetIds, onClearSelection, measure: measure.entries }}
 				onSendToPoi={canManage && !isReadOnlyViewer ? onAssignPoiToSelection : null}
 			/>
 
@@ -698,7 +697,7 @@ export function OperationMap({
 				setZoneStatus={setZoneStatus}
 				createAssetAt={createAssetAt}
 				createPoiAt={createPoiAt}
-				shown3d={terrain.shown3d}
+				{...{ shown3d: terrain.shown3d, measure: measure.entries }}
 				onSwitchTo2d={terrain.switchTo2d}
 			/>
 

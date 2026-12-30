@@ -44,6 +44,8 @@ export async function listAgents(userId?: string): Promise<Agent[]> {
 				userId: authMembers.userId,
 				id: organizations.id,
 				name: organizations.name,
+				tag: organizations.tag,
+				logoUrl: organizations.logoUrl,
 				role: authMembers.organizationRole,
 			})
 			.from(authMembers)
@@ -80,7 +82,10 @@ export async function listAgents(userId?: string): Promise<Agent[]> {
 		organizations: memberships
 			.filter((membership) => membership.userId === row.userId)
 			// authMembers.organizationRole is a plain text column (same cast as instance-users.ts).
-			.map(({ id, name, role }) => ({ id, name, role: role as OrganizationRole })),
+			.map(({ userId: _userId, role, ...organization }) => ({
+				...organization,
+				role: role as OrganizationRole,
+			})),
 		operationCount: operationRows.filter((operation) => operation.userId === row.userId).length,
 		disabled: row.disabledAt !== null,
 	}))

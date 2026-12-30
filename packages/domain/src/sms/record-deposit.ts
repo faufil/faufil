@@ -1,9 +1,9 @@
-// The records (« fiches ») a phone with internet deposits on the server for
-// teammates who had none. Each person signs their own records with a key per Operation; the
+// The records (« fiches ») a phone with internet deposits for teammates who had none. Each person signs their own records with a key per Operation; the
 // server derives it from its secret on demand, so no key is stored anywhere.
 import { z } from 'zod'
 
 import { base64UrlDecode, base64UrlEncode, utf8Encode } from './bytes'
+import { recordChannelSchema } from './record-origin'
 import { hmacSha256 } from './sha256'
 import { type SmsRecord, readSmsRecordAt } from './sms-record'
 
@@ -18,8 +18,7 @@ export function deriveSmsRecordKey(
 	return hmacSha256(utf8Encode(serverSecret), utf8Encode(`${KEY_LABEL}\0${operationId}\0${userId}`))
 }
 
-/** The key as the App Terrain receives it in its mission context. */
-export const encodeSmsRecordKey = base64UrlEncode
+export const encodeSmsRecordKey = base64UrlEncode // As the mission context gives it
 
 /** One record exactly, as `SmsRecord.bytes` in base64url; null when it is not one. */
 export function decodeDepositedSmsRecord(encoded: string): SmsRecord | null {
@@ -43,6 +42,7 @@ export const depositSmsRecordsInputSchema = z.object({
 		)
 		.min(1)
 		.max(SMS_DEPOSIT_MAX_RECORDS),
+	channel: recordChannelSchema.default({ kind: 'sms' }), // Phones not updated send none
 })
 export type DepositSmsRecordsInput = z.infer<typeof depositSmsRecordsInputSchema>
 
@@ -50,7 +50,9 @@ export const smsDepositRefusalSchema = z.enum([
 	'corrupt', // not one record
 	'unknownAuthor', // no member of the Operation has this short id, or two have it
 	'unknownAsset',
+	'unknownStatus', // a status no definition of the Operation has, or two have
 	'badSignature',
+	'readOnlyRole', // a status from an Observateur, who cannot change one
 	'notAssigned', // the author was not on this Moyen at the time of the record
 	'future',
 	'paused', // a position or a message from a Moyen in Pause: only the SOS goes
@@ -69,8 +71,8 @@ export const smsDepositResultSchema = z.object({
 	index: z.number().int(),
 	status: z.enum(['accepted', 'known', 'older', 'refused']),
 	reason: smsDepositRefusalSchema.nullable(),
-	/** The Alerte its SOS opened or found, closed or not. */
-	alertId: z.string().uuid().nullable(),
+	alertId: z.string().uuid().nullable(), // The Alerte its SOS opened or found, closed or not
 	messageId: z.string().uuid().nullable(),
+	reply: z.string().optional(), // A SOS from a beacon: the signed « reçu » to send back by radio
 })
 export type SmsDepositResult = z.infer<typeof smsDepositResultSchema>

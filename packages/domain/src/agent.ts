@@ -55,9 +55,16 @@ export const agentSchema = z.object({
 	createdByName: z.string().nullable(),
 	createdAt: z.date(),
 	lastUsedAt: z.date().nullable(),
-	// The Role in each Organization, and how many Operations it is in.
+	// The Role in each Organization, and how many Operations it is in. The tag and logo draw
+	// the Organization next to its name.
 	organizations: z.array(
-		z.object({ id: z.string(), name: z.string(), role: organizationRoleSchema }),
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			tag: z.string(),
+			logoUrl: z.string().nullable(),
+			role: organizationRoleSchema,
+		}),
 	),
 	operationCount: z.number().int(),
 	disabled: z.boolean(),

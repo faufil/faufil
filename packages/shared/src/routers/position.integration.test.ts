@@ -13,9 +13,9 @@ import {
 	trackers,
 } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
+import { openOperationAs, openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	defaultAssetTypeId,
 	signUpAndAuthenticate,
@@ -37,7 +37,7 @@ describe('position router', () => {
 	it('cuts position ingest while unavailable, resumes on available', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -74,7 +74,7 @@ describe('position router', () => {
 	it('report rejects a caller with no active Assignment (BAD_REQUEST)', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation } = await openedOperationWithAssetAs(ctx, org.id)
 
 		await expect(
 			createCaller(ctx).position.report({
@@ -90,7 +90,7 @@ describe('position router', () => {
 	it('report → asset_positions round trip for a single-crew Asset', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -119,7 +119,7 @@ describe('position router', () => {
 	it('rejects a far-future capturedAt and does not freeze the Moyen', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -174,7 +174,7 @@ describe('position router', () => {
 	it('records a tracker-sourced position (trackerId set, userId null) and the recompute keys it onto the crewless Moyen', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const secret = crypto.randomUUID()
 		await seedFakeTracker(operation.id, asset.id, secret)
 
@@ -213,7 +213,7 @@ describe('position router', () => {
 	it('the recompute averages a Tracker reading alongside a User reading on the same Moyen', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		const secret = crypto.randomUUID()
@@ -248,7 +248,7 @@ describe('position router', () => {
 	it('drives the asset_positions recompute end-to-end over MQTT, like position.report', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const secret = crypto.randomUUID()
 		await seedFakeTracker(operation.id, asset.id, secret)
@@ -273,7 +273,7 @@ describe('position router', () => {
 	it('tracker.report rejects an invalid secret with UNAUTHORIZED', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		await seedFakeTracker(operation.id, asset.id, crypto.randomUUID())
 
 		await expect(
@@ -331,7 +331,7 @@ describe('position router', () => {
 	it('reportByNode resolves nodeId→binding, inserts a tracker-sourced position, and recompute keys it onto the Moyen', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const nodeId = `!${crypto.randomUUID()}`
 		const { orgTrackerId, bindingId } = await seedMeshtasticBinding(
 			org.id,
@@ -376,7 +376,7 @@ describe('position router', () => {
 	it('reportByNode rejects an unknown nodeId cleanly (NOT_FOUND, not a 500)', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		await createOperationWithAssetAs(ctx, org.id)
+		await openedOperationWithAssetAs(ctx, org.id)
 		await expect(
 			createCaller(ctx).tracker.reportByNode({
 				nodeId: '!nope',
@@ -412,7 +412,7 @@ describe('position router', () => {
 	it("reportByNode won't resolve a nodeId in an org the caller has no Admin/Éditeur role on", async () => {
 		const a = await signUpAndAuthenticate()
 		const orgA = await createOrganizationAs(a.ctx)
-		const { operation, asset } = await createOperationWithAssetAs(a.ctx, orgA.id)
+		const { operation, asset } = await openedOperationWithAssetAs(a.ctx, orgA.id)
 		const nodeId = `!${crypto.randomUUID()}`
 		await seedMeshtasticBinding(orgA.id, operation.id, asset.id, nodeId)
 		// A different user with no membership in orgA and not an Instance Manager.
@@ -430,7 +430,7 @@ describe('position router', () => {
 	it('reportByNode lets an Instance Manager inject cross-org (the public MQTT daemon path)', async () => {
 		const owner = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(owner.ctx)
-		const { operation, asset } = await createOperationWithAssetAs(owner.ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(owner.ctx, org.id)
 		const nodeId = `!${crypto.randomUUID()}`
 		await seedMeshtasticBinding(org.id, operation.id, asset.id, nodeId, 'public')
 		// A different user, granted Instance Manager, not a member of the org.
@@ -450,8 +450,8 @@ describe('position router', () => {
 	it('reportByNodeBatch applies every frame, and rejects the whole batch (pre-apply) on a bad nodeId', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const op1 = await createOperationWithAssetAs(ctx, org.id)
-		const op2 = await createOperationWithAssetAs(ctx, org.id)
+		const op1 = await openedOperationWithAssetAs(ctx, org.id)
+		const op2 = await openedOperationWithAssetAs(ctx, org.id)
 		const node1 = `!${crypto.randomUUID()}`
 		const node2 = `!${crypto.randomUUID()}`
 		await seedMeshtasticBinding(org.id, op1.operation.id, op1.asset.id, node1)
@@ -510,8 +510,8 @@ describe('position router', () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
 		const { operation, asset } = await createTrainingOperationWithAsset(ctx, org.id)
+		await openOperationAs(ctx, operation.id)
 		const caller = createCaller(ctx)
-
 		const tracker = await caller.tracker.create({
 			operationId: operation.id,
 			assetId: asset.id,
@@ -542,7 +542,7 @@ describe('position router', () => {
 	it('tracker provisioning is forbidden on a REAL operation (structural gate, no override)', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id) // REAL
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id) // REAL
 		const caller = createCaller(ctx)
 
 		await expect(
@@ -698,7 +698,7 @@ describe('position router', () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
 		const caller = createCaller(ctx)
-		const { operation: realOp } = await createOperationWithAssetAs(ctx, org.id) // REAL
+		const { operation: realOp } = await openedOperationWithAssetAs(ctx, org.id) // REAL
 
 		await db.insert(instanceManagers).values({ userId })
 
@@ -711,7 +711,7 @@ describe('position.setManualPosition', () => {
 	it('persists a manual placement, then a real report overwrites it wholesale', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const since = new Date()
 
@@ -764,7 +764,7 @@ describe('position.setManualPosition', () => {
 	it('adds a point to the trail', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const since = new Date()
 

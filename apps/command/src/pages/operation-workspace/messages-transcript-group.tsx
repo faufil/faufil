@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { FieldAuthorAvatar } from './field-author-avatar'
+import { messageAuthorName } from './message-author-name'
 import { MessageBubble } from './message-bubble'
 import { MessageMeta, formatMessageMeta } from './message-meta'
 import { type QuoteContext, buildQuotePreview, messageMapPoint } from './message-reply'
@@ -49,7 +50,7 @@ export function TranscriptGroup({
 		{
 			isPending: !firstRow,
 			authorId: firstRow?.authorId ?? null,
-			authorName: firstRow?.authorName ?? null,
+			authorName: firstRow ? messageAuthorName(firstRow, t) : null,
 			authorAssetId: firstRow?.authorAssetId ?? null,
 			fromField: group.fromField,
 		},

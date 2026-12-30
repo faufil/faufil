@@ -34,15 +34,6 @@ with or without the Solo Outing.
 Until the Operation is "Open", the button does not appear in the Field App, and the settings
 card says so.
 
-On the same page, an Admin sets two cards for SMS, off by default. Only Admins see them.
-
-- **Number for the team's SMS.** Without internet, the Field App prepares an SMS to this number,
-  sent on the phone's own plan. The **Displayed name** is optional, for example "Duty desk".
-- **SMS between teammates.** Without internet, teammates text each other on their own plan. Each
-  person can then give their number in **My account**, and choose to share it.
-
-A shared number is visible to the people of the same Organization assigned to the same Operation.
-
 ## Coordination side {#côté-coordination}
 
 ### :icone[siren] Handle an SOS {#traiter-un-sos}
@@ -102,48 +93,6 @@ gives the person's name and how far they are from you, never the position. See [
 
 :::
 
-### :icone[message-square] Confirm an SOS received by SMS {#sms-reçu}
-
-Without internet, the Field App sends an SOS, a position or a message by SMS to the team's
-number. The SMS holds a link.
-
-Without the Field App, this link opens a page with a button to open Faufil Coordination.
-
-1. Open the link. If you are not signed in, sign in: the page comes back to the link.
-2. Check the Asset, the time of the reading, the position on the map and the message.
-3. Click **Open the Alert and place the Asset**. For a position, click **Place the Asset**, for a
-   message **Add to the thread**.
-
-If the SMS was copied without being opened, paste it into **Place by coordinates**: Faufil recognizes
-it and offers **Open the SMS**.
-
-[An SOS received by SMS, before it is confirmed](/img/captures/en/coordination/sos-recu-par-sms.webp)
-
-**Example.** Patrouille Valcroissant has no internet left. Its SOS arrives by SMS on the duty
-phone. Claire Vernet opens the link and confirms: the Alert opens.
-
-:::details
-
-Nothing is recorded before the click. Opening the link, or letting a messaging app show its
-preview, changes nothing.
-
-Only an Admin, or an Editor who can edit this Asset, can confirm. Other members read the page,
-with the reason.
-
-A link can carry several records. SOS come first, and each record is confirmed on its own.
-
-A position older than the one on the map does not move the Asset: **Keep in the Journal** adds
-it to its history. An SOS that already arrived over the internet does not open a second Alert:
-the page says so and leads to the first one.
-
-Each record is signed by the phone that wrote it. With an invalid signature, nothing can be
-confirmed: place the position by hand.
-
-On the Asset sheet, in the thread and on the Alert, Faufil shows "received by SMS at 15:14, via
-Alix Roche": when the server received it, and who passed it on.
-
-:::
-
 ## Field side {#côté-terrain}
 
 ### :icone[life-buoy] Send an SOS {#envoyer-un-sos}
@@ -154,8 +103,12 @@ The red **SOS** button sits on the map, top right.
    The screen darkens and a ring fills around a countdown.
 2. **The phone vibrates.**\
    The SOS goes out and a red screen confirms it.
-3. **A red banner stays on screen.**\
-   It is on every tab, above the status banner.
+3. **The SOS panel stays on screen.**\
+   It is red, **"SOS not received yet"**, until coordination has it. It turns green, **"SOS
+   received at 15:04"**, when the server has confirmed it, then **"SOS acknowledged"**.
+
+   It shows one line per way to send. It is on every tab, above the status banner, and stays on
+   screen if the app is closed and opened again.
 
 [SOS held for 3 seconds, confirmation screen, then the SOS is lifted](/videos/app-terrain/sos.mp4 "18 seconds, no sound.")
 
@@ -178,21 +131,23 @@ and can be lifted, even if your Asset is taken away from you.
 
 ### :icone[circle-check] Cancel your SOS {#lever-son-sos}
 
-When everything is fine, the red banner lets you lift the SOS.
+When everything is fine, the SOS panel lets you lift it.
 
-1. On the red banner, tap **Lift the SOS**.
+1. On the SOS panel, tap **Lift the SOS**.
 2. Confirm.
 
-[The red SOS sent banner, with Lift the SOS, above the Solo Outing](/img/captures/en/terrain/sos-bandeau.webp "© IGN")
+[The green SOS received panel, with Lift the SOS, above the Solo Outing](/img/captures/en/terrain/sos-bandeau.webp "© IGN")
 
 **Example.** Gaël Morin reaches the Abri de Valcroissant on foot and cancels the SOS.
 
 :::details
 
-The banner changes to **"SOS acknowledged"** when someone handles it.
+The panel changes to **"SOS acknowledged"** when someone handles it, with their name: "Claire
+Vernet is on it".
 
-On the map, the button shows **Sent** (**Pending** without a network): tap it to see the SOS
-status again. If coordination lifts the SOS on their side, the red banner gives way to
+On the map, the button shows **Received** (**Pending** while it is sent, **Not sent** without a
+network): tap it to see the SOS status again. If coordination lifts the SOS on their side, the
+panel gives way to
 **"SOS lifted"**: "Coordination lifted your SOS." Tap **Dismiss** to remove it. With the app
 closed, a **"SOS lifted"** notification tells you.
 
@@ -202,10 +157,13 @@ closed, a **"SOS lifted"** notification tells you.
 
 - **Does the SOS go out without a network?** It is queued and goes out as soon as the network
   is back. No notification goes out before: in a dead zone, coordination does not know.
+- **Does the SOS go out by SMS?** No, even if a number is set in the Operation. Without internet,
+  also raise the alarm another way: a call, a radio or an SMS you write yourself.
 - **Other items were already waiting.** The SOS goes out before them: points, messages and
   status changes.
-- **The banner says "SOS waiting for network".** No one has been notified yet. The banner
-  changes to **"SOS sent"** when coordination has received it, and only at that moment.
+- **The panel says "SOS not sent".** No way to send can carry it: no one is notified. It
+  changes to **"SOS not received yet"** once the network is back, then to **"SOS received
+  at …"** only when coordination has received it.
 - **Lifting the SOS needs a network.** Without one, the app shows "Could not lift the SOS
   right now. Try again when the network is back." The SOS stays open.
 - **I am going alone into a dead zone.** The [Solo Outing](/securite/partir-en-solo) notifies
@@ -218,15 +176,11 @@ closed, a **"SOS lifted"** notification tells you.
   to you.
 - **The screen shows "SOS not sent".** The button was released before 3 seconds. Try again and
   hold until it vibrates.
-- **The banner stays on "SOS waiting for network".** The phone has no network yet. Coordination
-  has received nothing.
+- **The panel stays red.** The server has not confirmed the SOS yet: coordination has received
+  nothing. **Sending over Wi-Fi** or **Sending over mobile data** says it is on its way, with the
+  attempt number: **"Sending over Wi-Fi, attempt 3"**.
 - **My Asset was on Pause.** The SOS ends the Pause. Position tracking resumes right away, even
   without a network, and continues after the SOS is lifted.
 - **I had asked for a Pause without a network, before the SOS.** It is not sent after the SOS.
 - **The SOS stays open.** An SOS never closes by itself. It is lifted by the person who sent it,
   by an Alert Responder or by an Admin or Editor.
-- **The link's page says "Damaged link".** The SMS was cut, or only part of it arrived. Copy
-  the whole SMS into **Place by coordinates**.
-- **Your organization hosts Faufil itself.** The SMS link opens the Faufil project's page, which
-  does not know your instance. Paste the SMS into **Place by coordinates** in your Faufil
-  Coordination.

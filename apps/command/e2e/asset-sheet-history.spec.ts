@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
+import { openOperation } from './open-operation'
 import { assignCurrentUserToAsset, setUpOperationWithAssetAndPoi } from './test-helpers'
 
 // « Historique » in the sheet of a Moyen: the day's statuses, the events
@@ -49,6 +50,7 @@ for (const mode of MODES) {
 		const operationId = page.url().match(/operations\/([0-9a-f-]{36})/)?.[1] as string
 		expect(operationId).toBeTruthy()
 		await assignCurrentUserToAsset(page, assetName)
+		openOperation(operationId)
 		await reportWalk(page, operationId)
 
 		// A status changed from the sheet, after the last position.

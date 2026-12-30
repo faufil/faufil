@@ -33,6 +33,8 @@ import {
 import { z } from 'zod'
 
 import { requireOperationMembership } from '../authorization'
+import { missionMeshcore } from '../meshcore/channel'
+import { meshcoreMissionContextSchema } from '../meshcore/schemas'
 import { resolveReportTarget } from '../position-report'
 import { encodedSmsRecordKey } from '../sms-record-key'
 import { logSystemEvent } from '../system-journal'
@@ -140,6 +142,7 @@ export const fieldRouter = router({
 				teamSms: teamSmsContactSchema,
 				teammateSms: z.boolean(), // « SMS entre équipiers » is on
 				smsRecordKey: z.string().nullable(), // Signs her records, while SMS are on
+				meshcore: meshcoreMissionContextSchema.nullable(), // The beacon channel, see channel.ts
 			}),
 		)
 		.query(async ({ ctx, input }) => {
@@ -170,7 +173,8 @@ export const fieldRouter = router({
 			const teammateSms = operation?.teamSms.teammatesEnabled ?? false
 			const smsRecordKey =
 				teamSms || teammateSms ? encodedSmsRecordKey(input.operationId, ctx.session.user.id) : null
-			const sms = { teamSms, teammateSms, smsRecordKey }
+			const meshcore = await missionMeshcore(ctx, input.operationId, own !== undefined)
+			const sms = { teamSms, teammateSms, smsRecordKey, meshcore }
 
 			// From the caller's Operation Member row, not
 			// her Assignment, so the lock reaches her before she holds an Asset. A null

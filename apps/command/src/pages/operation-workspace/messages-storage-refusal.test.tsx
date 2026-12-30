@@ -78,7 +78,7 @@ describe('Messages, a file refused for lack of space', () => {
 		)
 		const { result, sendAsync } = setup()
 		const files = [photo('Pont.jpg'), photo('Barrage.jpg'), photo('Route.jpg')]
-		act(() => result.current.composer.threadDraft.setText('Route coupée au pont'))
+		act(() => result.current.composer.threadDraft.setText('Route coupée au pont', []))
 		act(() => result.current.composer.threadDraft.addFiles(files))
 		act(() => result.current.composer.send())
 
@@ -104,7 +104,7 @@ describe('Messages, a file refused for lack of space', () => {
 	it('a text message goes when the trial is full', async () => {
 		upload.mockImplementation(storageFull)
 		const { result, sendAsync } = setup()
-		act(() => result.current.composer.threadDraft.setText('Arbre sur la route'))
+		act(() => result.current.composer.threadDraft.setText('Arbre sur la route', []))
 		act(() => result.current.composer.send())
 		await waitFor(() => expect(sendAsync).toHaveBeenCalledTimes(1))
 		expect(upload).not.toHaveBeenCalled()

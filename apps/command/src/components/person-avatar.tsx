@@ -42,13 +42,13 @@ export interface CrewMember {
 
 const MAX_SHOWN = 3
 
-// A Moyen's crew, stacked: 3 photos at most, then « +N ». The names are the tooltip and what a
-// screen reader reads. Nothing at all for a Moyen without crew.
+// A Moyen's crew, stacked: one to three photos, or two then « +N ». The names are the tooltip
+// and what a screen reader reads. Nothing at all for a Moyen without crew.
 export function CrewAvatars({ crew, className }: { crew: CrewMember[]; className?: string }) {
 	const { t } = useTranslation()
 	if (crew.length === 0) return null
 	const names = crew.map((member) => member.name).join(', ')
-	const hidden = crew.length - MAX_SHOWN
+	const shown = crew.length > MAX_SHOWN ? MAX_SHOWN - 1 : crew.length
 	const ring = 'box-content border-2 border-card'
 	return (
 		<span
@@ -58,7 +58,7 @@ export function CrewAvatars({ crew, className }: { crew: CrewMember[]; className
 			className={cn('flex shrink-0 items-center', className)}
 			data-testid="crew-avatars"
 		>
-			{crew.slice(0, MAX_SHOWN).map((member, index) => (
+			{crew.slice(0, shown).map((member, index) => (
 				<span
 					key={member.id}
 					data-testid="crew-avatar"
@@ -67,7 +67,7 @@ export function CrewAvatars({ crew, className }: { crew: CrewMember[]; className
 					<PersonAvatar name={member.name} image={member.image} size={20} className={ring} />
 				</span>
 			))}
-			{hidden > 0 && (
+			{crew.length > shown && (
 				<span
 					data-testid="crew-avatars-more"
 					className={cn(
@@ -75,7 +75,7 @@ export function CrewAvatars({ crew, className }: { crew: CrewMember[]; className
 						ring,
 					)}
 				>
-					+{hidden}
+					+{crew.length - shown}
 				</span>
 			)}
 		</span>

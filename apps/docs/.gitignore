@@ -12,6 +12,9 @@
 # à la racine du dépôt — jamais committée, toujours régénérée
 # avant `start`/`build`.
 /docs/ressources/notes-de-version.md
+# Générées par scripts/generate-whats-new.mjs depuis packages/i18n/src/release-notes/.
+/docs/ressources/nouveautes.mdx
+/i18n/en/docusaurus-plugin-content-docs/current/ressources/nouveautes.mdx
 
 # Misc
 .DS_Store

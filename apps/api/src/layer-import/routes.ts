@@ -1,6 +1,3 @@
-import { createReadStream } from 'node:fs'
-import { stat } from 'node:fs/promises'
-import { Readable } from 'node:stream'
 import { auth } from '@faufil/db'
 import {
 	LayerImportError,
@@ -13,6 +10,7 @@ import { z } from 'zod'
 
 import { readableLinkFile } from '../layer-access'
 import { mayWriteLayers } from '../layer-write-check'
+import { serveFileWithRanges } from './serve-file'
 import type { LayerImportService } from './service'
 import { MAX_DOWNLOAD_BYTES } from './source'
 
@@ -56,6 +54,12 @@ const commitSchema = z
 		message: 'layerId-xor-name',
 	})
 
+const featuresSchema = z.object({
+	operationId: z.string().uuid(),
+	stageId: z.string().uuid(),
+	perimeterOnly: z.boolean().default(false),
+})
+
 const summarySchema = z.object({
 	operationId: z.string().uuid(),
 	source: layerImportUrlSourceSchema,
@@ -92,23 +96,6 @@ async function writerOf(c: Context, operationId: string): Promise<string | Respo
 	if (!session) return c.json({ error: 'UNAUTHORIZED' }, 401)
 	const writes = await mayWriteLayers(session.user.id, operationId)
 	return writes ? session.user.id : c.json({ error: 'FORBIDDEN' }, 403)
-}
-
-// The bytes a `Range` header asks for: null when it cannot be satisfied.
-function byteRange(header: string, size: number): { start: number; end: number } | null {
-	const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim())
-	if (!match || (match[1] === '' && match[2] === '')) return null
-	let start: number
-	let end: number
-	if (match[1] === '') {
-		// bytes=-N: the last N bytes.
-		start = Math.max(0, size - Number(match[2]))
-		end = size - 1
-	} else {
-		start = Number(match[1])
-		end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1)
-	}
-	return start >= size || start > end ? null : { start, end }
 }
 
 async function summarizeUploaded(c: Context, service: LayerImportService): Promise<Response> {
@@ -227,6 +214,21 @@ export function createLayerImportRoutes(service: LayerImportService) {
 		}
 	})
 
+	// The objects of a reading as WGS84 GeoJSON, for a POI and Zones lot (2 000 at most).
+	// The reading stays: « Retour » then an import as a Calque still works.
+	routes.post('/features', async (c) => {
+		const parsed = featuresSchema.safeParse(await c.req.json().catch(() => null))
+		if (!parsed.success) return c.json({ error: 'BAD_REQUEST' }, 400)
+		const userId = await writerOf(c, parsed.data.operationId)
+		if (typeof userId !== 'string') return userId
+		try {
+			return c.json(await service.features({ ...parsed.data, userId }))
+		} catch (error) {
+			const { body, status } = errorResponse(error)
+			return c.json(body, status)
+		}
+	})
+
 	// Runs the conversion of a Calque lié again: from its address (JSON body), or
 	// from a file dropped again (multipart, for a link that came from a file).
 	routes.post('/refresh', async (c) => {
@@ -247,38 +249,7 @@ export function createLayerImportRoutes(service: LayerImportService) {
 	// The PMTiles file of a Calque lié, with HTTP Range, same read rights as the tree.
 	routes.get('/files/:layerId', async (c) => {
 		const file = await readableLinkFile(c, service)
-		if (file instanceof Response) return file
-
-		let size: number
-		try {
-			size = (await stat(file.path)).size
-		} catch {
-			return c.json({ error: 'not found' }, 404)
-		}
-		const headers = {
-			'Content-Type': 'application/octet-stream',
-			'Accept-Ranges': 'bytes',
-			'Cache-Control': 'private, no-cache',
-		}
-		const range = c.req.header('range')
-		if (!range) {
-			return c.body(Readable.toWeb(createReadStream(file.path)) as ReadableStream, 200, {
-				...headers,
-				'Content-Length': String(size),
-			})
-		}
-		const bytes = byteRange(range, size)
-		if (!bytes) return c.body(null, 416, { 'Content-Range': `bytes */${size}` })
-		const { start, end } = bytes
-		return c.body(
-			Readable.toWeb(createReadStream(file.path, { start, end })) as ReadableStream,
-			206,
-			{
-				...headers,
-				'Content-Range': `bytes ${start}-${end}/${size}`,
-				'Content-Length': String(end - start + 1),
-			},
-		)
+		return file instanceof Response ? file : serveFileWithRanges(c, file.path)
 	})
 
 	return routes

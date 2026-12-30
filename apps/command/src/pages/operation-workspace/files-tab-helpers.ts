@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { type MessageAttachment, isImageAttachmentType } from '@faufil/domain'
+import { INTERNET_ORIGIN, type MessageAttachment, isImageAttachmentType } from '@faufil/domain'
 
 import type { RouterOutputs } from '@/lib/trpc'
 
@@ -133,8 +133,10 @@ export function viewerMessages(files: readonly MessageFileRow[]): MessageRow[] {
 			writtenAt: null,
 			authorName: file.authorName,
 			authorImage: null, // not in the files list
+			origin: INTERNET_ORIGIN,
 			authorAssetId: file.authorAssetId,
 			isDescending: file.fromCoordination,
+			authorNameRemoved: false, // a swept Operation has no file left
 			attachments: [],
 			location: null,
 			mentions: [],

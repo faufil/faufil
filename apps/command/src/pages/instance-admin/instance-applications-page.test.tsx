@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 // The Instance Manager's Applications page. A return address is checked before
 // sending, the secret shows once, disabling asks first. The form and the secret
 // live in a dialog.
-const applications = [
+const baseApplications = [
 	{
 		clientId: 'faufil-qgis',
 		name: 'QGIS',
@@ -27,6 +27,11 @@ const applications = [
 		createdAt: null,
 	},
 ]
+
+let applications: typeof baseApplications = baseApplications
+
+const writeText = vi.fn(() => Promise.resolve())
+Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
 type MutationKey = 'declare' | 'setDisabled'
 const mutate = { declare: vi.fn(), setDisabled: vi.fn() }
@@ -65,6 +70,8 @@ beforeAll(async () => {
 
 afterEach(() => {
 	for (const fn of Object.values(mutate)) fn.mockReset()
+	writeText.mockClear()
+	applications = baseApplications
 })
 
 function renderPage() {
@@ -91,6 +98,29 @@ function fillForm(redirect: string) {
 }
 
 describe('InstanceApplicationsPage', () => {
+	it('writes the type under the name, its permissions and its state', () => {
+		renderPage()
+		expect(screen.getByText('Logiciel installé')).toBeTruthy()
+		expect(screen.getByText('Site web')).toBeTruthy()
+		expect(screen.queryByText('faufil-qgis')).toBeNull()
+		expect(screen.getByText('Active')).toBeTruthy()
+		expect(screen.getByText('Désactivée')).toBeTruthy()
+	})
+
+	it('copies the identifier from the menu', () => {
+		renderPage()
+		openMenu('QGIS')
+		fireEvent.click(screen.getByRole('menuitem', { name: "Copier l'identifiant" }))
+		expect(writeText).toHaveBeenCalledWith('faufil-qgis')
+	})
+
+	it('offers to declare one from the empty list', () => {
+		applications = []
+		renderPage()
+		expect(screen.getByText('Aucune application.')).toBeTruthy()
+		expect(screen.getAllByRole('button', { name: 'Déclarer une application' })).toHaveLength(2)
+	})
+
 	it('names a refused http:// address and keeps the form from sending', () => {
 		renderPage()
 		fillForm('http://exemple.org/callback')

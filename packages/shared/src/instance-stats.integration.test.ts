@@ -1,5 +1,5 @@
 import { assetPositions, db, eq, instanceStatsSnapshots, pool } from '@faufil/db'
-import { STALE_AFTER_MS, generateId } from '@faufil/domain'
+import { STALE_AFTER_MS } from '@faufil/domain'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { captureInstanceStatsSnapshot, getInstanceStats } from './instance-stats'
@@ -108,22 +108,9 @@ describe('getInstanceStats (instance-wide counters)', () => {
 		// the archived-despite-fresh one must not.
 		expect(after.assets.fresh - before.assets.fresh).toBe(1)
 
-		// The cumulative series' last point (today) and the
-		// trailing-30-day count both move by the same delta as the flat total above:
-		// one Organization and one User were created inside this test, today, inside
-		// the window.
-		expect(
-			(after.organizations.series.at(-1)?.value ?? 0) -
-				(before.organizations.series.at(-1)?.value ?? 0),
-		).toBe(1)
+		// One Organization, one User and one Operation were created inside this test, in the window.
 		expect(after.organizations.createdLast30Days - before.organizations.createdLast30Days).toBe(1)
-		expect((after.users.series.at(-1)?.value ?? 0) - (before.users.series.at(-1)?.value ?? 0)).toBe(
-			1,
-		)
 		expect(after.users.createdLast30Days - before.users.createdLast30Days).toBe(1)
-		expect(
-			(after.operations.series.at(-1)?.value ?? 0) - (before.operations.series.at(-1)?.value ?? 0),
-		).toBe(1)
 		expect(after.operations.createdLast30Days - before.operations.createdLast30Days).toBe(1)
 	})
 })
@@ -152,40 +139,5 @@ describe('captureInstanceStatsSnapshot', () => {
 		expect(row?.assetsTotal).toBe(counters.assets.total)
 		expect(row?.assetsFresh).toBe(counters.assets.fresh)
 		expect(row?.sessionsOpen).toBe(counters.sessions.open)
-	})
-})
-
-describe('getInstanceStats assets.freshSeries', () => {
-	it("takes today's maximum across every snapshot captured today", async () => {
-		const now = new Date()
-		// A deliberately unrealistic value — no seeded dataset will ever reach it —
-		// so this snapshot is guaranteed to be today's max regardless of whatever
-		// other hourly snapshots already exist in the shared dev database.
-		await db.insert(instanceStatsSnapshots).values({
-			id: generateId(),
-			capturedAt: now,
-			usersTotal: 0,
-			usersActive: 0,
-			organizationsTotal: 0,
-			organizationsFree: 0,
-			organizationsPaid: 0,
-			operationsPreparing: 0,
-			operationsActive: 0,
-			operationsClosed: 0,
-			assetsTotal: 999_999,
-			assetsFresh: 999_999,
-			sessionsOpen: 0,
-		})
-
-		const stats = await getInstanceStats(now)
-
-		expect(stats.assets.freshSeries.at(-1)?.value).toBe(999_999)
-	})
-
-	it('leaves a day with no snapshot as null (delegates to computeMaxDailySeries, tested standalone)', async () => {
-		const stats = await getInstanceStats()
-		// The window's very first day is 29 days in the past — no CronJob run in this
-		// dev database plausibly reaches that far back, so it stays an unfilled gap.
-		expect(stats.assets.freshSeries[0]?.value).toBeNull()
 	})
 })

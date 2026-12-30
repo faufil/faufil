@@ -77,7 +77,9 @@ export function TowardTargetLayer({ between }: { between: BetweenAssets }) {
 }
 
 /** « Entre moyens » on the map: toward every Moyen or toward one target. */
-export function BetweenTabLayer({ between }: { between: BetweenAssets }) {
-	if (between.toward.target.kind === 'all') return <BetweenAssetsLayer between={between} />
+export function BetweenTabLayer({ between, thin }: { between: BetweenAssets; thin: boolean }) {
+	if (between.toward.target.kind === 'all') {
+		return <BetweenAssetsLayer between={between} thin={thin} />
+	}
 	return <TowardTargetLayer between={between} />
 }

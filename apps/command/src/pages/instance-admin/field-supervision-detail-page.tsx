@@ -61,7 +61,7 @@ export function FieldSupervisionDetailPage() {
 				</Link>
 			</nav>
 			<header className="flex flex-col gap-1">
-				<h2 className="text-2xl font-semibold">{phoneTitle}</h2>
+				<h1 className="font-heading text-2xl font-semibold">{phoneTitle}</h1>
 				{device && <p className="text-sm text-muted-foreground">{device}</p>}
 			</header>
 			<TrackingSessionList person={person} />

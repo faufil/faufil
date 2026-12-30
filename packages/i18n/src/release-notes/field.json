@@ -1,0 +1,122 @@
+[
+	{
+		"version": "next",
+		"lines": [
+			{
+				"icon": "send",
+				"fr": "Voyez par où part un envoi, et si votre SOS est reçu",
+				"en": "See how each item is sent, and whether your SOS was received"
+			},
+			{
+				"icon": "users",
+				"fr": "Voyez les moyens sans utilisateur dans « Sur le terrain »",
+				"en": "See Assets with no user in “In the field”"
+			},
+			{
+				"icon": "wrench",
+				"fr": "Corrigé : « Sans réseau » restait affiché pendant l’envoi des positions",
+				"en": "Fixed: “No network” stayed on screen while positions were sent"
+			}
+		]
+	},
+	{
+		"version": "1.66.0",
+		"date": "2026-12-29",
+		"lines": [
+			{
+				"icon": "map-pin",
+				"fr": "Joignez un lieu à un message",
+				"en": "Attach a place to a message"
+			},
+			{
+				"icon": "at-sign",
+				"fr": "Mentionnez un moyen dans un message avec @",
+				"en": "Mention an Asset in a message with @"
+			}
+		]
+	},
+	{
+		"version": "1.65.0",
+		"date": "2026-12-29",
+		"lines": [
+			{
+				"icon": "bell",
+				"fr": "Répondez à un message ou prenez en charge une alerte depuis la notification",
+				"en": "Reply to a message or take charge of an alert from the notification"
+			},
+			{
+				"icon": "route",
+				"fr": "Créez une tournée depuis la carte et suivez-la sans réseau",
+				"en": "Create a tour from the map and follow it without network"
+			},
+			{
+				"icon": "map-pin",
+				"fr": "Ouvrez sur la carte les lieux reçus dans Messages",
+				"en": "Open places received in Messages on the map"
+			},
+			{
+				"icon": "wrench",
+				"fr": "Corrigé sur Android : des points disparaissaient de la carte",
+				"en": "Fixed on Android: points disappearing from the map"
+			}
+		]
+	},
+	{
+		"version": "1.64.0",
+		"date": "2026-12-28",
+		"lines": [
+			{
+				"icon": "bell",
+				"fr": "Reconnaissez chaque type de notification à son son",
+				"en": "Recognize each kind of notification by its sound"
+			},
+			{
+				"icon": "user",
+				"fr": "Prolongez une sortie en solo",
+				"en": "Extend a solo outing"
+			},
+			{
+				"icon": "map",
+				"fr": "Voyez la zone couverte par la carte hors ligne",
+				"en": "See the area covered by the offline map"
+			},
+			{
+				"icon": "wrench",
+				"fr": "Corrigé : l’aide fermait l’application",
+				"en": "Fixed: Help closing the app"
+			}
+		]
+	},
+	{
+		"version": "1.63.0",
+		"date": "2026-12-26",
+		"lines": [
+			{
+				"icon": "message-square",
+				"fr": "Répondez à un check-in pendant que vous écrivez un message",
+				"en": "Answer a check-in while writing a message"
+			},
+			{
+				"icon": "wrench",
+				"fr": "Corrigé : l’application redemandait la connexion sans réseau",
+				"en": "Fixed: the app asking to sign in again without network"
+			}
+		]
+	},
+	{
+		"version": "1.62.0",
+		"date": "2026-12-25",
+		"lines": [
+			{
+				"icon": "circle-help",
+				"fr": "Lisez l’aide sans réseau",
+				"en": "Read the help without network"
+			},
+			{
+				"icon": "wrench",
+				"fr": "Corrigé sur Android : le clavier masquait le champ de Messages",
+				"en": "Fixed on Android: the keyboard covering the Messages field"
+			}
+		]
+	}
+]

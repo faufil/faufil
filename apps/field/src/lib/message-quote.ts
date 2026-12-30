@@ -1,3 +1,5 @@
+import { type AuthorLabels, messageAuthorName } from './message-author-label'
+
 // The message a reply quotes, as its bubble shows it: who wrote it, then its
 // text. « Vous » for the caller, the author's name otherwise, a Coordination author
 // included (the fixed « Coordinateur » is gone).
@@ -11,6 +13,7 @@ interface QuotableMessage {
 	text: string
 	authorId: string | null
 	authorName: string | null
+	authorNameRemoved?: boolean
 	isDescending: boolean
 	replyToMessageId: string | null
 }
@@ -19,7 +22,7 @@ export function resolveMessageQuote(
 	message: QuotableMessage,
 	channelMessages: ReadonlyArray<QuotableMessage>,
 	selfId: string | undefined,
-	labels: { self: string; pc: string; deletedAuthor: string },
+	labels: { self: string; pc: string } & AuthorLabels,
 ): MessageQuoteView | null {
 	if (!message.replyToMessageId) return null
 	const quoted = channelMessages.find((candidate) => candidate.id === message.replyToMessageId)
@@ -27,6 +30,6 @@ export function resolveMessageQuote(
 	const author =
 		quoted.authorId !== null && quoted.authorId === selfId
 			? labels.self
-			: (quoted.authorName ?? labels.deletedAuthor)
+			: messageAuthorName(quoted, labels)
 	return { author, text: quoted.text }
 }

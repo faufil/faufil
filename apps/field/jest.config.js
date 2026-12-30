@@ -31,5 +31,5 @@ module.exports = {
 	testTimeout: 20_000,
 	// The CI runner `navis-cloud` is also the production server. Left alone, Jest starts one
 	// process per core (15 there, close to 1 GB each) and the machine runs out of memory.
-	...(process.env.CI ? { maxWorkers: 4 } : {}),
+	...(process.env.CI ? { maxWorkers: 3 } : {}),
 }

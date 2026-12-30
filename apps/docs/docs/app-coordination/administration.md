@@ -95,6 +95,18 @@ Dans une Opération partagée avec d'autres Organisations :
 
 Son sigle redevient libre pour une nouvelle Organisation.
 
+### Nouveautés
+
+Quand l'application change, une carte « Nouveautés » apparaît en bas du menu de
+l'Organisation, avec le premier changement de la semaine. **Voir les … nouveautés** ouvre la
+liste, semaine par semaine, et un lien vers les notes de version complètes. La croix ferme la
+carte. Elle revient quand une nouvelle semaine apporte du nouveau, et ne s'affiche pas dans
+une Opération.
+
+L'entrée **Nouveautés** du menu de votre compte rouvre la liste à tout moment. Un point vert
+sur votre avatar signale une note que vous n'avez pas encore vue. Sur une instance
+auto-hébergée, la liste est celle de la version installée.
+
 ## Opérations
 
 La page **Opérations** les classe en trois onglets : **Ouvertes**, **En préparation** et

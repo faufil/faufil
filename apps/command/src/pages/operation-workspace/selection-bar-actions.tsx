@@ -1,11 +1,11 @@
-import { ChevronDown, Focus, NavigationOff, XIcon } from 'lucide-react'
+import { XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
-import { BAR_BUTTON, MoreMenu } from './selection-bar-more-menu'
-import { StatusMenuContent, useStatusChoice } from './selection-bar-status'
+import { type BarFolds, FoldedItems, InlineActions } from './selection-bar-folds'
+import { MoreMenu } from './selection-bar-more-menu'
+import { useStatusChoice } from './selection-bar-status'
 
 export interface SelectionBarActionsProps {
 	count: number
@@ -16,54 +16,29 @@ export interface SelectionBarActionsProps {
 	// How many of the selected Moyens have an active destination.
 	recallCount: number
 	onRecall: () => void
-	// Null when none of them has a position.
-	onFrame: (() => void) | null
+	onFrame: (() => void) | null // Null when none of them has a position
 	// Null for whoever cannot move a Moyen between Teams (Admin and Éditeur only).
 	teams: { id: string; name: string }[] | null
 	onMoveToTeam: (teamId: string | null) => void
-	// Null for whoever cannot open « Nouveau routage ».
-	onNewRouting: (() => void) | null
+	onNewRouting: (() => void) | null // Null for whoever cannot open « Nouveau routage »
 	// « Message à chacun »: greyed when the caller can write to none of them.
 	messageCount: number
 	onMessage: () => void
+	folds?: BarFolds // What has no room in the bar, « Mesurer » and « Zone d'accès » first
 }
 
 // The grouped actions of the selection bar, between « Envoyer
 // vers un POI » and the cross.
 export function SelectionBarActions(props: SelectionBarActionsProps) {
-	const { t } = useTranslation()
 	const status = useStatusChoice(props)
+	const folded = props.folds?.folded ?? 0
 	return (
 		<>
-			<DropdownMenu>
-				<DropdownMenuTrigger className={BAR_BUTTON} data-testid="selection-bar-status">
-					{t('workspace.equipes.status')}
-					<ChevronDown className="size-3.5" />
-				</DropdownMenuTrigger>
-				<StatusMenuContent statuses={props.statuses} onChoose={status.choose} />
-			</DropdownMenu>
-			<button
-				type="button"
-				data-testid="selection-bar-recall"
-				className={BAR_BUTTON}
-				disabled={props.recallCount === 0}
-				onClick={props.onRecall}
-			>
-				<NavigationOff className="size-3.5" />
-				{t('workspace.equipes.recallDestination')}
-				<span className="rounded bg-muted px-1.5 text-xs tabular-nums">{props.recallCount}</span>
-			</button>
-			<button
-				type="button"
-				data-testid="selection-bar-frame"
-				className={BAR_BUTTON}
-				disabled={!props.onFrame}
-				onClick={() => props.onFrame?.()}
-			>
-				<Focus className="size-3.5" />
-				{t('workspace.equipes.groupActions.frame')}
-			</button>
-			<MoreMenu {...props} />
+			<InlineActions props={props} onChooseStatus={status.choose} />
+			<MoreMenu
+				{...props}
+				folds={{ folded, items: <FoldedItems props={props} onChooseStatus={status.choose} /> }}
+			/>
 			{status.dialog}
 		</>
 	)

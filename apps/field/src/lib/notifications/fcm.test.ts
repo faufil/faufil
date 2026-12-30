@@ -46,6 +46,7 @@ jest.mock('../language', () => ({ loadStoredLanguage: async () => 'fr' }))
 
 import { resetPushMessageDedupForTests } from './push-message'
 import type { PushProviderHandlers } from './push-provider'
+import { mockHandlers } from './push-provider.test-helpers'
 
 const payload = {
 	code: 'ALERT_RAISED',
@@ -58,7 +59,6 @@ const payload = {
 }
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-// The provider keeps the Play services answer for the app session: a fresh module per test.
 function loadFcm(): typeof import('./fcm') {
 	let fcm: typeof import('./fcm') | undefined
 	jest.isolateModules(() => {
@@ -71,8 +71,8 @@ function recordingHandlers() {
 	const addresses: string[] = []
 	const messages: string[] = []
 	const handlers: PushProviderHandlers = {
+		...mockHandlers(),
 		onAddress: (address) => addresses.push(address),
-		onAddressRevoked: () => {},
 		onMessage: (raw) => messages.push(raw),
 	}
 	return { handlers, addresses, messages }

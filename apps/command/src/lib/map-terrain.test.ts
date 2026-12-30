@@ -1,37 +1,10 @@
-import type { LayerSpecification } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
-import {
-	HILLSHADE_LAYER_ID,
-	HILLSHADE_SOURCE_ID,
-	TERRAIN_ATTRIBUTION,
-	TERRAIN_SOURCE_ID,
-	type TerrainState,
-	basemapTakesHillshade,
-	hillshadeBeforeLayerId,
-	loadTerrainEnabled,
-	loadTerrainExaggeration,
-	persistTerrainEnabled,
-	persistTerrainExaggeration,
-	syncTerrain,
-} from './map-terrain'
+import { HILLSHADE_LAYER_ID, HILLSHADE_SOURCE_ID } from './map-hillshade'
+import { TERRAIN_ATTRIBUTION, TERRAIN_SOURCE_ID, syncRelief, syncTerrain } from './map-terrain'
+import { TERRAIN_ON as ON, STREETS_LAYERS } from './map-terrain-state.test-kit'
 import { fakeTerrainMap } from './map-terrain.test-kit'
-import { MAPTERHORN_TILES_URL } from './terrain-source'
-
-const STREETS_LAYERS = [
-	{ id: 'background', type: 'background' },
-	{ id: 'landcover', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover' },
-	{ id: 'road_minor', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation' },
-	{ id: 'place_city', type: 'symbol', source: 'openmaptiles', 'source-layer': 'place' },
-] as LayerSpecification[]
-
-const ON: TerrainState = {
-	tilesUrl: MAPTERHORN_TILES_URL,
-	enabled: true,
-	relief: true,
-	hillshade: true,
-	exaggeration: 1,
-}
+import { terrainZoomBoost } from './terrain-zoom-boost'
 
 function requestsMapterhorn(sources: Map<string, { tiles?: string[] }>) {
 	return [...sources.values()].some((source) =>
@@ -81,7 +54,7 @@ describe('syncTerrain', () => {
 
 	it('leaves aerial photos without hillshade', () => {
 		const fake = fakeTerrainMap(STREETS_LAYERS)
-		syncTerrain(fake.map as never, { ...ON, hillshade: false })
+		syncTerrain(fake.map as never, { ...ON, hillshade: null })
 		expect(fake.layerIds()).not.toContain(HILLSHADE_LAYER_ID)
 		expect(fake.sources.has(HILLSHADE_SOURCE_ID)).toBe(false)
 	})
@@ -127,48 +100,29 @@ describe('syncTerrain', () => {
 	})
 })
 
-describe('hillshadeBeforeLayerId', () => {
-	it('finds the first IGN road layer', () => {
-		const layers = [
-			{ id: 'fond', type: 'fill', source: 'plan', 'source-layer': 'fond_opaque' },
-			{ id: 'courbes', type: 'line', source: 'plan', 'source-layer': 'oro_courbe' },
-			{ id: 'route', type: 'line', source: 'plan', 'source-layer': 'routier_route' },
-		] as LayerSpecification[]
-		expect(hillshadeBeforeLayerId(layers)).toBe('route')
+describe('relief seen from afar', () => {
+	it('multiplies the chosen exaggeration by the boost of the zoom', () => {
+		const fake = fakeTerrainMap(STREETS_LAYERS, 6)
+		syncTerrain(fake.map as never, { ...ON, exaggeration: 2 })
+		expect(fake.map.terrain?.exaggeration).toBe(24)
 	})
 
-	it('goes on top of a style with neither roads nor names', () => {
-		expect(hillshadeBeforeLayerId([{ id: 'fond', type: 'background' }])).toBeUndefined()
-	})
-})
-
-describe('basemapTakesHillshade', () => {
-	it('shades the drawn basemaps, not the aerial photos', () => {
-		expect(
-			['streets', 'positron', 'dark', 'ign-plan'].every((id) => basemapTakesHillshade(id as never)),
-		).toBe(true)
-		expect(basemapTakesHillshade('satellite')).toBe(false)
-		expect(basemapTakesHillshade('ign-ortho')).toBe(false)
-	})
-})
-
-describe('terrain preferences', () => {
-	it('starts in 2D at ×1', () => {
-		const storage = new Map<string, string>()
-		const getItem = (key: string) => storage.get(key) ?? null
-		expect(loadTerrainEnabled({ getItem })).toBe(false)
-		expect(loadTerrainExaggeration({ getItem })).toBe(1)
+	it('keeps the chosen relief from zoom 11 on', () => {
+		const fake = fakeTerrainMap(STREETS_LAYERS, 11)
+		syncTerrain(fake.map as never, { ...ON, exaggeration: 1.5 })
+		expect(fake.map.terrain?.exaggeration).toBe(1.5)
 	})
 
-	it('reads back the box and the exaggeration, ignoring an unknown factor', () => {
-		const storage = new Map<string, string>()
-		const getItem = (key: string) => storage.get(key) ?? null
-		const setItem = (key: string, value: string) => storage.set(key, value)
-		persistTerrainEnabled({ setItem }, true)
-		persistTerrainExaggeration({ setItem }, 2.5)
-		expect(loadTerrainEnabled({ getItem })).toBe(true)
-		expect(loadTerrainExaggeration({ getItem })).toBe(2.5)
-		storage.set('faufil-map-terrain-exaggeration', '7')
-		expect(loadTerrainExaggeration({ getItem })).toBe(1)
+	it('follows a zoom on the live terrain without building a new one', () => {
+		const fake = fakeTerrainMap(STREETS_LAYERS, 6)
+		syncTerrain(fake.map as never, ON)
+		for (const zoom of [7, 8, 9, 10, 11, 12]) {
+			fake.map.zoom = zoom
+			syncRelief(fake.map as never, ON)
+			expect(fake.map.terrain?.exaggeration).toBeCloseTo(terrainZoomBoost(zoom), 6)
+		}
+		expect(fake.map.setTerrain).toHaveBeenCalledTimes(1)
+		expect(fake.map.triggerRepaint).toHaveBeenCalledTimes(5) // 11 and 12 share ×1
+		expect(fake.terrain()?.exaggeration).toBe(1)
 	})
 })

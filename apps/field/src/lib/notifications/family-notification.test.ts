@@ -1,5 +1,4 @@
-// Every notified event: its family, its Android channel, whether it rings
-// through silent mode, and its badge, from the push payload to what notify-kit is asked to post.
+// Every notified event [code, level, server family, channel, critical, badge], push to notify-kit.
 const mockPosted: Array<Record<string, unknown>> = []
 jest.mock('./notify-kit-provider', () => ({
 	notifyKitProvider: {
@@ -35,7 +34,6 @@ async function post(code: string, level: string, family?: string) {
 	return mockPosted[0]
 }
 
-// [code, level, family sent by the server, channel, critical, badge]
 const EVENTS: Array<[string, string, string | undefined, string, boolean, string]> = [
 	['ASSIGNMENT_CHANGED', '2', undefined, 'family-information', false, 'information'],
 	['POI_ASSIGNMENT_CREATED', '2', undefined, 'family-destination', false, 'destination'],
@@ -54,6 +52,8 @@ const EVENTS: Array<[string, string, string | undefined, string, boolean, string
 	['ALERT_ACKNOWLEDGED', '2', undefined, 'family-information', false, 'information'],
 	['ALERT_CLOSED', '2', undefined, 'family-information', false, 'information'],
 	['SOS_LIFTED', '2', 'information', 'family-information', false, 'information'],
+	['OPERATION_STATUS_CHANGED', '2', undefined, 'family-destination', false, 'destination'],
+	['OPERATION_OPENED', '2', 'destination', 'family-destination', false, 'destination'],
 ]
 
 describe('notified events on Android', () => {

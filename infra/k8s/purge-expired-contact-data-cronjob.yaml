@@ -1,0 +1,40 @@
+# Deletes TRIAL provisioning invites and feedback older than 180 days, the retention the
+# trial's privacy notices announce (`purgeExpiredTrialInvites` / `purgeExpiredFeedback`,
+# packages/shared, run by apps/api/scripts/purge-expired-contact-data.ts). Same shape as
+# purge-device-debug-logs-cronjob.yaml: reuses the apps/api image (${API_IMAGE}), logs
+# the rows deleted per table, and a failure exits non-zero, kept visible as a Failed Job.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-expired-contact-data
+  namespace: navis
+spec:
+  schedule: "30 4 * * *" # 04:30 UTC daily, after the other 04:xx purges
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
+          containers:
+            - name: purge-expired-contact-data
+              image: ${API_IMAGE}
+              command: ["pnpm", "--filter", "@faufil/api", "purge:expired-contact-data"]
+              envFrom:
+                - configMapRef:
+                    name: navis-config
+                - secretRef:
+                    name: navis-secrets # DATABASE_URL
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

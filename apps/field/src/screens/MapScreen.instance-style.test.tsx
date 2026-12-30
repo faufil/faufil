@@ -11,7 +11,7 @@ import {
 } from './MapScreen.test-harness'
 
 // A server profile that serves its own style (« Boîtier local », or
-// « Mon serveur » with NAVIS_MAP_STYLE_URL).
+// « Mon serveur » with FAUFIL_MAP_STYLE_URL).
 const PUBLIC_STREETS_URL = 'https://tiles.openfreemap.org/styles/liberty'
 const BOX_STREETS_URL = 'http://192.168.1.10:8080/styles/streets/style.json'
 const SOBRE_URL = 'https://tiles.openfreemap.org/styles/positron'

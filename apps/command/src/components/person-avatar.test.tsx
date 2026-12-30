@@ -71,7 +71,7 @@ describe('CrewAvatars', () => {
 		[1, 1, null],
 		[2, 2, null],
 		[3, 3, null],
-		[5, 3, '+2'],
+		[5, 2, '+3'],
 	])('a crew of %i shows %i photos and %s', (size, shown, extra) => {
 		const crew = Array.from({ length: size }, (_, index) => person(index + 1))
 		const { container } = render(<CrewAvatars crew={crew} />)

@@ -19,7 +19,11 @@ import {
 import { resolveRecipients } from './resolve-recipients'
 
 type Here = Awaited<ReturnType<typeof readerPosition>>
-type Reader = (entry: ContentEntry, here: Here) => Promise<NotificationContent | null>
+type Reader = (
+	entry: ContentEntry,
+	here: Here,
+	userId: string,
+) => Promise<NotificationContent | null>
 
 const READERS: Partial<Record<LogEntryEventCode, Reader>> = {
 	ALERT_RAISED: alertContent,
@@ -69,6 +73,7 @@ export async function readNotificationContent(
 	const content = await reader(
 		{ ...entry, code: entry.code },
 		await readerPosition(entry.operationId, userId),
+		userId,
 	)
 	if (!content) throw notFound()
 	return content

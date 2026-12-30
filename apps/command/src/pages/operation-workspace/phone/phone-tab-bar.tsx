@@ -36,7 +36,12 @@ const TABS: Record<
 export function PhoneTabBar({
 	operationId,
 	operationName,
-}: { operationId: string; operationName: string }) {
+	onTab,
+}: {
+	operationId: string
+	operationName: string
+	onTab?: () => void // Touching a tab closes « Mesurer », the current one too
+}) {
 	const { t } = useTranslation()
 	const active = useLocation({ select: (l) => phoneBarTab(l.pathname) })
 	// The rail is not mounted here: the bar keeps the unread count in the browser title.
@@ -64,6 +69,7 @@ export function PhoneTabBar({
 							tabBadge ? t('workspace.rail.messagesUnread', { count: unread }) : undefined
 						}
 						data-testid={`phone-tab-${tab}`}
+						onClick={onTab}
 						className={phoneTabClass(isActive)}
 					>
 						<PhoneTabFace icon={Icon} label={t(label)} isActive={isActive} badge={tabBadge} />

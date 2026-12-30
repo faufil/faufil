@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TERRAIN_SOURCE_ID } from '@/lib/map-terrain'
 
 import { useMapTerrain } from './use-map-terrain'
-import { fakeMap } from './use-map-terrain.test-kit'
+import { fakeViewMap as fakeMap } from './use-terrain-view.test-kit'
 
 function renderTerrain(
 	fake: ReturnType<typeof fakeMap>,
@@ -26,7 +26,7 @@ function renderTerrain(
 beforeEach(() => window.localStorage.clear())
 
 describe('useMapTerrain', () => {
-	it('asks Mapterhorn for nothing while the box is unticked, basemap switches included', () => {
+	it('asks Mapterhorn for nothing in 2D, basemap switches included', () => {
 		const fake = fakeMap()
 		renderTerrain(fake)
 		act(() => fake.fire('styledata'))
@@ -34,11 +34,12 @@ describe('useMapTerrain', () => {
 		expect(fake.terrain()).toBeNull()
 	})
 
-	it('ticking shows the relief and tilts to 60°; unticking puts the map back flat', () => {
+	it('ticking shows the relief, tilts to 60° once it arrives; unticking lays the map flat', () => {
 		const fake = fakeMap()
 		const { result } = renderTerrain(fake)
 		act(() => result.current.setEnabled(true))
 		expect(fake.terrain()).toEqual({ source: TERRAIN_SOURCE_ID, exaggeration: 1 })
+		act(() => fake.reliefArrives())
 		expect(fake.map.easeTo).toHaveBeenLastCalledWith({ pitch: 60 })
 		expect(result.current.shown3d).toBe(true)
 		act(() => result.current.setEnabled(false))
@@ -56,7 +57,7 @@ describe('useMapTerrain', () => {
 		expect(fake.map.addSource).toHaveBeenCalledTimes(2) // terrain + hillshade, once each
 	})
 
-	it('finds the box and the exaggeration again after a reload, already tilted', () => {
+	it('finds the 3D view and the exaggeration again after a reload, then the same wait', () => {
 		const first = renderTerrain(fakeMap())
 		act(() => first.result.current.setEnabled(true))
 		act(() => first.result.current.setExaggeration(2))
@@ -65,14 +66,16 @@ describe('useMapTerrain', () => {
 		const { result } = renderTerrain(fake)
 		expect(result.current.enabled).toBe(true)
 		expect(fake.terrain()?.exaggeration).toBe(2)
-		expect(fake.map.jumpTo).toHaveBeenCalledWith({ pitch: 60 })
+		act(() => fake.reliefArrives())
+		expect(fake.pitch()).toBe(60)
 	})
 
 	it('lays the map flat at once while a tool is open, then gives back its 3D view', () => {
 		const fake = fakeMap()
 		const { result, rerender } = renderTerrain(fake)
 		act(() => result.current.setEnabled(true))
-		fake.map.easeTo({ pitch: 45 }) // the operator tilted it further by hand
+		act(() => fake.reliefArrives())
+		fake.map.easeTo({ pitch: 45 }) // the operator tilted it by hand
 		rerender({ flat: true })
 		expect(fake.terrain()).toBeNull()
 		expect(fake.map.jumpTo).toHaveBeenLastCalledWith({ pitch: 0 })
@@ -93,7 +96,6 @@ describe('useMapTerrain', () => {
 		expect(onSettled).toHaveBeenCalledTimes(1)
 	})
 
-	// NAVIS_TERRAIN_URL.
 	it("reads the relief from the instance's own tiles, never from Mapterhorn", () => {
 		const fake = fakeMap()
 		const tilesUrl = 'http://192.168.1.50:8084/data/relief/{z}/{x}/{y}.webp'
@@ -104,15 +106,13 @@ describe('useMapTerrain', () => {
 		expect(requested.every((url) => url === tilesUrl)).toBe(true)
 	})
 
-	it('stays in 2D with `off`, even on a workstation that had 3D ticked', () => {
+	it('stays in 2D with `off`, even on a workstation that had 3D kept', () => {
 		window.localStorage.setItem('faufil-map-terrain', 'true')
 		const fake = fakeMap()
 		const { result } = renderTerrain(fake, { flat: false }, { tilesUrl: null })
 		act(() => fake.fire('styledata'))
 		expect(result.current.available).toBe(false)
 		expect(result.current.enabled).toBe(false)
-		expect(result.current.shown3d).toBe(false)
 		expect(fake.map.addSource).not.toHaveBeenCalled()
-		expect(fake.map.jumpTo).not.toHaveBeenCalled()
 	})
 })

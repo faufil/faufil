@@ -59,7 +59,7 @@ const rosterRowSchema = assignmentSchema.extend({
 })
 
 /** The caller's Organization in this Operation, and what decides whether numbers show. */
-async function callerRosterScope(operationId: string, userId: string) {
+export async function callerRosterScope(operationId: string, userId: string) {
 	const [own] = await db
 		.select({
 			organizationId: assets.organizationId,

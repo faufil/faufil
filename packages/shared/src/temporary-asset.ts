@@ -19,10 +19,10 @@ import { type TemporaryAssetCleanup, generateId } from '@faufil/domain'
 import { TRPCError } from '@trpc/server'
 
 import { deleteAsset } from './operation-deletion'
+import { carriesLiveDevice } from './organization-tracker-registry'
 import { endActiveAssignment, lockPersonAssignment } from './subject-locks'
 
-// Both helpers below run inside the caller's own transaction, so the Moyen and
-// the Assignment commit, or roll back, together.
+// Both helpers below run in the caller's transaction: Moyen and Assignment commit together.
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 export interface CreateTemporaryAssetForUserArgs {
@@ -127,10 +127,9 @@ export async function createTemporaryAssetForUserTx(
 	return { assignment, asset, teamName }
 }
 
-// Call right after a User's Assignment on `vacatedAssetId` ended. A
-// `temporary` Moyen left with no crew is deleted when it has no History, otherwise
-// left untouched with archiving *suggested*. Null when nothing applies. Never
-// emits/logs: the caller does that after the transaction commits.
+// After a User's Assignment on `vacatedAssetId` ended: a crewless `temporary` Moyen
+// is deleted without History, else archiving is *suggested*. Null when nothing applies;
+// never emits/logs (the caller does, after commit). One carrying a device stays.
 export async function cleanupOrphanedTemporaryAsset(
 	tx: DbTransaction,
 	vacatedAssetId: string,
@@ -144,6 +143,7 @@ export async function cleanupOrphanedTemporaryAsset(
 		.where(and(eq(assignments.assetId, vacatedAssetId), isNull(assignments.endedAt)))
 		.limit(1)
 	if (stillCrewed) return null // still crewed by someone else
+	if (await carriesLiveDevice(tx, vacatedAssetId)) return null
 
 	if (await temporaryAssetHasHistory(tx, vacatedAssetId)) {
 		return { action: 'archive-suggested', assetId: asset.id, assetName: asset.name }

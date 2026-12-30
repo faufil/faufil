@@ -4,7 +4,7 @@
 // invite-only (waitlist → Faufil provisioning), no self-serve entry at all.
 //
 // Default is `self-hosted`, deliberately safe-by-default: a cloud instance that
-// forgets `NAVIS_DEPLOYMENT_MODE=cloud` inherits self-hosted behaviour, but since
+// forgets `FAUFIL_DEPLOYMENT_MODE=cloud` inherits self-hosted behaviour, but since
 // it already has accounts the `/setup` wizard is locked (see setupRouter), so
 // signup stays closed either way. No misconfiguration can accidentally open a
 // public signup.

@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { View } from 'react-native'
 
 import { MapSearchBar, type MapSearchController } from '../components/MapSearchBar'
-import { Text } from '../components/Text'
+import type { MapSos } from '../components/MapSos'
+import { SendPill } from '../components/SendPill'
+import { SendsSheet } from '../components/SendsSheet'
+import { useSends } from '../hooks/useSends'
 import {
 	MAP_EDGE_PX,
 	MAP_TOP_ROW_HEIGHT_PX,
@@ -10,29 +13,39 @@ import {
 	mapCardsTop,
 	sosButtonFrame,
 } from '../lib/map-chrome-layout'
-import { fontFamily, radius, shadow, themedStyles } from '../theme'
+import type { OutboxEntry } from '../lib/poi-outbox'
+import { radius, themedStyles } from '../theme'
 
 interface Props {
 	safeTop: number
+	operationId: string
 	operationName: string
-	sosSlot: ReactNode
+	outboxEntries: readonly OutboxEntry[]
+	// The SOS button, and whether an SOS is up (the pill then keeps the Operation's name).
+	sos: MapSos | undefined
 	// The floating cards under the top row (restored cache, next turn, destination).
 	children: ReactNode
 	onCardsHeight: (height: number) => void
 	search: MapSearchController
 }
 
-// The map's top: a veil under the status bar, the Operation's name or the open
-// search, the SOS at its fixed place (`sosButtonFrame` alone sets it), then the floating cards.
+// The map's top: a veil under the status bar, the Operation's name (which shows each send
+// and opens « Envois ») or the open search, the SOS at its fixed place (`sosButtonFrame`
+// alone sets it), then the floating cards.
 export function MapScreenTopChrome({
 	safeTop,
+	operationId,
 	operationName,
-	sosSlot,
+	outboxEntries,
+	sos: mapSos,
 	children,
 	onCardsHeight,
 	search,
 }: Props) {
 	const styles = useStyles()
+	const sends = useSends(operationId, outboxEntries, mapSos?.active)
+	const [sendsOpen, setSendsOpen] = useState(false)
+	const sosSlot = mapSos?.slot
 	const sos = sosButtonFrame(safeTop, 0)
 	const rowRight = sosSlot ? MAP_EDGE_PX * 2 + SOS_BUTTON_WIDTH_PX : MAP_EDGE_PX
 	const rowStyle = { top: sos.y, right: rowRight }
@@ -41,11 +54,22 @@ export function MapScreenTopChrome({
 			<View style={[styles.statusBarVeil, { height: safeTop }]} pointerEvents="none" />
 			<View style={[styles.nameRow, rowStyle]} pointerEvents="box-none">
 				{operationName !== '' && !search.open && (
-					<Text style={styles.name} numberOfLines={1} testID="map-operation-name">
-						{operationName}
-					</Text>
+					<SendPill
+						pill={sends.pill}
+						operationName={operationName}
+						onPress={() => setSendsOpen(true)}
+					/>
 				)}
 			</View>
+			{sendsOpen && (
+				<SendsSheet
+					visible
+					onClose={() => setSendsOpen(false)}
+					internet={sends.internet}
+					serverDown={sends.serverDown}
+					rows={sends.rows()}
+				/>
+			)}
 			<View
 				style={[styles.cards, { top: mapCardsTop(safeTop) }]}
 				pointerEvents="box-none"
@@ -77,19 +101,6 @@ const useStyles = themedStyles((colors) => ({
 		height: MAP_TOP_ROW_HEIGHT_PX,
 		flexDirection: 'row',
 		alignItems: 'center',
-	},
-	name: {
-		maxWidth: '100%',
-		height: 36,
-		lineHeight: 36,
-		paddingHorizontal: 14,
-		borderRadius: 18,
-		overflow: 'hidden',
-		backgroundColor: colors.floatingCard,
-		fontSize: 15,
-		fontFamily: fontFamily.semibold,
-		color: colors.foreground,
-		...shadow.md,
 	},
 	// Each card keeps its own look; together they float as one rounded block.
 	cards: {

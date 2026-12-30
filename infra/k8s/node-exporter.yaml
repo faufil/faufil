@@ -1,7 +1,7 @@
 # node-exporter (Apache-2.0), the source of the "Serveur" tab of the
 # instance administration: disk, memory, CPU and network of the node that carries Faufil.
 # The API (apps/api, server-metrics-sampler.ts) reads its /metrics once a minute through
-# NAVIS_NODE_EXPORTER_URL (configmap.yaml).
+# FAUFIL_NODE_EXPORTER_URL (configmap.yaml).
 #
 # Never reachable from the internet. To see the node's interfaces and processes it needs
 # hostNetwork/hostPID, which means it listens on a node address: it is bound to the pod

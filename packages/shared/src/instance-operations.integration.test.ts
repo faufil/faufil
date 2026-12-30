@@ -1,10 +1,10 @@
 import { db, eq, logEntries, operationOrganizations, operations, pool } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
 
+import { listInstanceOperations } from './instance-operation-list'
 import {
 	findInstanceOperationDetail,
 	listInstanceOperationOrganizations,
-	listInstanceOperations,
 } from './instance-operations'
 import {
 	createCaller,
@@ -35,8 +35,7 @@ describe('listInstanceOperations (instance-wide Operation list)', () => {
 			operationType: 'REAL',
 			owningOrganizationId: orgA.id,
 			owningOrganizationName: orgA.name,
-			memberCount: 1,
-			assetCount: 1,
+			participantCount: 1,
 		})
 
 		const { rows: scopedToA } = await listInstanceOperations({
@@ -64,7 +63,7 @@ describe('listInstanceOperations (instance-wide Operation list)', () => {
 
 		const searched = await listInstanceOperations({
 			organizationId: org.id,
-			search: `trail`,
+			search: 'trail',
 			status: 'ACTIVE',
 			limit: 50,
 		})

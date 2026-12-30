@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MoreHorizontal, Plus, Power } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTable, type DataTableColumn } from '@/components/data-table'
+import { DataTable } from '@/components/data-table'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,28 +14,18 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { PERMISSION_LABEL_KEYS } from '@/lib/application-permission-labels'
-import { type RouterOutputs, useTRPC } from '@/lib/trpc'
+import { useTRPC } from '@/lib/trpc'
 
-import { AccessHeader } from './access-header'
-import { GREEN, RED } from './admin-pills'
+import { AdminPageHeader } from './admin-page-header'
+import { type Application, ApplicationMenu, useApplicationColumns } from './application-columns'
 import { DeclareApplicationDialog } from './declare-application-dialog'
+import { EmptyWithAction } from './empty-with-action'
 
-type Application = RouterOutputs['instanceApplication']['list'][number]
 const key = 'instanceAdmin.applications'
 
-// The Applications this instance knows, the QGIS plugin first. Since
-// A table with ⋯ like the other lists; declaring opens a dialog, which shows the
-// secret of a website Application once.
+// The Applications this instance knows, the QGIS plugin first. Declaring opens a dialog,
+// which shows the secret of a website Application once.
 export function InstanceApplicationsPage() {
 	const { t } = useTranslation()
 	const trpc = useTRPC()
@@ -56,38 +46,13 @@ export function InstanceApplicationsPage() {
 		}),
 	)
 
-	const columns: DataTableColumn<Application>[] = [
-		{
-			key: 'name',
-			header: t(`${key}.columns.name`),
-			cell: (row) => (
-				<span className="flex flex-col">
-					<span className="font-medium">{row.name}</span>
-					<span className="font-mono text-xs text-muted-foreground">{row.clientId}</span>
-				</span>
-			),
-		},
-		{ key: 'kind', header: t(`${key}.kindLabel`), cell: (row) => t(`${key}.kinds.${row.kind}`) },
-		{
-			key: 'permissions',
-			header: t(`${key}.permissionsLabel`),
-			cell: (row) => row.permissions.map((value) => t(PERMISSION_LABEL_KEYS[value])).join(', '),
-		},
-		{
-			key: 'state',
-			header: t(`${key}.columns.state`),
-			cell: (row) => (
-				<Badge variant="outline" className={row.disabled ? RED : GREEN}>
-					{t(row.disabled ? `${key}.disabledBadge` : `${key}.enabledBadge`)}
-				</Badge>
-			),
-		},
-	]
+	const columns = useApplicationColumns()
 
 	return (
 		<section className="flex flex-col gap-4">
-			<AccessHeader
+			<AdminPageHeader
 				title={t(`${key}.title`)}
+				count={applications?.length}
 				help={`${key}.help`}
 				action={
 					<Button onClick={() => setDeclaring(true)}>
@@ -103,35 +68,20 @@ export function InstanceApplicationsPage() {
 					columns={columns}
 					rows={applications ?? []}
 					rowKey={(row) => row.clientId}
+					empty={
+						<EmptyWithAction
+							text={t(`${key}.empty`)}
+							action={t(`${key}.declareAction`)}
+							onAction={() => setDeclaring(true)}
+						/>
+					}
 					actions={(row) => (
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="ghost"
-									size="icon-xs"
-									aria-label={t(`${key}.menuTrigger`, { name: row.name })}
-								>
-									<MoreHorizontal />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuLabel>{row.name}</DropdownMenuLabel>
-								{row.disabled ? (
-									<DropdownMenuItem
-										disabled={setDisabled.isPending}
-										onSelect={() => setDisabled.mutate({ clientId: row.clientId, disabled: false })}
-									>
-										<Power aria-hidden />
-										{t(`${key}.enableAction`)}
-									</DropdownMenuItem>
-								) : (
-									<DropdownMenuItem variant="destructive" onSelect={() => setDisabling(row)}>
-										<Power aria-hidden />
-										{t(`${key}.disableAction`)}
-									</DropdownMenuItem>
-								)}
-							</DropdownMenuContent>
-						</DropdownMenu>
+						<ApplicationMenu
+							row={row}
+							pending={setDisabled.isPending}
+							onEnable={() => setDisabled.mutate({ clientId: row.clientId, disabled: false })}
+							onDisable={() => setDisabling(row)}
+						/>
 					)}
 					actionsLabel={t('instanceAdmin.table.actions')}
 				/>

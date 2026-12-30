@@ -44,7 +44,7 @@ async function startedPush() {
 	const fake = fakeProvider('unifiedpush')
 	const harness = fakeStartPushDeps({
 		providers: [fake.provider],
-		announcedChannels: ['unifiedpush'],
+		fetchAnnouncedChannels: async () => ['unifiedpush'],
 	})
 	startPush(harness.deps)
 	await tick()

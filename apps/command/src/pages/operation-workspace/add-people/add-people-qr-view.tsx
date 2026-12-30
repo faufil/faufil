@@ -1,4 +1,3 @@
-import { buildOperationJoinLinkUrl } from '@faufil/domain'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Maximize, Printer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -13,6 +12,7 @@ import type { JoinLinkRow } from '../dialogs'
 import { JoinLinkFullscreen } from '../dialogs/join-link-fullscreen'
 import { JoinLinkPrintSheet } from '../dialogs/join-link-print-sheet'
 import { useJoinLinkQrImage } from '../dialogs/join-link-qr'
+import { joinLinkUrl } from '../dialogs/join-link-url'
 import { type JoinLinkChoice, findReusableJoinLink } from './add-people-rules'
 
 // (capture 14) — the QR code for the current role, Organization and box: an
@@ -77,7 +77,7 @@ export function AddPeopleQrView({
 
 	const current = shown?.key === choiceKey ? shown.link : null
 	const revoked = current !== null && !(links ?? []).some((link) => link.id === current.id)
-	const joinUrl = current && !revoked ? buildOperationJoinLinkUrl(current.id) : null
+	const joinUrl = current && !revoked ? joinLinkUrl(current.id) : null
 	const qrImage = useJoinLinkQrImage(joinUrl)
 	const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 	const [fullscreen, setFullscreen] = useState(false)

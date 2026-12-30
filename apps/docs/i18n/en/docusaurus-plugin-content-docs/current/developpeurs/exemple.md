@@ -28,5 +28,7 @@ Ridge Trail (ACTIVE, EDITOR)
 
 ## The script {#le-script}
 
+It is also [in the repository](https://github.com/faufil/faufil/tree/main/examples/api-client), on GitHub.
+
 ```js file=examples/api-client/list-operations.mjs
 ```

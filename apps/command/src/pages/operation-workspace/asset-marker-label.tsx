@@ -41,8 +41,8 @@ export function AssetMarkerLabel({
 				className="size-1.5 shrink-0 rounded-full"
 				style={{ backgroundColor: color }}
 			/>
-			{truncateMarkerLabel(name)}
-			{measured && (
+			{!placement.compact && truncateMarkerLabel(name)}
+			{measured?.text && (
 				<span
 					className={cn(
 						'-my-px -mr-1 rounded-r px-1 text-white tabular-nums',

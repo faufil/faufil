@@ -12,7 +12,7 @@ const reading = z.object({
 	heading: z.number().min(0).max(360).optional(),
 	speed: z.number().min(0).max(150).optional().meta({ description: 'In meters per second.' }),
 	batteryLevel: z.number().int().min(0).max(100).optional(),
-	capturedAt: instant.meta({ description: 'When the position was taken; may be in the past.' }),
+	capturedAt: instant.meta({ description: 'May be in the past, but not before the opening.' }),
 })
 
 const action = z.discriminatedUnion('type', [

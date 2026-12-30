@@ -32,6 +32,8 @@ export function unreadAscendingConditions(
 	const conditions = [
 		eq(messages.operationId, operationId),
 		isNull(messageReads.id),
+		// The sweep deletes the read receipts: a Message it went through is never unread.
+		isNull(messages.authorWasDescending),
 		or(isNull(messages.authorId), ne(messages.authorId, userId)),
 		scope === 'ascending'
 			? or(isNull(operationMembers.role), not(inArray(operationMembers.role, ['ADMIN', 'EDITOR'])))

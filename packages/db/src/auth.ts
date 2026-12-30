@@ -61,7 +61,7 @@ export const auth = betterAuth({
 	// parent partagé en prod, mais des ports différents en dev qui restent cross-origin
 	// au sens CORS/trustedOrigins même si same-site pour SameSite=Lax).
 	//
-	// NAVIS_WEB_ORIGIN is comma-separated (faufil.app + faufil.org, the
+	// FAUFIL_WEB_ORIGIN is comma-separated (faufil.app + faufil.org, the
 	// standalone navis-website repo's waitlist form) — same split as apps/api's cors().
 	// Plus App Terrain's reset `redirectTo`s: see auth-reset-password-link.ts.
 	trustedOrigins: (request) => resetPasswordTrustedOrigins(config.webOrigins, request),

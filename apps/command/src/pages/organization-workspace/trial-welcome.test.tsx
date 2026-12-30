@@ -139,8 +139,8 @@ describe('trial Opérations page, every Operation closed', () => {
 			'mailto:hello@faufil.org?subject=Devenir%20partenaire%20de%20Faufil',
 		)
 		expect(screen.getByRole('button', { name: 'Envoyer un retour' })).toBeTruthy()
-		// The self-hosting guide is not published yet: no card.
-		expect(screen.queryByText('Sur votre serveur')).toBeNull()
+		const guide = screen.getByRole('link', { name: 'Lire le guide' })
+		expect(guide.getAttribute('href')).toBe('https://docs.faufil.org/auto-hebergement')
 		expect(createButtons()).toHaveLength(1)
 	})
 

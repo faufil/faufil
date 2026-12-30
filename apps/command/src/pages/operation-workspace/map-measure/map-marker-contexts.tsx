@@ -3,10 +3,16 @@ import type { ReactNode } from 'react'
 import { MapShown3dContext } from '../map-marker'
 import { MeasureLabelsContext, NO_MEASURE_LABELS } from './measure-labels'
 import { type MarkerMeasure, MeasurePickContext } from './measure-pick-context'
+import { NO_SPOTS } from './measure-spots'
 
 export type { MarkerMeasure }
 
-const NO_MARKER_MEASURE: MarkerMeasure = { pick: null, labels: NO_MEASURE_LABELS }
+const NO_MARKER_MEASURE: MarkerMeasure = {
+	pick: null,
+	labels: NO_MEASURE_LABELS,
+	spots: NO_SPOTS,
+	aimFrom: null,
+}
 
 /** What every map marker reads: 3D or not, and « Mesurer »'s click and times. */
 export function MapMarkerContexts(props: {

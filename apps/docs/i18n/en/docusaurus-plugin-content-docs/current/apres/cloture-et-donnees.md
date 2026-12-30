@@ -16,8 +16,9 @@ hide_table_of_contents: true
 
 :::cartes
 
-- **Preparation** The Operation is being prepared: Assets, POIs, invitations.
-- **Open** The field sends its positions.
+- **Preparation** The Operation is being prepared: Assets, POIs, invitations. Faufil keeps no
+  position from the field. The Coordination can place an Asset by hand.
+- **Open** The field sends its positions. Only those taken after the opening are kept.
 - **Closed** Position tracking in the field stops. The map, the
   [Journal](/apres/journal-et-export), the messages and [Replay](/app-coordination/apres-operation)
   stay readable.
@@ -54,11 +55,19 @@ Every night, Faufil anonymizes the Operations closed for longer than the retenti
 
 - positions and assignment history lose the person's name. The Asset, its Team and the
   positions remain;
-- automatic Journal entries lose their author;
+- messages lose their author, shown as "Name removed". The text, the thread and the author's
+  Asset remain. Read receipts are deleted, and no message becomes unread again;
+- Alerts and solo outings lose the people: the one concerned, and the ones who took charge,
+  lifted or ended them. The cause, the times and the position remain;
+- automatic Journal entries lose their author. In their text, the name and e-mail of the
+  participants become "Nom retiré";
+- a temporary Asset, created under the person's name, becomes "Moyen temporaire 1",
+  "Moyen temporaire 2", and so on;
 - photos and PDFs in Messages are removed, and the file leaves the server within the hour.
 
-What stays tied to names: manual Journal entries, which keep their author forever, the text of
-messages and their author, and the name of a temporary Asset, which is the person's name.
+What stays tied to names: manual Journal entries, which keep their author forever, and a name
+typed in the text of a message. An old name, since changed in the profile, can stay in the
+Journal.
 
 ## Coordination side {#côté-coordination}
 

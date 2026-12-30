@@ -114,8 +114,6 @@ export function ImportBatchesPopoverSection({
 								<div className="truncate text-sm">{row.name}</div>
 								<div className="truncate text-[11px] text-muted-foreground">
 									{formatImportBatchContentSummary(t, row.poiCount, row.zoneCount)}
-									{' · '}
-									{row.format === 'geojson' ? 'GeoJSON' : 'KML'}
 								</div>
 							</div>
 							<Button

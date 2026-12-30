@@ -4665,7 +4665,7 @@
 																	"maximum": 100
 																},
 																"capturedAt": {
-																	"description": "When the position was taken; may be in the past.",
+																	"description": "May be in the past, but not before the opening.",
 																	"type": "string",
 																	"format": "date-time",
 																	"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
@@ -6486,7 +6486,7 @@
 			"post": {
 				"operationId": "uploadImport",
 				"summary": "Send a file to import, and read what it holds.",
-				"description": "Formats: geojson, kml, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.",
+				"description": "Formats: geojson, kml, gpx, geopackage, shapefile (a shapefile as a zip). At most 200 MB. Then commit the returned `stageId`.",
 				"tags": [
 					"layers"
 				],
@@ -6844,6 +6844,256 @@
 					}
 				}
 			}
+		},
+		"/readings": {
+			"post": {
+				"operationId": "sendReadings",
+				"summary": "Send the readings of devices enrolled in a Connector.",
+				"description": "Authenticate with the Connector's key: `Authorization: Bearer fck_…`. Each reading has `deviceId`, `lat`, `lon`, `capturedAt` (ISO 8601), and optionally `deviceName`, `accuracy` (m, 30 when absent), `heading` (degrees), `speed` (m/s), `altitude` (m, not kept yet), `batteryLevel` (%). One result per reading, in order: `stored`, `duplicate`, `unknown_device`, `not_linked`, `paused`, `operation_not_open`, `operation_closed`, `too_many`, `invalid`. A refused reading does not stop the others.",
+				"tags": [
+					"connectors"
+				],
+				"security": [
+					{
+						"ConnectorKey": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"readings": {
+										"minItems": 1,
+										"maxItems": 200,
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"deviceId": {
+													"description": "The device's identifier: IMEI, Traccar id…",
+													"type": "string"
+												},
+												"deviceName": {
+													"type": "string"
+												},
+												"lat": {
+													"type": "number",
+													"minimum": -90,
+													"maximum": 90
+												},
+												"lon": {
+													"type": "number",
+													"minimum": -180,
+													"maximum": 180
+												},
+												"capturedAt": {
+													"type": "string",
+													"format": "date-time",
+													"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+												},
+												"accuracy": {
+													"description": "Metres.",
+													"type": "number",
+													"minimum": 0.01,
+													"maximum": 50000
+												},
+												"heading": {
+													"description": "Degrees.",
+													"type": "number",
+													"minimum": 0,
+													"maximum": 360
+												},
+												"speed": {
+													"description": "Metres per second.",
+													"type": "number",
+													"minimum": 0,
+													"maximum": 150
+												},
+												"altitude": {
+													"description": "Metres, accepted and not kept yet.",
+													"type": "number",
+													"minimum": -1000,
+													"maximum": 100000
+												},
+												"batteryLevel": {
+													"description": "Percent.",
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 100
+												}
+											},
+											"required": [
+												"deviceId",
+												"lat",
+												"lon",
+												"capturedAt"
+											]
+										}
+									}
+								},
+								"required": [
+									"readings"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Successful response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"results": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"status": {
+														"type": "string",
+														"enum": [
+															"stored",
+															"duplicate",
+															"unknown_device",
+															"not_linked",
+															"paused",
+															"operation_not_open",
+															"operation_closed",
+															"too_many",
+															"invalid"
+														]
+													}
+												},
+												"required": [
+													"status"
+												]
+											}
+										}
+									},
+									"required": [
+										"results"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Unreadable body",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Connector key not provided or wrong",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Connector disabled",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "Body too large",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many readings",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"code",
+										"message"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	},
 	"components": {
@@ -7117,6 +7367,11 @@
 			"Authorization": {
 				"type": "http",
 				"scheme": "bearer"
+			},
+			"ConnectorKey": {
+				"type": "http",
+				"scheme": "bearer",
+				"description": "A Connector key."
 			}
 		}
 	}

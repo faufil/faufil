@@ -86,7 +86,12 @@ describe('resolveQuoteWithFiles', () => {
 	const context = (channelMessages: (typeof base & { id: string })[]) => ({
 		channelMessages,
 		selfId: 'me',
-		labels: { self: 'Vous', pc: 'la Coordo', deletedAuthor: 'Compte supprimé' },
+		labels: {
+			self: 'Vous',
+			pc: 'la Coordo',
+			deletedAuthor: 'Compte supprimé',
+			nameRemoved: 'Nom retiré',
+		},
 		describeFiles: (files: MessageAttachment[]) => attachmentSummary(files, t),
 	})
 

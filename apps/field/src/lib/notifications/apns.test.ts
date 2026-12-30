@@ -1,6 +1,6 @@
 import { createApnsProvider } from './apns'
 import type { ApnsRegistrar } from './apns-native'
-import type { PushProviderHandlers } from './push-provider'
+import { mockHandlers } from './push-provider.test-helpers'
 
 function fakeRegistrar(token: Promise<string>) {
 	const tokenListeners = new Set<(token: string) => void>()
@@ -27,9 +27,7 @@ function fakeRegistrar(token: Promise<string>) {
 	}
 }
 
-function handlers(): PushProviderHandlers & { onAddress: jest.Mock; onMessage: jest.Mock } {
-	return { onAddress: jest.fn(), onAddressRevoked: jest.fn(), onMessage: jest.fn() }
-}
+const handlers = mockHandlers
 
 const flush = () => new Promise((resolve) => setImmediate(resolve))
 
@@ -102,15 +100,13 @@ describe('apnsProvider', () => {
 		expect(second.onMessage).toHaveBeenCalledTimes(1)
 	})
 
-	it('registers nothing when iOS refuses a token', async () => {
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+	it('reports a refused token, so startPush retries it', async () => {
 		const { registrar } = fakeRegistrar(Promise.reject(new Error('no aps-environment')))
 		const h = handlers()
 		createApnsProvider(() => registrar).start(h)
 		await flush()
 
 		expect(h.onAddress).not.toHaveBeenCalled()
-		expect(warn).toHaveBeenCalled()
-		warn.mockRestore()
+		expect(h.onError).toHaveBeenCalledWith(new Error('no aps-environment'))
 	})
 })

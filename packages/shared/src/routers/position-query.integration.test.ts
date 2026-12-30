@@ -9,9 +9,9 @@ import {
 	positions,
 } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	createParticipatingOrganizationAs,
 	defaultAssetTypeId,
@@ -29,7 +29,7 @@ describe('position router', () => {
 	it('weighs a 2-person crew by inverse accuracy', async () => {
 		const { ctx: adminCtx, userId: adminUserId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(adminCtx)
-		const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 		const adminCaller = createCaller(adminCtx)
 
 		const { userId: secondUserId, ctx: secondCtx } = await signUpAndAuthenticate()
@@ -84,7 +84,7 @@ describe('position router', () => {
 	it('report → asset_positions carries heading/speed from the single-crew reading', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -109,7 +109,7 @@ describe('position router', () => {
 	it('stays null for heading/speed when no report has ever carried them', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -132,7 +132,7 @@ describe('position router', () => {
 	it('takes heading/speed from the most-recently-captured crew reading, never averaged', async () => {
 		const { ctx: adminCtx, userId: adminUserId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(adminCtx)
-		const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 		const adminCaller = createCaller(adminCtx)
 
 		const { userId: secondUserId, ctx: secondCtx } = await signUpAndAuthenticate()
@@ -190,7 +190,7 @@ describe('position router', () => {
 	it('listLatestByUser returns the freshest raw report per User, not per Asset', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -224,7 +224,7 @@ describe('position router', () => {
 	it('listLatestByUser reports the battery of the freshest report, not the highest seen', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -260,7 +260,7 @@ describe('position router', () => {
 	it('listLatestByUser leaves the battery null when the report carried none', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -282,7 +282,7 @@ describe('position router', () => {
 	it('listMyOrganizationCurrent excludes the caller and other Organizations', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -362,7 +362,7 @@ describe('position router', () => {
 	it("listMyOrganizationCurrentAssets returns the caller's own and same-Organization Moyens (with icon+color), excluding other Organizations", async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -450,7 +450,7 @@ describe('position router', () => {
 	it('listHistory returns only the rows within the requested window, ordered', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const now = Date.now()
@@ -502,7 +502,7 @@ describe('position router', () => {
 	it('listHistory bounds the window at `until` when replaying up to T', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const now = Date.now()
@@ -553,7 +553,7 @@ describe('position router', () => {
 	it('listHistory accepts `since` as a wire-serialized ISO string, not just a Date instance', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const now = Date.now()
@@ -586,7 +586,7 @@ describe('position router', () => {
 	it('listHistory spreads points across the whole window instead of truncating a wide one', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const now = Date.now()
@@ -631,7 +631,7 @@ describe('position router', () => {
 	it('listHistory supports assetIds batching and stepMinutes sampling', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset: asset1 } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset: asset1 } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const asset2 = await caller.asset.create({
 			name: 'Asset 2',
@@ -701,7 +701,7 @@ describe('position router', () => {
 	it('report → recompute appends to assetPositionHistory, not just asset_positions', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -734,7 +734,7 @@ describe('position router', () => {
 	it('listRaw returns raw per-User readings newest first, joined with the reporting User', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -777,7 +777,7 @@ describe('position router', () => {
 	it('listRaw rejects a caller with no membership in the Operation (FORBIDDEN)', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -803,7 +803,7 @@ describe('position router', () => {
 	it('listCurrent/listHistory/listLatestByUser reject a caller with no membership on the Operation', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -834,7 +834,7 @@ describe('position router', () => {
 	it('listRaw scopes to the given assetId, excluding other Assets in the same Operation', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await caller.position.report({
@@ -881,7 +881,7 @@ describe('position router', () => {
 	it('listRaw keyset-paginates without gaps or duplicates as more rows land ahead of the cursor', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const now = Date.now()

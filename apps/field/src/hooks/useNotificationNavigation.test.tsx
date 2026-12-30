@@ -24,6 +24,7 @@ jest.mock('../lib/notifications', () => ({
 	},
 }))
 
+import { peekInAppAction } from '../lib/notifications/in-app-action'
 import { useNotificationNavigation } from './useNotificationNavigation'
 
 let hookResult: ReturnType<typeof useNotificationNavigation>
@@ -101,5 +102,18 @@ describe('useNotificationNavigation', () => {
 			renderer.update(<Probe />)
 		})
 		expect(hookResult.target).toBeNull()
+	})
+
+	// A button pressed for a cold start or with the app open: its screen does the gesture.
+	it('keeps a button for its screen instead of switching tab', async () => {
+		mockInitialData = {
+			target: 'Alerts',
+			action: 'acknowledge',
+			alertId: 'a1',
+			operationId: 'op-1',
+		}
+		await renderProbe()
+		expect(hookResult.target).toBeNull()
+		expect(await peekInAppAction()).toMatchObject({ action: 'acknowledge', alertId: 'a1' })
 	})
 })

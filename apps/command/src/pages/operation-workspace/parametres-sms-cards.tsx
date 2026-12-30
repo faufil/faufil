@@ -12,10 +12,8 @@ import { useTRPC } from '@/lib/trpc'
 // Empty saves as no name: the App Terrain then shows the number alone.
 const nameSchema = z.string().trim().max(TEAM_SMS_NAME_MAX_LENGTH)
 
-// « Numéro pour les SMS de l'équipe » and « SMS entre
-// équipiers », in SOS et solo. The server lets only an Admin read them (`sms.teamSettings`), so
-// nobody else sees these cards: read-only for an Admin of a closed Operation. The number's fields
-// only exist once the setting is on.
+// « Numéro pour les SMS de l'équipe » and « SMS entre équipiers »: Admin only, read-only once closed.
+// The App Terrain sends no SMS yet, so a card shows only while saved on, for an Admin to turn it off.
 export function TeamSmsCards({
 	operationId,
 	disabled,
@@ -38,16 +36,16 @@ export function TeamSmsCards({
 
 	return (
 		<>
-			<Card className="py-0">
-				<CardContent className="flex flex-col divide-y divide-border">
-					<SwitchSettingRow
-						label={label('teamSms')}
-						description={label('teamSmsDescription')}
-						checked={settings.enabled}
-						disabled={disabled}
-						onSave={(enabled) => save({ enabled })}
-					/>
-					{settings.enabled && (
+			{settings.enabled && (
+				<Card className="py-0">
+					<CardContent className="flex flex-col divide-y divide-border">
+						<SwitchSettingRow
+							label={label('teamSms')}
+							description={label('teamSmsDescription')}
+							checked={settings.enabled}
+							disabled={disabled}
+							onSave={(enabled) => save({ enabled })}
+						/>
 						<div className="flex flex-col gap-4 py-3.5 sm:flex-row">
 							<PhoneNumberField
 								className="sm:w-80"
@@ -66,20 +64,22 @@ export function TeamSmsCards({
 								onSave={(name) => save({ name: name === '' ? null : name })}
 							/>
 						</div>
-					)}
-				</CardContent>
-			</Card>
-			<Card className="py-0">
-				<CardContent>
-					<SwitchSettingRow
-						label={label('teammateSms')}
-						description={label('teammateSmsDescription')}
-						checked={settings.teammatesEnabled}
-						disabled={disabled}
-						onSave={(teammatesEnabled) => save({ teammatesEnabled })}
-					/>
-				</CardContent>
-			</Card>
+					</CardContent>
+				</Card>
+			)}
+			{settings.teammatesEnabled && (
+				<Card className="py-0">
+					<CardContent>
+						<SwitchSettingRow
+							label={label('teammateSms')}
+							description={label('teammateSmsDescription')}
+							checked={settings.teammatesEnabled}
+							disabled={disabled}
+							onSave={(teammatesEnabled) => save({ teammatesEnabled })}
+						/>
+					</CardContent>
+				</Card>
+			)}
 		</>
 	)
 }

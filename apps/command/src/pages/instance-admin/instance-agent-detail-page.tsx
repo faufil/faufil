@@ -77,7 +77,7 @@ function AgentFiche({ agent }: { agent: Detail }) {
 				<AgentAvatar disabled={agent.disabled} large />
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<div className="flex flex-wrap items-center gap-2">
-						<h2 className="truncate text-xl font-semibold">{agent.name}</h2>
+						<h1 className="font-heading truncate text-2xl font-semibold">{agent.name}</h1>
 						<AgentStateBadge disabled={agent.disabled} />
 					</div>
 					<p className="text-sm text-muted-foreground">{facts.join(' · ')}</p>

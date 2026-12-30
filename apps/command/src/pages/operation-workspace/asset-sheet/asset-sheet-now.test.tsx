@@ -222,7 +222,7 @@ describe('AssetSheetNow (maquette 2203)', () => {
 		await userEvent.click(within(position).getByRole('button', { name: 'Placer sur la carte' }))
 		expect(onPlaceOnMap).toHaveBeenCalledOnce()
 		const crew = section('Équipage')
-		expect(within(crew).getByText('Personne à bord')).toBeTruthy()
+		expect(within(crew).getByText('Sans utilisateur')).toBeTruthy()
 		expect(within(crew).getByRole('button', { name: 'Affecter une personne' })).toBeTruthy()
 		expect(screen.queryByRole('region', { name: 'Dernier trajet' })).toBeNull()
 		expect(screen.queryByRole('region', { name: 'Dernier message' })).toBeNull()

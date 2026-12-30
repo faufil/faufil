@@ -10,13 +10,15 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { PhoneAppHeader } from '@/components/phone-app-header'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { UserMenu } from '@/components/user-menu'
+import { withWhatsNew } from '@/components/whats-new/whats-new-shell-provider'
 import { authClient } from '@/lib/auth-client'
 import { COMMAND_APP_DOCS_URL } from '@/lib/docs-links'
 import { useDocumentTitleWriter } from '@/lib/document-title'
 import { useTRPC } from '@/lib/trpc'
 import { useCompactLayout } from '@/lib/use-compact-layout'
 
-export function AppShell() {
+export const AppShell = withWhatsNew(AppShellLayout)
+function AppShellLayout() {
 	const { t } = useTranslation()
 	const { data: session } = authClient.useSession()
 	// Cheap boolean — the "Administration d'instance" entry only shows for Instance

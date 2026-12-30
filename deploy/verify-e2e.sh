@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end check of the install package ("Vérification" section).
 #
-# Starts the real deploy/compose.yml with NAVIS_DOMAIN=localhost (Caddy then signs with its
+# Starts the real deploy/compose.yml with FAUFIL_DOMAIN=localhost (Caddy then signs with its
 # internal CA, without Let's Encrypt), waits for everything to be healthy, then checks
 # behind Caddy:
 #   - https://api.localhost/health answers;
@@ -10,7 +10,7 @@
 #     setup.createFirstAdmin succeeds, then setup.status is closed.
 # Finally, checks that the database survives a `down` followed by an `up`.
 #
-# Isolated from the rest: `navis-verify` Compose project (never `navis`, so neither the
+# Isolated from the rest: `faufil-verify` Compose project (never `faufil`, so neither the
 # development stack nor a real instance on the same machine is touched), temporary
 # environment file, ports 18080/18443 published instead of 80/443. Cleans up on exit.
 #
@@ -18,9 +18,9 @@
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT="navis-verify"
-HTTP_PORT="${NAVIS_VERIFY_HTTP_PORT:-18080}"
-HTTPS_PORT="${NAVIS_VERIFY_HTTPS_PORT:-18443}"
+PROJECT="faufil-verify"
+HTTP_PORT="${FAUFIL_VERIFY_HTTP_PORT:-18080}"
+HTTPS_PORT="${FAUFIL_VERIFY_HTTPS_PORT:-18443}"
 WORK="$(mktemp -d)"
 
 compose() {
@@ -44,8 +44,8 @@ trap cleanup EXIT
 secret() { openssl rand -hex 16; }
 setup_token="$(secret)"
 cat >"$WORK/.env" <<EOF
-NAVIS_SETUP_TOKEN=$setup_token
-NAVIS_DOMAIN=localhost
+FAUFIL_SETUP_TOKEN=$setup_token
+FAUFIL_DOMAIN=localhost
 ACME_EMAIL=verify@localhost
 SMTP_HOST=localhost
 SMTP_PORT=587
@@ -98,7 +98,7 @@ curl_app api -f -o /dev/null -w '%{http_code}\n' -H 'content-type: application/j
 expect_setup false
 
 echo "==> La base survit à un down suivi d'un up"
-sql() { compose exec -T postgres psql -U navis -d navis -v ON_ERROR_STOP=1 -tAc "$1"; }
+sql() { compose exec -T postgres psql -U faufil -d faufil -v ON_ERROR_STOP=1 -tAc "$1"; }
 sql "CREATE TABLE verify_persistence (n int); INSERT INTO verify_persistence VALUES (1489);"
 compose down
 GIT_SHA=verify compose up -d --wait --wait-timeout 600

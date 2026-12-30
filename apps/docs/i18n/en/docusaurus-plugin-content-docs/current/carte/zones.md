@@ -88,7 +88,8 @@ Two other paths create Zones, with the kind of the chosen Zone Type:
 
 - a polygon from a layer, with **Convert to Zone**, see
   [Convert to POI or Zone](/carte/calques#convertir-en-poi-ou-en-zone);
-- a GeoJSON or KML file imported from the **Layers** tab (**Import**).
+- a file or an address imported from the **Layers** tab (**Import**), with one Zone per part
+  of a polygon in several parts.
 
 :::
 

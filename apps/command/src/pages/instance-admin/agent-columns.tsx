@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { Ban, Bot, History, IdCard, MoreHorizontal, Plug, Power } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import type { DataTableColumn } from '@/components/data-table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,7 +15,7 @@ import {
 import type { RouterOutputs } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 
-import { RED, formatAgo } from './admin-pills'
+import { RED } from './admin-pills'
 import type { useAgentActions } from './use-agent-actions'
 
 export type AgentRow = RouterOutputs['instanceAgent']['list'][number]
@@ -55,83 +54,12 @@ export function createdLine(
 	t: (key: string, options?: Record<string, unknown>) => string,
 	agent: Pick<AgentRow, 'createdByName' | 'createdAt'>,
 	language: string,
+	month: 'short' | 'long' = 'short',
 ): string {
-	const date = new Date(agent.createdAt).toLocaleDateString(language, {
-		day: 'numeric',
-		month: 'short',
-	})
+	const date = new Date(agent.createdAt).toLocaleDateString(language, { day: 'numeric', month })
 	return agent.createdByName
 		? t(`${key}.createdByOn`, { name: agent.createdByName, date })
 		: t(`${key}.createdOn`, { date })
-}
-
-// (mockup agents-14) — Agent, Accès, Dernière activité.
-export function useAgentColumns(actions: Actions): DataTableColumn<AgentRow>[] {
-	const { t, i18n } = useTranslation()
-	return [
-		{
-			key: 'agent',
-			header: t(`${key}.columns.agent`),
-			cell: (row) => (
-				<span className="flex items-center gap-3">
-					<AgentAvatar disabled={row.disabled} />
-					<span className="flex min-w-0 flex-col">
-						<span className="flex items-center gap-2">
-							<Link
-								to="/instance-admin/access/agents/$agentUserId"
-								params={{ agentUserId: row.userId }}
-								className={cn(
-									'truncate font-medium hover:underline',
-									row.disabled ? 'text-muted-foreground' : 'text-foreground',
-								)}
-							>
-								{row.name}
-							</Link>
-							{row.disabled && <AgentStateBadge disabled />}
-						</span>
-						<span className="truncate text-xs text-muted-foreground">
-							{createdLine(t, row, i18n.language)}
-						</span>
-					</span>
-				</span>
-			),
-		},
-		{
-			key: 'access',
-			header: t(`${key}.columns.access`),
-			cell: (row) =>
-				row.organizations.length === 0 ? (
-					<span className="flex flex-col">
-						<span className="text-muted-foreground">{t(`${key}.noOrganization`)}</span>
-						{!row.disabled && (
-							<button
-								type="button"
-								className="w-fit text-xs text-primary underline"
-								onClick={() => actions.join(row)}
-							>
-								{t(`${key}.menu.join`)}
-							</button>
-						)}
-					</span>
-				) : (
-					<span className="flex flex-col">
-						<span>
-							{row.organizations
-								.map((org) => `${org.name} · ${t(`common.role.${org.role}`)}`)
-								.join(', ')}
-						</span>
-						<span className="text-xs text-muted-foreground">
-							{t(`${key}.operationCount`, { count: row.operationCount })}
-						</span>
-					</span>
-				),
-		},
-		{
-			key: 'lastUsed',
-			header: t(`${key}.columns.lastUsed`),
-			cell: (row) => formatAgo(t, row.lastUsedAt, `${key}.never`),
-		},
-	]
 }
 
 export function AgentMenu({ row, actions }: { row: AgentRow; actions: Actions }) {

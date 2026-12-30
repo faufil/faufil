@@ -7,15 +7,17 @@ import { TouchableOpacity, View } from 'react-native'
 import { useComposerFiles } from '../hooks/useComposerFiles'
 import type { FieldOutboxApi } from '../hooks/useFieldOutbox'
 import { useMessageDraft } from '../hooks/useMessageDraft'
-import { type DraftFile, extensionOf, toQueuedAttachment } from '../lib/composer-files'
 import type { LocationReading } from '../lib/location/types'
 import { type ChannelKind, channelWriteTarget } from '../lib/message-channels'
 import type { MessageSendEntry } from '../lib/poi-outbox'
 import { genericFailureMessageKey } from '../lib/poi-outbox-drain'
-import { deleteQueuedFiles, stageQueuedFile } from '../lib/queued-attachment-files'
+import { deleteQueuedFiles } from '../lib/queued-attachment-files'
+import { stageFiles } from '../lib/stage-composer-files'
 import { fontSize, spacing, themedStyles, useTheme } from '../theme'
 import { AttachMenuSheet } from './AttachMenuSheet'
 import { ComposerFiles } from './ComposerFiles'
+import { useComposerLocation } from './ComposerLocation'
+import { useComposerMentions } from './ComposerMentions'
 import { ComposerQuote } from './ComposerQuote'
 import { NoAssetComposerNotice } from './NoAssetPrompts'
 import { Text, TextInput } from './Text'
@@ -39,22 +41,6 @@ interface Props {
 	onSent: () => void
 }
 
-// Moves the picked files where they wait for the network; a failure leaves none behind.
-async function stageFiles(files: DraftFile[]) {
-	const staged = await Promise.allSettled(
-		files.map(async (file) =>
-			toQueuedAttachment(
-				file,
-				await stageQueuedFile(file.uri, file.id, extensionOf(file.mimeType)),
-			),
-		),
-	)
-	const done = staged.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
-	if (done.length === files.length) return done
-	await deleteQueuedFiles(done)
-	return null
-}
-
 // The composer of the Messages screen: citation, locked notices, files, field and send.
 export function MessageComposer(props: Props) {
 	const styles = useStyles()
@@ -64,12 +50,17 @@ export function MessageComposer(props: Props) {
 	const [draft, setDraft] = useMessageDraft(operationId)
 	const composerFiles = useComposerFiles()
 	const [menuOpen, setMenuOpen] = useState(false)
+	const location = useComposerLocation({ ...props, ownAssetId: assignment?.assetId ?? null })
+	const mention = useComposerMentions(operationId, draft, (text) => {
+		setDraft(text)
+		setSendFailureKey(null)
+	})
 	// Only the brief local decision `outbox.submit` makes, never a stuck request.
 	const [sending, setSending] = useState(false)
 	// A refusal keeps the draft and says why; cleared on the next edit or send attempt.
 	const [sendFailureKey, setSendFailureKey] = useState<string | null>(null)
 	const { files } = composerFiles
-	const canSend = (draft.trim().length > 0 || files.length > 0) && !sending
+	const canSend = (draft.trim().length > 0 || files.length > 0 || !!location.attached) && !sending
 
 	async function queue(entry: MessageSendEntry): Promise<string | null> {
 		if (files.length === 0) {
@@ -107,8 +98,9 @@ export function MessageComposer(props: Props) {
 				kind: 'message-send',
 				operationId,
 				...target,
-				text: draft.trim(),
+				...mention.sendable(), // The text trimmed, and its mentions for the outbox to keep
 				replyToMessageId: replyTo?.id,
+				location: location.attached ?? undefined, // Frozen now, kept by the outbox
 				...position,
 				createdAt: Date.now(),
 				status: 'pending',
@@ -119,8 +111,9 @@ export function MessageComposer(props: Props) {
 				return
 			}
 			// Sent or queued: the write is the outbox's or the server's now, shown as a bubble.
-			setDraft('')
+			mention.reset()
 			composerFiles.clear()
+			location.clear()
 			props.onClearReply()
 			props.onSent()
 		} finally {
@@ -144,6 +137,8 @@ export function MessageComposer(props: Props) {
 							{t('field.messages.pausedPositionNotice')}
 						</Text>
 					)}
+					{mention.list}
+					{location.chip}
 					<ComposerFiles
 						files={files}
 						refused={composerFiles.refused}
@@ -152,11 +147,7 @@ export function MessageComposer(props: Props) {
 					/>
 					<View style={styles.composerRow}>
 						<TouchableOpacity
-							style={[
-								styles.attachButton,
-								files.length >= MAX_MESSAGE_ATTACHMENTS && styles.disabled,
-							]}
-							disabled={files.length >= MAX_MESSAGE_ATTACHMENTS}
+							style={styles.attachButton}
 							onPress={() => setMenuOpen(true)}
 							accessibilityRole="button"
 							accessibilityLabel={t('field.messages.files.attach')}
@@ -168,11 +159,7 @@ export function MessageComposer(props: Props) {
 							style={styles.input}
 							placeholder={t(`field.messages.composer.${activeChannel}`)}
 							placeholderTextColor={colors.mutedForeground}
-							value={draft}
-							onChangeText={(text) => {
-								setDraft(text)
-								setSendFailureKey(null)
-							}}
+							{...mention.inputProps}
 						/>
 						<TouchableOpacity
 							style={[styles.sendButton, !canSend && styles.disabled]}
@@ -187,9 +174,13 @@ export function MessageComposer(props: Props) {
 					{sendFailureKey && <Text style={styles.sendFailureNotice}>{t(sendFailureKey)}</Text>}
 					<AttachMenuSheet
 						visible={menuOpen}
+						filesFull={files.length >= MAX_MESSAGE_ATTACHMENTS}
 						onClose={() => setMenuOpen(false)}
-						onPick={(kind) => void composerFiles.pick(kind)}
+						onPick={(kind) =>
+							kind === 'location' ? location.open() : void composerFiles.pick(kind)
+						}
 					/>
+					{location.sheet}
 				</View>
 			)}
 		</>
@@ -204,6 +195,7 @@ const useStyles = themedStyles((colors) => ({
 		color: colors.mutedForeground,
 	},
 	composer: {
+		flexShrink: 1, // The `@` list shrinks first on a small screen
 		borderTopWidth: 1,
 		borderTopColor: colors.border,
 		padding: spacing[3],

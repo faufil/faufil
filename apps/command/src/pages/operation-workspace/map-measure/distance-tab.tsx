@@ -9,13 +9,13 @@ import { MeasureSegmented } from './measure-segmented'
 import { formatTravelDuration } from './travel-duration'
 import type { MapMeasure } from './use-map-measure'
 
-const MODES: { mode: MeasureMode; key: string }[] = [
+export const DISTANCE_MODES: { mode: MeasureMode; key: string }[] = [
 	{ mode: 'crow', key: 'modeCrow' },
 	{ mode: 'foot', key: 'modeFoot' },
 	{ mode: 'car', key: 'modeCar' },
 ]
 
-function Total({ summary }: { summary: MeasureSummary }) {
+export function Total({ summary }: { summary: MeasureSummary }) {
 	const { t, i18n } = useTranslation()
 	if (summary.unavailable) {
 		return <p className="text-sm text-muted-foreground">{t('workspace.map.measure.unavailable')}</p>
@@ -36,7 +36,7 @@ function Total({ summary }: { summary: MeasureSummary }) {
 	)
 }
 
-function legValue(
+export function legValue(
 	leg: MeasureSummary['legs'][number] | undefined,
 	t: (key: string) => string,
 	locale: string,
@@ -52,7 +52,7 @@ export function DistanceTab({ measure }: { measure: MapMeasure }) {
 	const { placed, summary } = measure
 	return (
 		<div className="flex flex-col gap-3 p-3">
-			<MeasureSegmented modes={MODES} value={measure.mode} onChange={measure.setMode} />
+			<MeasureSegmented modes={DISTANCE_MODES} value={measure.mode} onChange={measure.setMode} />
 			{placed.length === 0 ? (
 				<p className="my-1.5 text-sm text-muted-foreground">{t('workspace.map.measure.empty')}</p>
 			) : (

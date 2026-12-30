@@ -432,7 +432,7 @@ attribution, opacité) et **Supprimer**, à l'Admin de l'Opération seulement.
 
 ### :icone[upload] Importer un fichier ou une adresse {#importer-un-fichier-ou-une-adresse}
 
-GeoJSON, KML, GeoPackage ou shapefile zippé, de 200 Mo au plus, ou l'adresse d'une source.
+GeoJSON, KML, GPX, GeoPackage ou shapefile zippé, de 200 Mo au plus, ou l'adresse d'une source.
 
 1. **Fichier.** Cliquez sur **Importer**, puis déposez le fichier ou saisissez l'adresse.
 2. **Contenu.** Vérifiez le nombre d'objets, les attributs et l'emprise sur la petite carte.
@@ -450,10 +450,15 @@ Au-delà de 2 000 objets, la source devient un [calque lié](#calques-liés), en
 **Importer**, en haut de l'onglet, ouvre **Importer un fichier**, en trois étapes. Il est réservé
 à un Admin ou un Éditeur de l'Opération.
 
-1. **Fichier** : déposez un fichier GeoJSON, KML, GeoPackage ou shapefile zippé, de 200 Mo au
-   plus. Une image PNG ou JPG ouvre le calage, voir [Caler une image](#caler-une-image). Ou
+1. **Fichier** : déposez un fichier GeoJSON, KML, GPX, GeoPackage ou shapefile zippé, de 200 Mo
+   au plus. Une image PNG ou JPG ouvre le calage, voir [Caler une image](#caler-une-image). Ou
    saisissez une **Adresse d'une source**, choisissez le **Format** (GeoJSON, WFS, Overpass,
-   ArcGIS FeatureServer, VRT, GeoPackage, Zip) et touchez **Lire cette adresse**.
+   ArcGIS FeatureServer, VRT, GPX, GeoPackage, Zip) et touchez **Lire cette adresse**.
+   - Un GPX, d'une montre ou d'un GPS de randonnée, donne ses points de passage en points, ses
+     itinéraires et ses traces en lignes, avec leur nom et leur description. Les heures de
+     passage et l'altitude ne sont pas gardées, car le calque est vu de toute l'Opération. Une
+     trace coupée donne une ligne par morceau. Une trace de plus de 5 000 points est allégée à
+     5 000 points, en gardant sa forme.
    - Faufil devine le format d'après l'adresse quand il le peut. Pour un WFS, il liste les
      couches du serveur, à filtrer par nom. Les versions 1.0, 1.1 et 2.0 sont lues.
    - Seules les adresses publiques sur Internet sont acceptées. Une adresse qui mène à un réseau
@@ -469,19 +474,28 @@ Au-delà de 2 000 objets, la source devient un [calque lié](#calques-liés), en
 3. **Destination** :
    - **Des objets dans un calque**, par défaut : **Nom du calque**, **Ranger dans** et
      **Couleur**. Les objets sont modifiables et gardent tous les attributs du fichier.
-   - **Des POI et des Zones** : pour un fichier GeoJSON ou KML de 2 000 objets au plus, déposé
-     depuis le poste, jamais pour une adresse. L'assistant de lot d'import fait correspondre un
-     attribut aux Types de POI et donne un Type de zone à tous les polygones. Les lignes sont
-     ignorées. Le lot se retrouve dans l'onglet **Points d'intérêt**, section **Lots importés**,
-     où on peut l'archiver ou le supprimer.
+   - **Des POI et des Zones** : pour un fichier ou une adresse de 2 000 objets au plus, avec au
+     moins un point ou un polygone. Les objets sont ceux que le serveur a lus, déjà convertis :
+     un polygone en plusieurs parties donne une Zone par partie, et seuls ceux du Périmètre
+     partent si **Ne garder que les objets du Périmètre de l'Opération** est coché. Le nom d'un POI vient de
+     l'attribut `name`, `nom`, `title`, `titre`, `label` ou `libelle`. L'assistant de lot
+     d'import fait correspondre un attribut aux Types de POI, ou donne à tous les points le Type
+     choisi sous **Aucune correspondance**, et donne un Type de zone à tous les polygones. Les
+     lignes sont ignorées. Le nom du lot reprend celui du calque proposé. **Retour** ramène à
+     l'étape **Destination**, sans relire la source. Le lot se retrouve dans l'onglet **Points
+     d'intérêt**, section **Lots importés**, où on peut l'archiver ou le supprimer.
+
+     Quand l'option est grisée, sa raison s'affiche : plus de 2 000 objets, une source qui ne
+     contient que des lignes, ou un fichier PMTiles, qui ne s'ajoute qu'en calque.
 
 #### Calques liés {#calques-liés}
 
 Au-delà de 2 000 objets, la source devient un **calque lié**, en lecture seule : le serveur en
 prépare une version légère pour la carte (**Créer le calque lié**). La destination POI et Zones
-n'est pas proposée. Quand ne garder que les objets qui touchent le Périmètre suffit à revenir à
+est grisée. Quand ne garder que les objets qui touchent le Périmètre suffit à revenir à
 2 000 ou moins, un lien **Ne garder que les objets du Périmètre de l'Opération** le propose : les
-objets sont alors copiés dans un calque ordinaire et modifiables.
+objets sont alors copiés dans un calque ordinaire et modifiables, ou deviennent des POI et des
+Zones.
 
 Dans l'arbre, un calque lié porte le badge **lecture seule** et son état : conversion en cours,
 échec, ou nombre d'objets. La carte reste utilisable pendant la conversion. Cliquer sur un objet

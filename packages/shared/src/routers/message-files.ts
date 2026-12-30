@@ -24,6 +24,7 @@ import { z } from 'zod'
 import { keysetPage } from '../db-helpers'
 import { protectedProcedure } from '../trpc'
 import { isPublicLinkServiceUser } from './message-attachment-rows'
+import { authorAssetId, messageAuthorColumns } from './message-author-columns'
 import { authorAssetJoin, authorRoleJoin } from './message-author-joins'
 import { readableThreads } from './message-file-scope'
 import { resolveMessageIdentity, toReader } from './message-identity'
@@ -116,7 +117,7 @@ export const listMessageFiles = protectedProcedure
 			eq(messages.operationId, input.operationId),
 			isNull(messageAttachments.removedAt),
 			threads.condition,
-			input.assetId ? eq(assignments.assetId, input.assetId) : undefined,
+			input.assetId ? eq(authorAssetId, input.assetId) : undefined,
 			input.from ? gte(messages.createdAt, input.from) : undefined,
 			input.to ? lt(messages.createdAt, input.to) : undefined,
 		)
@@ -130,16 +131,14 @@ export const listMessageFiles = protectedProcedure
 				targetOrganizationId: messages.targetOrganizationId,
 				targetTeamId: messages.targetTeamId,
 				targetAssetId: messages.targetAssetId,
-				authorName: users.name,
-				authorAssetId: assignments.assetId,
+				...messageAuthorColumns,
 				authorAssetName: assets.name,
-				authorRole: operationMembers.role,
 			})
 			.from(messageAttachments)
 			.innerJoin(messages, eq(messages.id, messageAttachments.messageId))
 			.leftJoin(users, eq(users.id, messages.authorId))
 			.leftJoin(assignments, authorAssetJoin())
-			.leftJoin(assets, eq(assets.id, assignments.assetId))
+			.leftJoin(assets, eq(assets.id, authorAssetId))
 			.leftJoin(operationMembers, authorRoleJoin())
 			.where(and(scope, kindCondition(input.kind), cursorCondition(input.cursor)))
 			.orderBy(desc(messages.createdAt), desc(messageAttachments.id))
@@ -184,7 +183,7 @@ export const listMessageFiles = protectedProcedure
 				authorName: row.authorName,
 				authorAssetId: row.authorAssetId,
 				authorAssetName: row.authorAssetName,
-				fromCoordination: isPcRole(row.authorRole),
+				fromCoordination: row.authorWasDescending ?? isPcRole(row.authorRole),
 				targetType: row.targetType,
 				targetOrganizationId: row.targetOrganizationId,
 				targetTeamId: row.targetTeamId,

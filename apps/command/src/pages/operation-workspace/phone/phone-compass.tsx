@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavigationControl, useMap } from 'react-map-gl/maplibre'
 
-// On a phone, no + and − (two fingers zoom) and the compass only once the map is
-// turned or tilted: touching it puts the north back up. Mounted inside the map.
+// On a phone, no + and − (two fingers zoom), the compass only once the map is turned or tilted.
+// Touched, it puts the north back up and keeps the 3D tilt (no `visualizePitch`). Inside the map.
 
 export function isTurnedOrTilted(bearing: number, pitch: number): boolean {
 	return Math.round(bearing) % 360 !== 0 || Math.round(pitch) !== 0
@@ -22,5 +22,5 @@ export function PhoneCompass() {
 			map.off('pitch', update)
 		}
 	}, [map])
-	return shown ? <NavigationControl showZoom={false} visualizePitch /> : null
+	return shown ? <NavigationControl showZoom={false} /> : null
 }

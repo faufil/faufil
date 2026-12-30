@@ -66,7 +66,7 @@ export function OperationEndBanner({ operation, trial, canExport }: OperationEnd
 
 const strong = { strong: <strong className="font-semibold" /> }
 
-const TONES = {
+export const TONES = {
 	warning: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100',
 	done: 'bg-primary-50 text-primary-800 dark:bg-primary-800/40 dark:text-primary-100',
 }

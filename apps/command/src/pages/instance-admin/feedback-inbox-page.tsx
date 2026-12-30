@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 
+import { AdminPageHeader } from './admin-page-header'
 import { formatAgo } from './admin-pills'
 import { FeedbackDetail, FeedbackKindBadge, platformLine } from './feedback-detail'
 
@@ -28,7 +29,7 @@ export function FeedbackInboxPage() {
 	const [chosenId, setChosenId] = useState<string | null>(open ?? null)
 
 	const { data: items, isLoading } = useQuery(trpc.feedback.list.queryOptions({ status }))
-	// The same query as the « Retours » sub-tab's count, so the pill and the tab agree.
+	// The same query as the menu's count, so the title and the menu agree.
 	const toSort = useQuery(trpc.feedback.list.queryOptions({ status: 'new' })).data?.length
 	// Once archived, a report leaves the list and the next one opens.
 	// A report opened by its link stays open even when it is not in the list shown.
@@ -39,58 +40,64 @@ export function FeedbackInboxPage() {
 		null
 
 	return (
-		<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-			<Card className="gap-0 overflow-hidden p-0">
-				<FilterBar
-					className="border-b p-3"
-					chipsLabel={t(`${key}.filterStatus`)}
-					chips={STATUSES.map((value) => ({
-						key: value,
-						label: t(`${key}.statusChip.${value}`),
-						count: value === 'new' ? toSort : undefined,
-						active: status === value,
-						onSelect: () => {
-							setStatus(value)
-							setChosenId(null)
-						},
-					}))}
-				/>
-				{isLoading ? (
-					<p className="p-4 text-sm text-muted-foreground">{t(`${key}.loading`)}</p>
-				) : !items?.length ? (
-					<p className="p-4 text-sm text-muted-foreground">{t(`${key}.empty`)}</p>
-				) : (
-					<ul className="divide-y">
-						{items.map((item) => (
-							<li key={item.id}>
-								<button
-									type="button"
-									aria-current={item.id === selectedId}
-									onClick={() => setChosenId(item.id)}
-									className={cn(
-										'flex w-full flex-col gap-1.5 border-l-4 border-transparent px-4 py-3 text-left text-sm hover:bg-muted',
-										item.id === selectedId && 'border-primary',
-									)}
-								>
-									<span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-										<FeedbackKindBadge kind={item.kind} />
-										{[
-											t(`${key}.appShort.${item.app}`),
-											platformLine(t, item),
-											formatAgo(t, item.createdAt),
-										].join(' · ')}
-										{item.githubIssueNumber != null && (
-											<span className="font-mono">#{item.githubIssueNumber}</span>
+		<>
+			<AdminPageHeader
+				title={t('instanceAdmin.nav.feedback')}
+				count={toSort ? t(`${key}.toSortCount`, { count: toSort }) : undefined}
+			/>
+			<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+				<Card className="gap-0 overflow-hidden p-0">
+					<FilterBar
+						className="border-b p-3"
+						chipsLabel={t(`${key}.filterStatus`)}
+						chips={STATUSES.map((value) => ({
+							key: value,
+							label: t(`${key}.statusChip.${value}`),
+							count: value === 'new' ? toSort : undefined,
+							active: status === value,
+							onSelect: () => {
+								setStatus(value)
+								setChosenId(null)
+							},
+						}))}
+					/>
+					{isLoading ? (
+						<p className="p-4 text-sm text-muted-foreground">{t(`${key}.loading`)}</p>
+					) : !items?.length ? (
+						<p className="p-4 text-sm text-muted-foreground">{t(`${key}.empty`)}</p>
+					) : (
+						<ul className="divide-y">
+							{items.map((item) => (
+								<li key={item.id}>
+									<button
+										type="button"
+										aria-current={item.id === selectedId}
+										onClick={() => setChosenId(item.id)}
+										className={cn(
+											'flex w-full flex-col gap-1.5 border-l-4 border-transparent px-4 py-3 text-left text-sm hover:bg-muted',
+											item.id === selectedId && 'border-primary',
 										)}
-									</span>
-									<span className="line-clamp-2">{item.body}</span>
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
-			</Card>
-			{selectedId && <FeedbackDetail id={selectedId} />}
-		</div>
+									>
+										<span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+											<FeedbackKindBadge kind={item.kind} />
+											{[
+												t(`${key}.appShort.${item.app}`),
+												platformLine(t, item),
+												formatAgo(t, item.createdAt),
+											].join(' · ')}
+											{item.githubIssueNumber != null && (
+												<span className="font-mono">#{item.githubIssueNumber}</span>
+											)}
+										</span>
+										<span className="line-clamp-2">{item.body}</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					)}
+				</Card>
+				{selectedId && <FeedbackDetail id={selectedId} />}
+			</div>
+		</>
 	)
 }

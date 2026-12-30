@@ -28,8 +28,8 @@ export function PushDiagnosticsCard() {
 					channel: pushState.channel,
 					address: pushState.addressPreview,
 				})
-			: pushState.status === 'error'
-				? t('field.profile.pushStateError', { message: pushState.message })
+			: pushState.status === 'error' || pushState.status === 'retrying'
+				? t(pushDiagnosticsMessageKey(pushState), { message: pushState.message })
 				: t(pushDiagnosticsMessageKey(pushState))
 
 	return (

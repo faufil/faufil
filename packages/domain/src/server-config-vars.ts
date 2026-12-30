@@ -108,7 +108,17 @@ export const SERVER_VARS = [
 		secret: true,
 	},
 	{
-		name: 'NAVIS_API_BASE_URL',
+		name: 'DATA_ENCRYPTION_KEY',
+		group: 'Auth and URLs',
+		description:
+			"32 random bytes in base64 (`openssl rand -base64 32`) that encrypt the secrets stored in the database, such as the key of an Operation's beacon channel. Unset, the instance offers no beacon channel. Changing it makes the stored secrets unreadable.",
+		schema: z.string().regex(/^[A-Za-z0-9+/]{43}=$/, 'must be 32 bytes in base64'),
+		secret: true,
+		commented: true,
+		example: 'replace-with-openssl-rand-base64-32',
+	},
+	{
+		name: 'FAUFIL_API_BASE_URL',
 		group: 'Auth and URLs',
 		description: 'Public URL of this API. Its protocol decides whether session cookies are Secure.',
 		schema: urlString,
@@ -116,7 +126,7 @@ export const SERVER_VARS = [
 		example: 'http://localhost:3002',
 	},
 	{
-		name: 'NAVIS_WEB_ORIGIN',
+		name: 'FAUFIL_WEB_ORIGIN',
 		group: 'Auth and URLs',
 		description:
 			'Comma-separated allow-list of web origins (CORS and trusted origins). The first entry is the Coordination app origin used in links sent to users.',
@@ -125,7 +135,7 @@ export const SERVER_VARS = [
 		example: 'http://localhost:5173',
 	},
 	{
-		name: 'NAVIS_MAP_STYLE_URL',
+		name: 'FAUFIL_MAP_STYLE_URL',
 		group: 'Auth and URLs',
 		description:
 			'Basemap style URL of this instance, announced to the Field app by GET /instance-config. Same variable the Coordination app container reads. Unset: the app uses the public default.',
@@ -171,7 +181,7 @@ export const SERVER_VARS = [
 		example: '1',
 	},
 	{
-		name: 'NAVIS_DEPLOYMENT_MODE',
+		name: 'FAUFIL_DEPLOYMENT_MODE',
 		group: 'Auth and URLs',
 		description:
 			'"self-hosted" keeps the first-run /setup wizard until the first account exists; "cloud" is invite-only (Faufil-managed instance).',
@@ -181,7 +191,7 @@ export const SERVER_VARS = [
 		example: 'self-hosted',
 	},
 	{
-		name: 'NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL',
+		name: 'FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL',
 		group: 'Auth and URLs',
 		description:
 			'At startup, if no Instance Manager exists yet and this email matches an existing account, that account is promoted. Never creates an account. Leave empty to skip.',
@@ -190,7 +200,7 @@ export const SERVER_VARS = [
 		example: 'admin@example.org',
 	},
 	{
-		name: 'NAVIS_SETUP_TOKEN',
+		name: 'FAUFIL_SETUP_TOKEN',
 		group: 'Auth and URLs',
 		description:
 			'Self-hosted only: the token the first-run /setup wizard asks for. Leave empty and the API prints a random one in its log at startup while no account exists. Set it when several API replicas run.',
@@ -201,7 +211,7 @@ export const SERVER_VARS = [
 	},
 	// --- Field supervision
 	{
-		name: 'NAVIS_TRACKER_STALE_WARNING_SECONDS',
+		name: 'FAUFIL_TRACKER_STALE_WARNING_SECONDS',
 		group: 'Field supervision',
 		description: 'A Tracker is "attention" after this many seconds without a frame.',
 		schema: positiveNumber,
@@ -210,7 +220,7 @@ export const SERVER_VARS = [
 		example: '60',
 	},
 	{
-		name: 'NAVIS_TRACKER_STALE_SILENT_SECONDS',
+		name: 'FAUFIL_TRACKER_STALE_SILENT_SECONDS',
 		group: 'Field supervision',
 		description: 'A Tracker is "silent" after this many seconds without a frame.',
 		schema: positiveNumber,
@@ -219,7 +229,7 @@ export const SERVER_VARS = [
 		example: '300',
 	},
 	{
-		name: 'NAVIS_TRACKER_LOW_BATTERY_PERCENT',
+		name: 'FAUFIL_TRACKER_LOW_BATTERY_PERCENT',
 		group: 'Field supervision',
 		description: 'A device below this battery percentage reads as low battery.',
 		schema: positiveNumber,
@@ -228,7 +238,7 @@ export const SERVER_VARS = [
 		example: '20',
 	},
 	{
-		name: 'NAVIS_TRACKER_FRESHNESS_LOOKBACK_SECONDS',
+		name: 'FAUFIL_TRACKER_FRESHNESS_LOOKBACK_SECONDS',
 		group: 'Field supervision',
 		description:
 			'How far back the cross-Operation Tracker freshness query looks. Keep it well above the silent threshold.',
@@ -433,7 +443,7 @@ export const SERVER_VARS = [
 		name: 'API_TLS_KEY_PATH',
 		group: 'Local HTTPS/HTTP2',
 		description:
-			'Private key for local-dev HTTPS/HTTP2 (mkcert). Set together with API_TLS_CERT_PATH, then switch NAVIS_API_BASE_URL to https.',
+			'Private key for local-dev HTTPS/HTTP2 (mkcert). Set together with API_TLS_CERT_PATH, then switch FAUFIL_API_BASE_URL to https.',
 		schema: nonEmpty,
 		commented: true,
 		example: './certs/localhost-key.pem',
@@ -448,7 +458,7 @@ export const SERVER_VARS = [
 	},
 	// --- Server metrics
 	{
-		name: 'NAVIS_NODE_EXPORTER_URL',
+		name: 'FAUFIL_NODE_EXPORTER_URL',
 		group: 'Server metrics',
 		description:
 			'Base URL of the node-exporter that exposes the machine running Faufil (never reachable from the internet). The API reads its /metrics once a minute for the Server tab of the instance administration. Unset disables the collection.',
@@ -457,7 +467,7 @@ export const SERVER_VARS = [
 		example: 'http://node-exporter:9100',
 	},
 	{
-		name: 'NAVIS_METRICS_DISK_MOUNTPOINTS',
+		name: 'FAUFIL_METRICS_DISK_MOUNTPOINTS',
 		group: 'Server metrics',
 		description: 'Comma-separated mount points whose disk usage is tracked.',
 		schema: nonEmpty,
@@ -466,7 +476,7 @@ export const SERVER_VARS = [
 		example: '/,/var/lib/postgresql',
 	},
 	{
-		name: 'NAVIS_NETWORK_CAPACITY_MBPS',
+		name: 'FAUFIL_NETWORK_CAPACITY_MBPS',
 		group: 'Server metrics',
 		description:
 			'Capacity of the network line in megabits per second. Set it to show the network usage as a percentage; unset, only the throughput is shown.',
@@ -475,7 +485,7 @@ export const SERVER_VARS = [
 		example: '1000',
 	},
 	{
-		name: 'NAVIS_K8S_NAMESPACE',
+		name: 'FAUFIL_K8S_NAMESPACE',
 		group: 'Server metrics',
 		description:
 			'Kubernetes namespace whose services (memory, CPU, restarts) the Server tab reads from metrics-server with the pod ServiceAccount. Set by the k3s manifests only; unset (docker-compose) the Services lines say they are not available.',

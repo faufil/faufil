@@ -92,10 +92,13 @@ extract to `files/operation-area.osm.pbf` in its `navis_ors_data` volume, start 
 ## Installing on a server
 
 The development stack is not hardened (no TLS, anonymous MQTT, default secrets): do not
-expose it. To run Faufil on a server, use `./deploy/navis`. `./deploy/navis init` writes
-`deploy/.env` and generates its secrets, `./deploy/navis start` builds the images,
-migrates the database and starts everything behind HTTPS. Run `./deploy/navis` alone for
-the other commands (update, backup, restore, logs).
+expose it. To run Faufil on a server, use `./deploy/faufil`. `./deploy/faufil init` writes
+`deploy/.env` and generates its secrets, `./deploy/faufil start` builds the images,
+migrates the database and starts everything behind HTTPS. Run `./deploy/faufil` alone for
+the other commands (update, backup, restore, logs). The
+[self-hosting guide](https://docs.faufil.org/auto-hebergement) (French, also in
+[English](https://docs.faufil.org/en/auto-hebergement)) goes from installation to a running
+instance, then updates and backups.
 
 ## Repository layout
 
@@ -111,7 +114,7 @@ the other commands (update, backup, restore, logs).
 | `packages/realtime` | MQTT connection and typed event bus primitives |
 | `packages/i18n` | Shared i18next setup, French and English |
 | `packages/design-tokens` | Colours and typography, source of truth |
-| `deploy/` | Self-hosted install: `./deploy/navis`, Compose file, backups |
+| `deploy/` | Self-hosted install: `./deploy/faufil`, Compose file, backups |
 | `universal-link/` | Static site for `field.faufil.org` |
 | `infra/` | Kubernetes manifests for the managed tier |
 
@@ -122,3 +125,4 @@ the other commands (update, backup, restore, logs).
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md).
 - User documentation, in [French](https://docs.faufil.org) and
   [English](https://docs.faufil.org/en/).
+- Self-hosting guide: [docs.faufil.org/auto-hebergement](https://docs.faufil.org/auto-hebergement).

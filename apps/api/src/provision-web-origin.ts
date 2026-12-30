@@ -2,7 +2,7 @@
 //
 // The dev fallback to `http://localhost:5173` must never be used *silently* for a
 // real instance: `provision:org` emails a real customer their activation link, and
-// a missing `NAVIS_WEB_ORIGIN` used to yield, without a word, a cleartext link to a
+// a missing `FAUFIL_WEB_ORIGIN` used to yield, without a word, a cleartext link to a
 // local machine (and here a real email leaves the building).
 //
 // In production (`NODE_ENV=production`, set in apps/api/Dockerfile) a missing origin
@@ -17,7 +17,7 @@
 export class ProvisionWebOriginError extends Error {}
 
 export function resolveProvisionWebOrigin(params: {
-	// Raw `NAVIS_WEB_ORIGIN` — may be a comma-separated list (see auth.ts), so the
+	// Raw `FAUFIL_WEB_ORIGIN` — may be a comma-separated list (see auth.ts), so the
 	// first entry wins, mirroring how the API's own CORS/trustedOrigins read it.
 	webOrigin: string | undefined
 	// `process.env.NODE_ENV === 'production'` at the call site.
@@ -28,9 +28,9 @@ export function resolveProvisionWebOrigin(params: {
 
 	if (params.isProduction) {
 		throw new ProvisionWebOriginError(
-			'NAVIS_WEB_ORIGIN is not set. Refusing to build an activation link against a local dev ' +
+			'FAUFIL_WEB_ORIGIN is not set. Refusing to build an activation link against a local dev ' +
 				'origin (http://localhost:5173) for a real instance — the admin would be emailed a cleartext ' +
-				'link to a local machine. Set NAVIS_WEB_ORIGIN (e.g. https://faufil.app) and re-run.',
+				'link to a local machine. Set FAUFIL_WEB_ORIGIN (e.g. https://faufil.app) and re-run.',
 		)
 	}
 	return 'http://localhost:5173'

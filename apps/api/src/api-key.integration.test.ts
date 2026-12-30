@@ -90,7 +90,12 @@ describe('instance API keys', () => {
 		const row = (listed.body.result.data as Array<Record<string, unknown>>).find(
 			(entry) => entry.id === key.id,
 		)
-		expect(row).toMatchObject({ name: 'faufil.org', ownerEmail: manager.email, revoked: false })
+		expect(row).toMatchObject({
+			name: 'faufil.org',
+			ownerEmail: manager.email,
+			ownerName: 'Key Test',
+			revoked: false,
+		})
 		expect(JSON.stringify(listed.body)).not.toContain(key.key)
 
 		const revoked = await trpc('instanceApiKey.revoke', headers, { id: key.id })

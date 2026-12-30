@@ -31,7 +31,7 @@ function readme(exportedAt: Date): string {
 		'',
 		'profil.json : nom, e-mail, dates du compte, double authentification activée ou non, numéro de téléphone et son partage.',
 		'appartenances.json : Organisations et Opérations, avec votre rôle et les dates.',
-		'appareils-et-sessions.json : sessions (adresse IP, navigateur ou app, dates), appareils inscrits aux notifications, balises.',
+		'appareils-et-sessions.json : sessions (adresse IP, navigateur ou app, dates), appareils inscrits aux notifications, balises, balises radio reliées au téléphone.',
 		'affectations.csv : Opération, Moyen, début et fin de chaque Affectation.',
 		'positions.csv : vos relevés de position.',
 		'messages.csv : les messages que vous avez écrits, et le nom de leurs fichiers joints.',

@@ -1,4 +1,4 @@
-// `NAVIS_WEB_ORIGIN` (packages/db/src/auth.ts's `trustedOrigins`, apps/api/src/index.ts's
+// `FAUFIL_WEB_ORIGIN` (packages/db/src/auth.ts's `trustedOrigins`, apps/api/src/index.ts's
 // CORS check) is a comma-separated allow-list — `faufil.app` (App PC) + `faufil.org`
 // (the separate navis-website marketing/waitlist site), see infra/k8s/configmap.yaml.
 // Links sent to users (invitation emails) must resolve to exactly one origin, and

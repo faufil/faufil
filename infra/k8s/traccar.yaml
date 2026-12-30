@@ -1,0 +1,547 @@
+# Traccar de l'instance : reçoit les Balises GPS du commerce (Teltonika) et renvoie chaque
+# position à l'API (POST /v1/readings), avec la clé d'instance. Une seule instance de Traccar
+# pour toutes les Organisations : l'IMEI désigne la balise, la clé désigne l'instance.
+#
+# N'est appliqué par scripts/deploy.sh que si TRACCAR_DB_PASSWORD et FAUFIL_GPS_KEY sont dans
+# navis-secrets. Sans eux, rien de ce fichier n'existe dans le cluster et aucun port n'est
+# ouvert. Mise en place, vérification, coupure : section « Balises GPS (Traccar) »
+# d'infra/k8s/README.md.
+#
+# Ce que ce Traccar ne fait pas, par réglage :
+#   - un seul protocole, Teltonika (port 5027). L'interface web et l'API de Traccar (8082)
+#     ne sont pas joignables depuis internet : ni Ingress ni LoadBalancer, et la NetworkPolicy
+#     n'y laisse entrer que traccar-heartbeat ;
+#   - aucun appel vers l'extérieur : recherche d'adresse et statistiques d'usage coupées
+#     dans traccar.xml, et la NetworkPolicy ne laisse sortir que vers l'API, Postgres et le DNS ;
+#   - les positions ne sont pas écrites dans les journaux (niveau `warning`).
+#
+# Sa base `traccar` vit dans le Postgres de Faufil (postgres.yaml), avec son propre compte
+# `traccar`, créé par scripts/deploy.sh. Elle n'est pas dans la sauvegarde : pg-backup.sh ne
+# sauvegarde que la base `navis`, et cette base ne garde que 24 heures de positions.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: traccar-config
+  namespace: navis
+data:
+  # Réglages lus dans le code de Traccar 6.18.1. Les secrets (mot de passe de la base, clé
+  # d'instance) arrivent par variables d'environnement, voir le Deployment.
+  #
+  # Une valeur vide ici n'est pas une valeur vide en variable : Traccar ignore une variable
+  # d'environnement vide et reprend sa valeur par défaut. `server.statistics` doit donc rester
+  # ici, vide, et jamais passer en variable.
+  traccar.xml: |
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+    <properties>
+        <entry key='database.driver'>org.postgresql.Driver</entry>
+        <entry key='database.url'>jdbc:postgresql://postgres:5432/traccar</entry>
+        <entry key='database.user'>traccar</entry>
+
+        <!-- Sinon Traccar ouvre tous les protocoles qui ont un port. -->
+        <entry key='protocols.enable'>teltonika</entry>
+        <entry key='teltonika.port'>5027</entry>
+        <!-- TCP seulement : Teltonika écoute aussi en UDP par défaut. -->
+        <entry key='protocols.defaultTransport'>TCP</entry>
+
+        <!-- Faufil n'a pas à créer chaque boîtier dans Traccar. Un IMEI (15 chiffres) et rien
+             d'autre : par défaut, 3 à 15 caractères passent. -->
+        <entry key='database.registerUnknown'>true</entry>
+        <entry key='database.registerUnknown.regex'>\d{15}</entry>
+
+        <!-- Chaque position part en JSON vers l'API, par le réseau interne du cluster. La clé
+             d'instance est dans FORWARD_HEADER (Deployment). -->
+        <entry key='forward.type'>json</entry>
+        <entry key='forward.url'>http://api:3000/v1/readings</entry>
+        <!-- Délai doublé à chaque essai à partir de 100 ms : 15 essais font environ
+             55 minutes. Au-delà de 10 000 positions en attente, les suivantes sont perdues.
+             Les positions en attente sont en mémoire : un redémarrage de Traccar les perd.
+             Traccar 6.18.1 relit le boîtier dans son cache à chaque essai, et le boîtier en
+             sort quand sa connexion se ferme : un essai qui tombe après la déconnexion du
+             boîtier perd la position, sans autre trace qu'une NullPointerException dans le
+             journal. Les renvois ne tiennent donc que tant que le boîtier reste connecté
+             (« Open Link Timeout » de Teltonika). -->
+        <entry key='forward.retry.enable'>true</entry>
+        <entry key='forward.retry.count'>15</entry>
+        <entry key='forward.retry.limit'>10000</entry>
+
+        <!-- Activé par défaut : enverrait les positions à un service d'adresses tiers. -->
+        <entry key='geocoder.enable'>false</entry>
+        <!-- Activé par défaut : statistiques d'usage envoyées chaque jour à traccar.org.
+             Vide = coupé (voir l'en-tête de ce ConfigMap). -->
+        <entry key='server.statistics'></entry>
+
+        <!-- Au niveau `info`, chaque position reçue est écrite dans le journal. -->
+        <entry key='logger.console'>true</entry>
+        <entry key='logger.level'>warning</entry>
+
+        <!-- L'interface web écoute dans le pod, pour la sonde de santé seulement. -->
+        <entry key='web.port'>8082</entry>
+    </properties>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traccar
+  namespace: navis
+spec:
+  # Une seule instance : deux Traccar se partageraient les boîtiers et les renvois en attente.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: traccar
+  template:
+    metadata:
+      labels:
+        app: traccar
+      annotations:
+        # Un changement de traccar.xml redémarre le pod : `kubectl apply` seul ne le fait pas.
+        # À changer à la main avec le réglage (voir infra/k8s/README.md).
+        faufil.app/traccar-config: "1"
+    spec:
+      # Sans ça, Kubernetes pose une variable par Service du namespace (API_PORT, WEB_PORT...),
+      # et Traccar lit les variables d'environnement comme des réglages.
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      # Traccar 6.18 recopie les protocoles, ports et transports dans la table tc_protocols à
+      # son premier démarrage, puis ne lit plus que cette table : sans cette étape, changer
+      # traccar.xml n'ouvrirait ni ne fermerait plus aucun port. La table est vidée avant
+      # chaque démarrage, Traccar la refait à partir de traccar.xml.
+      initContainers:
+        - name: reset-protocols
+          # postgres:18.7, même digest que umami.yaml, pour son psql.
+          image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGUSER
+              value: traccar
+            - name: PGDATABASE
+              value: traccar
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: TRACCAR_DB_PASSWORD
+          command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-c"]
+          args:
+            # `$do$` et non `$$` : Kubernetes réduit `$$` à `$` dans `args`.
+            - "DO $do$ BEGIN IF to_regclass('tc_protocols') IS NOT NULL THEN DELETE FROM tc_protocols; END IF; END $do$"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+      containers:
+        - name: traccar
+          # 6.18.1, épinglée par digest (index multi-architecture de traccar/traccar:6.18.1).
+          image: traccar/traccar@sha256:8fb8b477131f9f46987c53e10cc67be98e9d9757acb11402421feaeb39be8b34
+          args: ["-jar", "tracker-server.jar", "/etc/traccar/traccar.xml"]
+          env:
+            # Les secrets seulement. Le reste est dans traccar.xml.
+            - name: CONFIG_USE_ENVIRONMENT_VARIABLES
+              value: "true"
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: TRACCAR_DB_PASSWORD
+            - name: FAUFIL_GPS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: navis-secrets
+                  key: FAUFIL_GPS_KEY
+            # $(FAUFIL_GPS_KEY) est remplacé par Kubernetes, la variable est déclarée juste
+            # au-dessus.
+            - name: FORWARD_HEADER
+              value: "Authorization: Bearer $(FAUFIL_GPS_KEY)"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=70"
+          ports:
+            - name: teltonika
+              containerPort: 5027
+              protocol: TCP
+          # Sondes lues depuis le pod lui-même : le port 8082 est fermé à tout le reste.
+          # /api/health répond 200 quand la base répond : pour le démarrage seulement. Mesuré
+          # Postgres arrêté : un boîtier déjà connecté voit encore sa position partir vers l'API
+          # (30 secondes plus tard), un nouveau est refusé, le serveur web ne répond plus, et
+          # tout reprend seul au retour de Postgres. Relancer Traccar perdrait les renvois en
+          # attente : la sonde de vie attend 10 minutes.
+          startupProbe:
+            exec:
+              command: ["wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8082/api/health"]
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8082/"]
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8082/"]
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/traccar
+              readOnly: true
+            # Traccar écrit sous son dossier de travail (data, logs, media, override) et Java
+            # sous /tmp. Rien n'y est gardé : les positions sont dans Postgres.
+            - name: work
+              mountPath: /opt/traccar/data
+              subPath: data
+            - name: work
+              mountPath: /opt/traccar/logs
+              subPath: logs
+            - name: work
+              mountPath: /opt/traccar/media
+              subPath: media
+            - name: work
+              mountPath: /opt/traccar/override
+              subPath: override
+            - name: work
+              mountPath: /tmp
+              subPath: tmp
+          # Serveur partagé avec Faufil. À revoir après un jour d'essai (README).
+          resources:
+            requests:
+              cpu: 50m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+      volumes:
+        - name: config
+          configMap:
+            name: traccar-config
+        - name: work
+          emptyDir:
+            sizeLimit: 256Mi
+---
+# Le seul port ouvert sur internet. ServiceLB (k3s) le publie sur l'adresse du serveur.
+apiVersion: v1
+kind: Service
+metadata:
+  name: traccar-devices
+  namespace: navis
+spec:
+  type: LoadBalancer
+  selector:
+    app: traccar
+  ports:
+    - name: teltonika
+      port: 5027
+      targetPort: 5027
+      protocol: TCP
+---
+# Entrée : le port des boîtiers, depuis n'importe où, et l'API de Traccar pour la seule
+# vérification `traccar-heartbeat`. Sortie : l'API de Faufil, Postgres et le DNS du cluster,
+# rien d'autre.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: traccar
+  namespace: navis
+spec:
+  podSelector:
+    matchLabels:
+      app: traccar
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 5027
+    - from:
+        - podSelector:
+            matchLabels:
+              app: traccar-heartbeat
+      ports:
+        - protocol: TCP
+          port: 8082
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# L'API de Traccar, pour traccar-heartbeat seulement (NetworkPolicy ci-dessus).
+apiVersion: v1
+kind: Service
+metadata:
+  name: traccar
+  namespace: navis
+spec:
+  selector:
+    app: traccar
+  ports:
+    - name: web
+      port: 8082
+      targetPort: 8082
+---
+# Traccar n'a pas de durée de garde. Toutes les heures, ce qui a plus de
+# TRACCAR_RETENTION_HOURS part : positions (dernière comprise), événements, statistiques,
+# puis les boîtiers muets depuis ce délai, ce qui retire aussi les IMEI envoyés au hasard.
+# Un boîtier effacé est réinscrit à son message suivant, sans relancer Traccar.
+#
+# Cette base sert à chercher une panne, pas à renvoyer des positions : les renvois en attente
+# sont dans la mémoire de Traccar.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-traccar
+  namespace: navis
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: purge-traccar
+              # postgres:18.7, même digest que umami.yaml, pour son psql.
+              image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+              env:
+                - name: TRACCAR_RETENTION_HOURS
+                  value: "24"
+                - name: PGHOST
+                  value: postgres
+                - name: PGUSER
+                  value: traccar
+                - name: PGDATABASE
+                  value: traccar
+                - name: PGCONNECT_TIMEOUT
+                  value: "10"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: navis-secrets
+                      key: TRACCAR_DB_PASSWORD
+              # Une seule transaction : en cas d'erreur rien n'est effacé et le Job reste en
+              # échec, visible comme les autres purges. Le journal donne le nombre de lignes
+              # de chaque DELETE.
+              command: ["sh", "-c"]
+              args:
+                - |
+                  psql -X -v ON_ERROR_STOP=1 --single-transaction -v hours="$TRACCAR_RETENTION_HOURS" <<'SQL'
+                  SELECT now() - make_interval(hours => :'hours'::int) AS cutoff \gset
+                  DELETE FROM tc_events WHERE eventtime < :'cutoff';
+                  -- La dernière position d'un boîtier part aussi : son pointeur est vidé avant.
+                  UPDATE tc_devices SET positionid = NULL
+                    WHERE positionid IN (SELECT id FROM tc_positions WHERE servertime < :'cutoff');
+                  DELETE FROM tc_positions WHERE servertime < :'cutoff';
+                  DELETE FROM tc_statistics WHERE capturetime < :'cutoff';
+                  DELETE FROM tc_devices
+                    WHERE COALESCE(lastupdate, '-infinity') < :'cutoff'
+                      AND NOT EXISTS (SELECT 1 FROM tc_positions p WHERE p.deviceid = tc_devices.id);
+                  SQL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 500m
+                  memory: 128Mi
+---
+# Supervision du Traccar, toutes les 5 minutes, comme supervision-heartbeat : chaque moniteur
+# Push d'Uptime Kuma n'est appelé que si son fait est vrai, et le veilleur alerte quand l'appel
+# cesse d'arriver.
+#   navis-traccar            : /api/health répond (Traccar tourne et joint sa base) ;
+#   navis-traccar-positions  : des positions arrivent, ou aucun boîtier n'en envoyait. Alerte
+#                              quand des boîtiers envoyaient dans les TRACCAR_ACTIVE_HOURS
+#                              dernières heures et que plus rien n'arrive depuis
+#                              TRACCAR_SILENCE_MINUTES. Ne voit que ce qui arrive à Traccar :
+#                              une position que l'API refuse ne manque pas ici.
+# Sans les URL UPTIME_PUSH_TRACCAR*, le Job ne fait rien et le dit.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: traccar-heartbeat
+  namespace: navis
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app: traccar-heartbeat
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          automountServiceAccountToken: false
+          # Le fait « positions » est lu par psql, puis l'appel part par wget : aucune des deux
+          # images n'a les deux outils. Aucune étape ne finit en erreur, pour ne pas faire un
+          # Job en échec toutes les 5 minutes : un fait inconnu n'appelle simplement pas Kuma.
+          initContainers:
+            - name: read-positions
+              # postgres:18.7, même digest que purge-traccar.
+              image: postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+              env:
+                # 24 heures, la durée de garde : au-delà, plus rien en base ne dit qu'un boîtier
+                # envoyait. Avec moins, l'alerte se lèverait seule alors que le port reste fermé.
+                - name: TRACCAR_ACTIVE_HOURS
+                  value: "24"
+                - name: TRACCAR_SILENCE_MINUTES
+                  value: "65"
+                - name: PGHOST
+                  value: postgres
+                - name: PGUSER
+                  value: traccar
+                - name: PGDATABASE
+                  value: traccar
+                - name: PGCONNECT_TIMEOUT
+                  value: "10"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: navis-secrets
+                      key: TRACCAR_DB_PASSWORD
+              command: ["sh", "-c"]
+              args:
+                - |
+                  psql -X -A -t -v ON_ERROR_STOP=1 \
+                    -v active="$TRACCAR_ACTIVE_HOURS" -v silence="$TRACCAR_SILENCE_MINUTES" \
+                    >/shared/positions 2>/shared/positions.err <<'SQL' || echo unknown >/shared/positions
+                  SELECT CASE
+                    WHEN EXISTS (SELECT 1 FROM tc_positions
+                                 WHERE servertime > now() - make_interval(mins => :'silence'::int))
+                      THEN 'ok'
+                    WHEN EXISTS (SELECT 1 FROM tc_positions
+                                 WHERE servertime > now() - make_interval(hours => :'active'::int))
+                      THEN 'silent'
+                    ELSE 'ok'
+                  END;
+                  SQL
+                  cat /shared/positions.err >&2
+                  exit 0
+              volumeMounts:
+                - name: shared
+                  mountPath: /shared
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: ping
+              # Même image que le Deployment traccar, pour son wget.
+              image: traccar/traccar@sha256:8fb8b477131f9f46987c53e10cc67be98e9d9757acb11402421feaeb39be8b34
+              env:
+                - name: UPTIME_PUSH_TRACCAR
+                  valueFrom:
+                    secretKeyRef:
+                      name: navis-secrets
+                      key: UPTIME_PUSH_TRACCAR
+                      optional: true
+                - name: UPTIME_PUSH_TRACCAR_POSITIONS
+                  valueFrom:
+                    secretKeyRef:
+                      name: navis-secrets
+                      key: UPTIME_PUSH_TRACCAR_POSITIONS
+                      optional: true
+              command: ["sh", "-c"]
+              args:
+                - |
+                  ping() {
+                    if [ -z "$2" ]; then echo "$1: no push URL, skipped"; return; fi
+                    wget -q -T 10 -O /dev/null "$2" && echo "$1: pinged" || echo "$1: ping failed"
+                  }
+                  if wget -q -T 10 -O /dev/null http://traccar:8082/api/health; then
+                    ping navis-traccar "$UPTIME_PUSH_TRACCAR"
+                  else
+                    echo "navis-traccar: /api/health does not answer, withholding ping"
+                  fi
+                  read -r positions </shared/positions || positions=unknown
+                  if [ "$positions" = ok ]; then
+                    ping navis-traccar-positions "$UPTIME_PUSH_TRACCAR_POSITIONS"
+                  else
+                    echo "navis-traccar-positions: $positions, withholding ping"
+                  fi
+                  exit 0
+              volumeMounts:
+                - name: shared
+                  mountPath: /shared
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 200m
+                  memory: 64Mi
+          volumes:
+            - name: shared
+              emptyDir:
+                sizeLimit: 1Mi

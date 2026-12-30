@@ -14,6 +14,7 @@ import { NoPerimeterPrompt } from './operation-workspace/no-perimeter-prompt'
 import { OperationEndBanner } from './operation-workspace/operation-end-banner'
 import { OperationMap } from './operation-workspace/operation-map'
 import { liveMapProps, replayMapState } from './operation-workspace/operation-map-live-props'
+import { OperationOpeningBanner } from './operation-workspace/operation-opening-banner'
 import { WorkspaceAlertsBanner } from './operation-workspace/phone/phone-alerts-banner'
 import {
 	MAP_BOX_CLASS,
@@ -75,7 +76,7 @@ export function OperationDetailPage() {
 				trial={ws.organization?.tier === 'TRIAL'}
 				canExport={ws.canManageOps}
 			/>
-
+			<OperationOpeningBanner ws={ws} compact={compact} />
 			<WorkspaceAlertsBanner
 				compact={compact}
 				operationId={operationId}
@@ -98,7 +99,6 @@ export function OperationDetailPage() {
 				</OperationWorkspaceProvider>
 			</div>
 			{compact && <PhoneBottomBar ws={ws} />}
-
 			<WorkspaceDialogs
 				operationId={operationId}
 				state={dialogs.state}
@@ -136,7 +136,7 @@ export function OperationMapLayout() {
 	const initialCenter = lat !== undefined && lon !== undefined ? { lat, lon } : undefined
 
 	return (
-		<div className={MAP_LAYOUT_CLASS[layout]}>
+		<div className={MAP_LAYOUT_CLASS[layout]} data-map-layout>
 			<PhoneTabFrame layout={layout} segment={tab} sheet={ws.phoneSheet}>
 				<Outlet />
 			</PhoneTabFrame>

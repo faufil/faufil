@@ -6,7 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { LAYER_PALETTE } from '@/lib/layer-tree/palette'
 import type { WireLayer } from '@/lib/layer-tree/types'
+import type { PoiZonesRefusal } from '@/lib/poi-zones-refusal'
 import { cn } from '@/lib/utils'
+
+import { PoiZonesOption } from './poi-zones-option'
 
 export type ImportDestination = 'layer' | 'poi-zones'
 
@@ -17,12 +20,12 @@ export interface ObjectsTarget {
 }
 
 // Step 3 (maquette 5) — where the objects go. Default: Objets in a new Calque
-// (name, parent, color). The other destination hands the file to the POI and
-// Zones lot wizard, unchanged. A source that is a Calque lié has no choice.
+// (name, parent, color). The other destination hands the reading to the POI and
+// Zones lot wizard; greyed out, it says why.
 export function ImportDestinationStep({
 	count,
 	linked,
-	poiAndZonesAvailable,
+	poiZonesRefusal,
 	destination,
 	onDestinationChange,
 	target,
@@ -31,7 +34,7 @@ export function ImportDestinationStep({
 }: {
 	count: number
 	linked: boolean
-	poiAndZonesAvailable: boolean
+	poiZonesRefusal: PoiZonesRefusal | null
 	destination: ImportDestination
 	onDestinationChange: (value: ImportDestination) => void
 	target: ObjectsTarget
@@ -119,30 +122,12 @@ export function ImportDestinationStep({
 				)}
 			</div>
 
-			{!linked && (
-				<label
-					className={cn(
-						'flex items-start gap-3 rounded-lg border p-4',
-						poiAndZonesAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
-						!asLayer && 'border-2 border-primary bg-primary/5',
-					)}
-				>
-					<input
-						type="radio"
-						name="import-destination"
-						className="mt-1"
-						disabled={!poiAndZonesAvailable}
-						checked={!asLayer}
-						onChange={() => onDestinationChange('poi-zones')}
-					/>
-					<span>
-						<span className="block text-sm font-medium">{t(`${prefix}.poiTitle`)}</span>
-						<span className="block text-sm text-muted-foreground">
-							{t(poiAndZonesAvailable ? `${prefix}.poiBody` : `${prefix}.poiUnavailable`)}
-						</span>
-					</span>
-				</label>
-			)}
+			<PoiZonesOption
+				refusal={poiZonesRefusal}
+				count={count}
+				selected={!asLayer}
+				onSelect={() => onDestinationChange('poi-zones')}
+			/>
 
 			<p className="flex items-center gap-2 text-xs text-muted-foreground">
 				<Users className="size-3.5" />

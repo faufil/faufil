@@ -11,8 +11,8 @@ import {
 } from '@faufil/domain'
 import { z } from 'zod'
 
+import { wasCapturedAfterClosure } from '../operation-ingest-window'
 import { isPhoneMeasuredUser } from '../phone-measure'
-import { wasCapturedAfterClosure } from '../position-ingest'
 import {
 	resolveAssetPauseIntervals,
 	resolveReportTarget,

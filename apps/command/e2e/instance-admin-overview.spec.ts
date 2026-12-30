@@ -1,13 +1,12 @@
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { type Locator, type Page, expect, test } from '@playwright/test'
 
 import { loginAsNewUser } from './test-helpers'
 
-// Eight sections, an h1, the section in the browser tab, no
-// shared "Inviter une Organisation", old addresses redirected. The captures are
-// compared by hand with docs/design-refs/2281-administration-instance/renders/
-// admin-01-adminvue.png and admin-02-adminorgs.png (sub-tabs only, not the table).
+// The menu on the left, one h1 per page, the page in the browser tab, old
+// addresses redirected, the phone menu. The captures are compared by hand with
+// docs/design-refs/2832-administration-instance-v2/renders/ (menu and title only).
 //
 // `loginAsNewUser` provisions its e2e user as an Instance Manager.
 const CAPTURE_DIR = path.join(
@@ -17,25 +16,36 @@ const CAPTURE_DIR = path.join(
 	'..',
 	'docs',
 	'design-refs',
-	'2281-administration-instance',
+	'2832-administration-instance-v2',
 	'impl',
 )
 
 // lib/use-theme.ts reads the theme from this key.
 const THEME_STORAGE_KEY = 'faufil-theme'
 
-const SECTIONS = [
-	"Vue d'ensemble",
-	'Organisations',
-	'Opérations',
-	'Utilisateurs',
-	'Terrain',
-	'Journal',
-	'Accès externes',
-	'Serveur',
+// Each entry, the address it opens and the h1 of that page.
+const ENTRIES: [string, string, string][] = [
+	["Vue d'ensemble", '/instance-admin', "Vue d'ensemble"],
+	['Organisations', '/instance-admin/organizations', 'Organisations'],
+	['Invitations', '/instance-admin/organizations/invitations', 'Invitations'],
+	['Utilisateurs', '/instance-admin/users', 'Utilisateurs'],
+	['Opérations', '/instance-admin/operations', 'Opérations'],
+	['Terrain', '/instance-admin/field-supervision', 'Terrain'],
+	['Retours', '/instance-admin/journal/feedback', 'Retours'],
+	['Actions', '/instance-admin/journal/actions', 'Actions'],
+	["Registre d'instance", '/instance-admin/journal/registry', "Registre d'instance"],
+	['Agents', '/instance-admin/access/agents', 'Agents'],
+	['Applications', '/instance-admin/access/applications', 'Applications'],
+	["Clés d'API", '/instance-admin/access/api-keys', "Clés d'API"],
+	['Santé', '/instance-admin/server', 'Santé'],
+	['Données', '/instance-admin/server/data', 'Données'],
 ]
 
-test('Administration d’instance : huit rubriques, titre h1, anciennes adresses', async ({
+const menuOf = (page: Page) => page.getByRole('navigation', { name: "Administration d'instance" })
+const entryOf = (page: Page, name: string) =>
+	menuOf(page).getByRole('link', { name: new RegExp(`^${name}\\s*\\d*$`) })
+
+test('Administration d’instance : menu à gauche, un h1 par page, anciennes adresses', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
@@ -43,68 +53,48 @@ test('Administration d’instance : huit rubriques, titre h1, anciennes adresses
 	await expect(page).toHaveURL('/')
 
 	await page.goto('/instance-admin')
-	await expect(
-		page.getByRole('heading', { level: 1, name: "Administration d'instance" }),
-	).toBeVisible()
-	await expect(page).toHaveTitle("Vue d'ensemble · Administration d'instance")
-	await expect(page.getByText(/Dernière actualisation il y a \d+ s\./)).toBeVisible()
+	await expect(page.getByText(/Actualisé il y a \d+ s/)).toBeVisible()
 	await expect(page.getByRole('link', { name: 'Inviter une Organisation' })).toHaveCount(0)
-
-	const topNav = page.getByRole('navigation', { name: "Administration d'instance" })
-	await expect(topNav.getByRole('link')).toHaveText(SECTIONS)
-
-	// The three blocks the Vue d'ensemble keeps, and none of the three it dropped.
-	await expect(page.getByTestId('attention-signals-card')).toBeVisible()
 	await expect(page.getByTestId('instance-stats-tiles')).toBeVisible()
-	await expect(page.getByTestId('organization-adoption-card')).toBeVisible()
-	for (const removed of ['Retours à traiter', 'Derniers comptes', 'Activité récente']) {
-		await expect(page.getByText(removed, { exact: true })).toHaveCount(0)
+	await expect(page.getByTestId('open-operations-card').getByRole('row').nth(1)).toBeVisible()
+	await expect(page.getByTestId('attention-signals-card').getByText('Chargement…')).toHaveCount(0)
+	await page.screenshot({ path: path.join(CAPTURE_DIR, '01-main.png'), fullPage: true })
+
+	// Every entry opens its page, is the only one marked, and the page has one h1.
+	for (const [name, url, title] of ENTRIES) {
+		await entryOf(page, name).click()
+		await expect(page).toHaveURL(url)
+		// A page swaps in once its first query answers: the URL changes before that.
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(`^${title}`), {
+			timeout: 30_000,
+		})
+		await expect(page).toHaveTitle(`${name} · Administration d'instance`)
+		await expect(entryOf(page, name)).toHaveAttribute('aria-current', 'page')
+		await expect(menuOf(page).locator('[aria-current="page"]')).toHaveCount(1)
 	}
-	await page.screenshot({ path: path.join(CAPTURE_DIR, 'admin-01-adminvue.png'), fullPage: true })
+	// « Actualisé » belongs to the Vue d'ensemble only.
+	await expect(page.getByText(/Actualisé il y a/)).toHaveCount(0)
 
-	// Organisations has two sub-tabs, each with its icon and count.
-	await topNav.getByRole('link', { name: 'Organisations', exact: true }).click()
-	await expect(page).toHaveURL('/instance-admin/organizations')
-	await expect(page).toHaveTitle("Organisations · Administration d'instance")
-	const subNav = page.getByRole('navigation', { name: 'Organisations' })
-	await expect(subNav.getByRole('link', { name: /^Organisations \d+$/ })).toHaveAttribute(
-		'aria-current',
-		'page',
-	)
-	await subNav.getByRole('link', { name: /^Invitations \d+$/ }).click()
-	await expect(page).toHaveURL('/instance-admin/organizations/invitations')
-	await expect(subNav.getByRole('link', { name: /^Invitations \d+$/ })).toHaveAttribute(
-		'aria-current',
-		'page',
-	)
+	// The invitation action sits on Organisations and Invitations.
+	await entryOf(page, 'Organisations').click()
 	await expect(page.getByRole('link', { name: 'Inviter une Organisation' })).toBeVisible()
-	await page.screenshot({ path: path.join(CAPTURE_DIR, 'admin-02-sous-onglets.png') })
+	await entryOf(page, 'Invitations').click()
+	await expect(page.getByRole('link', { name: 'Inviter une Organisation' })).toBeVisible()
 
-	// A single-entry section has no sub-tabs.
-	await topNav.getByRole('link', { name: 'Utilisateurs' }).click()
-	await expect(page).toHaveURL('/instance-admin/users')
-	await expect(page.getByRole('navigation', { name: 'Utilisateurs' })).toHaveCount(0)
-
-	// Gestionnaires d'instance are a view of Utilisateurs.
+	// Gestionnaires d'instance are a view of Utilisateurs, and a fiche keeps its entry.
+	await entryOf(page, 'Utilisateurs').click()
 	await page.getByRole('button', { name: /^Gestionnaires d'instance/ }).click()
 	await expect(page).toHaveURL('/instance-admin/users?view=managers')
-	await expect(topNav.getByRole('link', { name: 'Utilisateurs' })).toHaveAttribute(
-		'aria-current',
-		'page',
-	)
+	await expect(entryOf(page, 'Utilisateurs')).toHaveAttribute('aria-current', 'page')
+	await page.screenshot({ path: path.join(CAPTURE_DIR, '02-utilisateurs.png') })
 	await page.getByRole('button', { name: /^Tous/ }).click()
-	await expect(page).toHaveURL('/instance-admin/users')
-
-	// The tab stays active on a user's fiche.
 	await page.getByRole('searchbox', { name: 'Nom ou e-mail' }).fill(email)
 	// The list filters after a pause: wait for the one match before opening it.
 	await expect(page.getByRole('link', { name: 'E2E Test User' })).toHaveCount(1)
 	await page.getByRole('link', { name: 'E2E Test User' }).click()
 	await expect(page).toHaveURL(/\/instance-admin\/users\/.+/)
-	await expect(topNav.getByRole('link', { name: 'Utilisateurs' })).toHaveAttribute(
-		'aria-current',
-		'page',
-	)
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E Test User')
+	await expect(entryOf(page, 'Utilisateurs')).toHaveAttribute('aria-current', 'page')
 
 	// Old addresses land on the new place, search kept.
 	const moved: [string, string][] = [
@@ -126,9 +116,52 @@ test('Administration d’instance : huit rubriques, titre h1, anciennes adresses
 		await page.goto(from)
 		await expect(page).toHaveURL(to)
 	}
-	await expect(
-		page.getByRole('navigation', { name: 'Serveur' }).getByRole('link', { name: 'Données' }),
-	).toHaveAttribute('aria-current', 'page')
+	await expect(entryOf(page, 'Données')).toHaveAttribute('aria-current', 'page')
+})
+
+test('Administration d’instance : écran bas, le menu défile seul', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 640 })
+	await loginAsNewUser(page)
+	await expect(page).toHaveURL('/')
+	await page.goto('/instance-admin')
+
+	const last = entryOf(page, 'Données')
+	await last.scrollIntoViewIfNeeded()
+	await expect(last).toBeInViewport()
+	await last.click()
+	await expect(page).toHaveURL('/instance-admin/server/data')
+})
+
+test('Administration d’instance : sur téléphone, le menu derrière un bouton', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await loginAsNewUser(page)
+	await expect(page).toHaveURL('/')
+	await page.goto('/instance-admin/access/api-keys')
+
+	await expect(menuOf(page)).toHaveCount(0)
+	const open = page.getByRole('button', { name: 'Ouvrir le menu' })
+	// The button and the title stay inside the screen (the page under them is unchanged).
+	const fits = async (locator: Locator) => {
+		const box = await locator.boundingBox()
+		expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true)
+	}
+	await fits(open)
+	await fits(page.getByRole('heading', { level: 1 }))
+
+	await open.click()
+	const dialog = page.getByRole('dialog', { name: "Administration d'instance" })
+	await expect(dialog.getByRole('link')).toHaveCount(ENTRIES.length)
+	await page.screenshot({ path: path.join(CAPTURE_DIR, 'telephone-menu.png') })
+	await page.keyboard.press('Escape')
+	await expect(dialog).toHaveCount(0)
+
+	await open.click()
+	await dialog.getByRole('link', { name: /^Utilisateurs/ }).click()
+	await expect(page).toHaveURL('/instance-admin/users')
+	await expect(dialog).toHaveCount(0)
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Utilisateurs/)
+	await fits(open)
+	await fits(page.getByRole('heading', { level: 1 }))
 })
 
 for (const theme of ['light', 'dark'] as const) {
@@ -143,7 +176,7 @@ for (const theme of ['light', 'dark'] as const) {
 		await loginAsNewUser(page)
 		await expect(page).toHaveURL('/')
 		await page.goto('/instance-admin')
-		await expect(page.getByTestId('organization-adoption-card')).toBeVisible()
+		await expect(page.getByTestId('open-operations-card')).toBeVisible()
 		await expect(page.getByTestId('instance-stats-tile-assets')).toBeVisible()
 
 		const results = await new AxeBuilder({ page }).include('main').analyze()

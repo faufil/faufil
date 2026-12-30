@@ -1,11 +1,10 @@
-// Routeur racine : chaque domaine y ajoute son sous-routeur.
-//
-// apps/api importe `appRouter` (implémentation) ; apps/command et apps/field
+// Routeur racine : chaque domaine y ajoute son sous-routeur. apps/api importe `appRouter` (implémentation) ; apps/command et apps/field
 // n'importent jamais que le type `AppRouter` ci-dessous, jamais `appRouter` lui-même —
 // ça garantit qu'aucun code serveur ne fuite dans les bundles clients.
 
 import type { inferRouterOutputs } from '@trpc/server'
 
+import { meshcoreRouter } from './meshcore/router'
 import { accountRouter } from './routers/account'
 import { alertRouter } from './routers/alert'
 import { applicationRouter } from './routers/application'
@@ -17,6 +16,7 @@ import { assetStatusTemplateRouter } from './routers/asset-status-template'
 import { assetTypeRouter } from './routers/asset-type'
 import { assetTypeTemplateRouter } from './routers/asset-type-template'
 import { assignmentRouter } from './routers/assignment'
+import { connectorRouter } from './routers/connector'
 import { deviceRouter } from './routers/device'
 import { deviceDebugLogRouter } from './routers/device-debug-log'
 import { distributionRouter } from './routers/distribution'
@@ -57,9 +57,7 @@ import { poiRouter } from './routers/poi'
 import { poiAssignmentRouter } from './routers/poi-assignment'
 import { poiTypeRouter } from './routers/poi-type'
 import { poiTypeTemplateRouter } from './routers/poi-type-template'
-import { positionRouter } from './routers/position'
-import { positionAverageSpeedRouter } from './routers/position-average-speed'
-import { positionEstimateMinutesRouter } from './routers/position-estimate-policy'
+import { positionRouters } from './routers/position-routers'
 import { realtimeRouter } from './routers/realtime'
 import { replayRouter } from './routers/replay'
 import { routingRouter } from './routers/routing'
@@ -83,6 +81,8 @@ export const appRouter = router({
 	organizationMember: organizationMemberRouter,
 	organizationAgent: organizationAgentRouter,
 	organizationTracker: organizationTrackerRouter,
+	connector: connectorRouter,
+	meshcore: meshcoreRouter,
 	layer: mergeRouters(layerRouter, layerImageRouter),
 	tour: tourRouter,
 	distribution: distributionRouter,
@@ -109,7 +109,7 @@ export const appRouter = router({
 	assetTypeTemplate: assetTypeTemplateRouter,
 	assetType: assetTypeRouter,
 	assignment: assignmentRouter,
-	position: mergeRouters(positionRouter, positionAverageSpeedRouter, positionEstimateMinutesRouter),
+	position: positionRouters,
 	tracker: trackerRouter,
 	realtime: realtimeRouter,
 	replay: replayRouter,
@@ -147,7 +147,6 @@ export const appRouter = router({
 
 export type AppRouter = typeof appRouter
 
-// Client-side query results carry wire-serialized shapes (e.g. Date fields as
-// strings) — clients should type state derived from query results against
-// this instead of `@faufil/domain`'s Zod-inferred types (which have real `Date`s).
+// Client-side query results carry wire-serialized shapes (Date fields as strings): type
+// client state against this, not `@faufil/domain`'s Zod types (which have real `Date`s).
 export type RouterOutputs = inferRouterOutputs<AppRouter>

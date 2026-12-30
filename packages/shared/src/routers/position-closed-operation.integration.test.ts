@@ -10,9 +10,9 @@ import {
 } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
 
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	signUpAndAuthenticate,
 } from '../testing/router-harness'
@@ -29,10 +29,9 @@ const HOUR = 3_600_000
 async function setup() {
 	const { ctx, userId } = await signUpAndAuthenticate()
 	const org = await createOrganizationAs(ctx)
-	const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+	const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 	const caller = createCaller(ctx)
 	await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
-	await caller.operation.update({ id: operation.id, status: 'ACTIVE' })
 	await caller.operation.update({ id: operation.id, status: 'CLOSED' })
 	// Pin the closure an hour in the past so "before"/"after" are deterministic.
 	const closedAt = new Date(Date.now() - HOUR)

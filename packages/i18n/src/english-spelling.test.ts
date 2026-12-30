@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { leaves } from './locale-leaves'
-import en from './locales/en.json'
+import { enTexts as en } from './locale-texts'
 
 // English text uses one spelling, "organization" and "center".
 // Keys are not checked, only the values a person reads.

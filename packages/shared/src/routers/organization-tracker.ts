@@ -1,4 +1,4 @@
-import { and, assets, db, desc, eq, operations, organizationTrackers, trackers } from '@faufil/db'
+import { assets, db, desc, eq, operations, organizationTrackers, trackers } from '@faufil/db'
 import {
 	bindOrganizationTrackerInputSchema,
 	createOrganizationTrackerInputSchema,
@@ -12,8 +12,8 @@ import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
 import { requireOperationRole, requireOrgRole } from '../authorization'
-import { insertReturning } from '../db-helpers'
 import { claimDeviceForBinding } from '../organization-tracker-bind'
+import { createRegistryDevice, updateRegistryDevice } from '../organization-tracker-registry'
 import { deriveOrganizationTrackerStatus, readTrackerFreshnessConfig } from '../tracker-freshness'
 import { protectedProcedure, router } from '../trpc'
 
@@ -23,26 +23,6 @@ import { protectedProcedure, router } from '../trpc'
 // other Org catalogs); bind/unbind is an Operation-level write, gated to the
 // Operation's Admin/Éditeur. The read side — resolving `nodeId → active binding` on a
 // report — is `tracker.reportByNode`, not here.
-
-// Registry rows carry a UNIQUE (organizationId, nodeId); pre-check so a duplicate node
-// id fails with a clear message instead of a raw constraint violation.
-async function assertNodeIdFree(organizationId: string, nodeId: string, exceptId?: string) {
-	const [clash] = await db
-		.select({ id: organizationTrackers.id })
-		.from(organizationTrackers)
-		.where(
-			and(
-				eq(organizationTrackers.organizationId, organizationId),
-				eq(organizationTrackers.nodeId, nodeId),
-			),
-		)
-	if (clash && clash.id !== exceptId) {
-		throw new TRPCError({
-			code: 'CONFLICT',
-			message: `A device with node id "${nodeId}" already exists in this Organization.`,
-		})
-	}
-}
 
 export const organizationTrackerRouter = router({
 	list: protectedProcedure
@@ -75,52 +55,12 @@ export const organizationTrackerRouter = router({
 	create: protectedProcedure
 		.input(createOrganizationTrackerInputSchema)
 		.output(organizationTrackerSchema)
-		.mutation(async ({ ctx, input }) => {
-			await requireOrgRole(ctx.session, input.organizationId, ['EDITOR', 'ADMIN'])
-			await assertNodeIdFree(input.organizationId, input.nodeId)
-
-			const id = generateId()
-			return insertReturning(
-				db
-					.insert(organizationTrackers)
-					.values({
-						id,
-						organizationId: input.organizationId,
-						// Only meshtastic is provisioned today; the column reuses tracker_kind.
-						kind: 'meshtastic',
-						mode: input.mode,
-						nodeId: input.nodeId,
-						label: input.label,
-					})
-					.returning(),
-			)
-		}),
+		.mutation(({ ctx, input }) => createRegistryDevice(ctx.session, input)),
 
 	update: protectedProcedure
 		.input(updateOrganizationTrackerInputSchema)
 		.output(organizationTrackerSchema)
-		.mutation(async ({ ctx, input }) => {
-			const [existing] = await db
-				.select()
-				.from(organizationTrackers)
-				.where(eq(organizationTrackers.id, input.id))
-			if (!existing) throw new TRPCError({ code: 'NOT_FOUND' })
-			await requireOrgRole(ctx.session, existing.organizationId, ['EDITOR', 'ADMIN'])
-			if (input.nodeId !== existing.nodeId) {
-				await assertNodeIdFree(existing.organizationId, input.nodeId, input.id)
-			}
-
-			await db
-				.update(organizationTrackers)
-				.set({ nodeId: input.nodeId, mode: input.mode, label: input.label })
-				.where(eq(organizationTrackers.id, input.id))
-			const [row] = await db
-				.select()
-				.from(organizationTrackers)
-				.where(eq(organizationTrackers.id, input.id))
-			if (!row) throw new TRPCError({ code: 'NOT_FOUND' })
-			return row
-		}),
+		.mutation(({ ctx, input }) => updateRegistryDevice(ctx.session, input)),
 
 	delete: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
@@ -168,10 +108,10 @@ export const organizationTrackerRouter = router({
 			await db.insert(trackers).values({
 				id: trackerId,
 				operationId: input.operationId,
-				kind: 'meshtastic',
+				// A Connector's device binds as `external_api`. Neither carries a secret
+				// (resolved by its device id); the schema CHECK allows that.
+				kind: device.kind === 'external_api' ? 'external_api' : 'meshtastic',
 				label: device.label,
-				// meshtastic bindings carry no secret (resolved by nodeId); the
-				// schema CHECK allows a null secret_hash only for this kind.
 				organizationTrackerId: device.id,
 				assetId: input.assetId,
 			})

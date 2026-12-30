@@ -181,7 +181,7 @@ export function LinkedLayerSheet({
 					<input
 						ref={fileInputRef}
 						type="file"
-						accept=".geojson,.json,.kml,.gpkg,.zip"
+						accept=".geojson,.json,.kml,.gpx,.gpkg,.zip"
 						className="hidden"
 						data-testid="linked-refresh-file"
 						onChange={(event) => {

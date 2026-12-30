@@ -4,8 +4,10 @@
 // Notifications, unless the entry is a fact rather than a gesture.
 import { and, assets, assignments, db, eq, isNull, messages, poiAssignments } from '@faufil/db'
 import type { AlertCause, LogEntryEventCode, NotifiedLogCode } from '@faufil/domain'
+import { isOperationOpening } from '@faufil/domain'
 
 import { alertRecipients } from '../alert-responders'
+import { resolveOperationOpenedCrew } from './operation-opened-push'
 
 // The fields of a `system` log entry the resolvers and payload need, as `logSystemEvent`
 // emits them on `push-source.ts`.
@@ -23,8 +25,8 @@ export interface DispatchLogEntry {
 	alertId?: string
 	// Its cause, which picks the notification's family.
 	alertCause?: AlertCause
-	// A destination given on leaving the previous point.
-	autoAdvance?: boolean
+	autoAdvance?: boolean // A destination given on leaving the previous point
+	newStatusCode?: string // `ACTIVE` on an Operation's opening, which reaches its author too
 }
 
 type RecipientResolver = (entry: DispatchLogEntry) => Promise<string[]>
@@ -35,8 +37,7 @@ async function crewOfAsset(assetId: string): Promise<string[]> {
 		.select({ userId: assignments.userId })
 		.from(assignments)
 		.where(and(eq(assignments.assetId, assetId), isNull(assignments.endedAt)))
-	// `assignments.userId` is nullable since account deletion anonymizes the
-	// row rather than deleting it. An anonymized assignment has nobody left to notify.
+	// Null once account deletion anonymized the row: nobody left to notify.
 	return rows.map((row) => row.userId).filter((userId): userId is string => userId !== null)
 }
 
@@ -54,10 +55,8 @@ async function resolveTourCrew(entry: DispatchLogEntry): Promise<string[]> {
 	return entry.authorId !== null && crew.includes(entry.authorId) ? [] : crew
 }
 
-// POI Assignment events (dispatch / recall) target the `poiAssignment` row, not the
-// Asset, so we resolve the row → its `assetId` → that Asset's current crew (derived from the
-// assignment state at instant t, never read off the log target). The row still exists on a
-// recall (it's ended, not deleted), so the recall reaches the crew that was aboard.
+// POI Assignment events target the `poiAssignment` row: row → its `assetId` → that Asset's
+// current crew. The row survives a recall (ended, not deleted): it reaches the crew aboard.
 async function resolvePoiAssignmentCrew(entry: DispatchLogEntry): Promise<string[]> {
 	if (entry.targetType !== 'poiAssignment' || !entry.targetId) return []
 	const [row] = await db
@@ -70,11 +69,9 @@ async function resolvePoiAssignmentCrew(entry: DispatchLogEntry): Promise<string
 	return crewOfAsset(row.assetId)
 }
 
-// A descending Message's log target is the Message row itself
-// (`targetType: 'message'`), not an Asset, so its crew has to be resolved
-// through the Message's own target: one Asset, every Asset of a Team, of an
-// Organization, or of the whole Operation. Ascending messages (UPSTREAM_MESSAGE_SENT)
-// have no resolver — the PC reads its inbox directly, not from a push.
+// A descending Message targets the Message row: its crew comes from the Message's own target
+// (one Asset, a Team's, an Organization's, the whole Operation's). An ascending one
+// (UPSTREAM_MESSAGE_SENT) has no resolver: the PC reads its inbox directly.
 async function resolveMessageCrew(entry: DispatchLogEntry): Promise<string[]> {
 	if (entry.targetType !== 'message' || !entry.targetId) return []
 	const [message] = await db.select().from(messages).where(eq(messages.id, entry.targetId))
@@ -131,8 +128,7 @@ const RESOLVERS: Record<NotifiedLogCode, RecipientResolver> = {
 	// « Tournée mise à jour » : the Moyen's crew, but only when the author
 	// is not part of it (the crew's own gestures are not news to them).
 	TOUR_UPDATED: resolveTourCrew,
-	// A message the PC sent (once not wired into push at all:
-	// the field previously only ever polled `useMessageNotifications`).
+	// A message the PC sent.
 	MESSAGE_SENT: resolveMessageCrew,
 	// The Alerte's Responsables (every Admin and Éditeur when none is
 	// designated); the escalation widens the audience to every Admin and Éditeur plus them.
@@ -140,6 +136,8 @@ const RESOLVERS: Record<NotifiedLogCode, RecipientResolver> = {
 	ALERT_ACKNOWLEDGED: (entry) => alertRecipients(entry.operationId, false),
 	ALERT_CLOSED: (entry) => alertRecipients(entry.operationId, false),
 	ALERT_ESCALATED: (entry) => alertRecipients(entry.operationId, true),
+	// Its opening only, to everyone assigned to a Moyen (operation-opened-push.ts).
+	OPERATION_STATUS_CHANGED: resolveOperationOpenedCrew,
 }
 
 export async function resolveRecipients(entry: DispatchLogEntry): Promise<string[]> {
@@ -147,5 +145,6 @@ export async function resolveRecipients(entry: DispatchLogEntry): Promise<string
 	if (!resolver) return []
 	const recipients = await resolver(entry)
 	const unique = [...new Set(recipients)]
-	return entry.notifyAuthor ? unique : unique.filter((userId) => userId !== entry.authorId)
+	const withAuthor = entry.notifyAuthor || isOperationOpening(entry)
+	return withAuthor ? unique : unique.filter((userId) => userId !== entry.authorId)
 }

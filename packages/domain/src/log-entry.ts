@@ -75,6 +75,7 @@ export const logEntryEventCodeSchema = z.enum([
 	'ASSET_UPDATED',
 	'ASSET_DELETED',
 	'ASSET_STATUS_CHANGED',
+	'ASSET_STATUS_RECEIVED_LATE', // A deposited status older than the current one: nothing changed
 	'ASSET_POSITION_SET', // Placed by hand on the map (`position.setManualPosition`)
 	'ASSETS_COPIED', // One entry per « Reprendre des moyens », never one per Moyen
 	'ASSETS_IMPORTED', // One entry per file imported, never one per Moyen

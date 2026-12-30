@@ -2158,6 +2158,28 @@ PODS:
     - ReactNativeDependencies
     - TSLocationManager (~> 4.3.0)
     - Yoga
+  - RNBleManager (14.1.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-Core-prebuilt
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNDeviceInfo (15.0.2):
     - React-Core
   - RNKeychain (10.0.0):
@@ -2627,6 +2649,7 @@ DEPENDENCIES:
   - ReactNativeDependencies (from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`)
   - "ReactNativeFs (from `../node_modules/@dr.pogodin/react-native-fs`)"
   - RNBackgroundGeolocation (from `../node_modules/react-native-background-geolocation`)
+  - RNBleManager (from `../node_modules/react-native-ble-manager`)
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - RNKeychain (from `../node_modules/react-native-keychain`)
   - RNNotifee (from `../node_modules/react-native-notify-kit`)
@@ -2817,6 +2840,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@dr.pogodin/react-native-fs"
   RNBackgroundGeolocation:
     :path: "../node_modules/react-native-background-geolocation"
+  RNBleManager:
+    :path: "../node_modules/react-native-ble-manager"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
   RNKeychain:
@@ -2925,6 +2950,7 @@ SPEC CHECKSUMS:
   ReactNativeDependencies: fa0a54b3f5319ae0e3b9aff32bfee7a424b88e66
   ReactNativeFs: cf5a7f554139644d54b1fda0b3fdd038c3fdb059
   RNBackgroundGeolocation: f5f9ecfb7ca2becd4c05295e317007a494797586
+  RNBleManager: 5dc081112f0b81686efcf48ad2b177babb892b42
   RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
   RNKeychain: 6778b35b5bd067c322f8479526ac09b1d61f31d0
   RNNotifee: 95924725c81ab70831b06feb61ee652ff50dc2fb
@@ -2938,6 +2964,6 @@ SPEC CHECKSUMS:
   TSLocationManager: cee4bc585e45a923a9596efa44643419c5ae8217
   Yoga: fe50ab299e578f397fef753cf309c6703a4db29b
 
-PODFILE CHECKSUM: 6f34012423379c9417a2786b25a96d15ebaeded7
+PODFILE CHECKSUM: 790cac07da2c3f46d7c52955b80d0a62c81f5369
 
 COCOAPODS: 1.15.2

@@ -1,4 +1,5 @@
 import type { Message, MessageAttachment } from '@faufil/domain'
+import { type AuthorLabels, messageAuthorName } from './message-author-label'
 import { queuedPlaceFields, resolveQuoteWithPlace } from './message-place'
 import type { TimelineMessage, TimelineQueued } from './message-timeline'
 import type { MessageSendEntry } from './poi-outbox'
@@ -12,6 +13,7 @@ interface ChannelMessage extends Partial<Pick<Message, 'location' | 'mentions'>>
 	urgent: boolean
 	authorId: string | null
 	authorName: string | null
+	authorNameRemoved?: boolean // the retention sweep removed the author
 	authorImage?: string | null // none from an older instance
 	authorAssetId?: string | null // the Moyen the author was on when writing
 	isDescending: boolean
@@ -26,7 +28,7 @@ export interface SentItemContext {
 	canReply: boolean
 	channelMessages: ReadonlyArray<ChannelMessage>
 	organizationPill: string // `resolveMessageTargetLabel` or the generic Organization label
-	labels: { self: string; pc: string; deletedAuthor: string } // `pc` after a name
+	labels: { self: string; pc: string } & AuthorLabels // `pc` after a name
 	assetNames?: ReadonlyMap<string, string> // The Moyens this phone knows
 	describeFiles?: (attachments: MessageAttachment[]) => string // A file-only quote
 }
@@ -36,7 +38,7 @@ export function toSentTimelineItem(
 	context: SentItemContext,
 ): TimelineMessage {
 	const isSelf = message.authorId === context.selfId
-	const authorName = message.authorName ?? context.labels.deletedAuthor
+	const authorName = messageAuthorName(message, context.labels)
 	return {
 		kind: 'message',
 		id: message.id,

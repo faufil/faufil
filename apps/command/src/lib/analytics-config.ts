@@ -1,6 +1,6 @@
 // Réglage de la mesure d'audience, lu dans `/config.js` comme l'adresse de
 // l'API (runtime-config.ts). `docker/40-runtime-config.sh` l'écrit depuis
-// NAVIS_ANALYTICS_URL / NAVIS_ANALYTICS_SITE_ID.
+// FAUFIL_ANALYTICS_URL / FAUFIL_ANALYTICS_SITE_ID.
 
 import { type RuntimeConfig, nonEmpty, runtime } from './runtime-config'
 

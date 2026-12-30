@@ -161,6 +161,7 @@ const FIRST: Record<'fr' | 'en', [string, string][]> = {
 		['téléphone', '/app-terrain'],
 		['sonnerie', '/app-terrain/depannage'],
 		['GPS', '/app-terrain/suivi-position'],
+		['nouveautés', '/ressources/nouveautes'],
 	],
 	en: [
 		['car', '/en/equipe/moyens-et-equipes'],
@@ -170,6 +171,7 @@ const FIRST: Record<'fr' | 'en', [string, string][]> = {
 		['forgot password', '/en/app-terrain/connexion'],
 		['phone', '/en/app-terrain'],
 		['GPS', '/en/app-terrain/suivi-position'],
+		["what's new", '/en/ressources/nouveautes'],
 	],
 }
 

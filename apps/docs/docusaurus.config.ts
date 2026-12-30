@@ -47,9 +47,8 @@ const config: Config = {
 					sidebarPath: './sidebars.ts',
 					// Modèle de page : images, vidéos, encadrés et blocs repliables en Markdown simple.
 					beforeDefaultRemarkPlugins: [pageModel],
-					// Quand le contenu sera public sur GitHub, remplace par l'URL réelle
-					// pour activer les liens « Modifier cette page ».
-					// editUrl: 'https://github.com/<org>/navis-docs/tree/main/',
+					// Pas de lien « Modifier cette page » : le dépôt public reçoit des versions, les
+					// pages ne s'y modifient pas (CONTRIBUTING.md).
 				},
 				blog: false,
 				theme: {
@@ -59,8 +58,8 @@ const config: Config = {
 		],
 	],
 
-	// En-tête de chaque page (icône, description, pastilles) lisible par le thème.
-	plugins: [pageMetaPlugin],
+	// En-tête de chaque page lisible par le thème ; mode Cloud ou Auto-hébergement avant l'affichage.
+	plugins: [pageMetaPlugin, './src/plugins/doc-mode-plugin.ts'],
 
 	// Mesure d'audience de docs.faufil.org : rien ne part ailleurs.
 	clientModules: ['./src/audience-client.ts'],
@@ -87,8 +86,8 @@ const config: Config = {
 		docs: {
 			sidebar: { autoCollapseCategories: true },
 		},
-		// Barre du haut : logo, « Documentation », recherche, App Coordination, langue,
-		// mode nuit. Le fil d'Ariane est sur une seconde ligne (src/theme/DocRoot/Layout).
+		// Barre du haut : logo, « Documentation », choix Cloud ou Auto-hébergement, recherche,
+		// App Coordination, langue, mode nuit. Fil d'Ariane sur une seconde ligne (DocRoot/Layout).
 		navbar: {
 			title: 'Documentation',
 			logo: {
@@ -97,6 +96,7 @@ const config: Config = {
 				srcDark: 'img/faufil-logo-fond-sombre.svg',
 			},
 			items: [
+				{ type: 'custom-docMode', position: 'left' },
 				{ type: 'search', position: 'right' },
 				{
 					href: 'https://faufil.app',
@@ -115,7 +115,8 @@ const config: Config = {
 				{ label: 'Installer sur Android', to: '/app-terrain/installation/android' },
 				{ label: 'Installer sur iPhone', to: '/app-terrain/installation/ios' },
 				{ label: 'Confidentialité', to: '/ressources/securite-confidentialite' },
-				{ label: 'Notes de version', to: '/ressources/notes-de-version' },
+				{ label: 'Nouveautés', to: '/ressources/nouveautes' },
+				{ label: 'Code source', href: 'https://github.com/faufil/faufil' },
 			],
 		},
 		prism: {

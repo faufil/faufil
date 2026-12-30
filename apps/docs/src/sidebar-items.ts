@@ -4,7 +4,7 @@ import { pageIcon } from './page-meta'
 // Les entrées du menu (`sidebars.ts`). L'icône d'une page vient de son champ `icon`
 // (tests/menu.test.ts).
 
-type SidebarItemConfig = Extract<SidebarsConfig[string], unknown[]>[number]
+export type SidebarItemConfig = Extract<SidebarsConfig[string], unknown[]>[number]
 
 export function page(id: string, label?: string): SidebarItemConfig {
 	const icon = pageIcon(id)

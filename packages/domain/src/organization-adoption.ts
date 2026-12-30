@@ -1,12 +1,9 @@
 import { z } from 'zod'
 
-// The "Adoption par Organisation" encart / Annuaire des
-// Organisations. The rule engine itself (`deriveOrganizationHealth`)
-// lives in `@faufil/shared` (packages/shared/src/instance-organization-adoption.ts)
-// since it composes server-only DB aggregates — these are just the runtime
-// schemas both that module and the frontend (search-param validation, badge
-// labels) need, kept here so the browser bundle never has to pull in
-// `@faufil/shared`'s db dependency for a plain enum.
+// The state of an Organisation in the Organisations list. The rules (`deriveOrganizationHealth`)
+// live in `@faufil/shared`, which reads the database; these schemas are shared with the browser.
+// Below this share of fresh Moyens, an Organisation and an Operation bar turn orange.
+export const FRESH_ASSETS_HEALTHY_RATIO = 0.5
 export const organizationHealthSchema = z.enum(['ok', 'warn', 'bad'])
 export type OrganizationHealth = z.infer<typeof organizationHealthSchema>
 

@@ -90,6 +90,7 @@ export const logEntries = pgTable(
 		// When it happened, set only when earlier than the arrival
 		// (a message held offline: its `written_at`). Null on every older row.
 		occurredAt: timestamp('occurred_at', { withTimezone: true }),
+		relayedRecordId: uuid('relayed_record_id'), // Its Origine, as `messages` below
 	},
 	// The table grows by one row per `FIELD_DEVICE_HEARTBEAT` beat per device.
 	// The Operation's Journal (list, export) sorts and filters on
@@ -170,6 +171,14 @@ export const messages = pgTable(
 		// The place joined (frozen at writing) and the `@` mentions of Moyens.
 		location: jsonb('location').$type<MessageLocation>(),
 		mentions: jsonb('mentions').$type<MessageMention[]>().notNull().default([]),
+		// Filled by the retention sweep just before it empties `authorId`:
+		// the direction and the author's Moyen were read live from the author, so they are
+		// kept here. Null on every Message the sweep has not touched.
+		authorWasDescending: boolean('author_was_descending'),
+		authorAssetId: uuid('author_asset_id').references(() => assets.id, { onDelete: 'set null' }),
+		// The deposited record it came from (`sms_relayed_records`), null over internet. No FK:
+		// that table points back here, and both go with their Operation.
+		relayedRecordId: uuid('relayed_record_id'),
 	},
 	(table) => [index('messages_operation_created_idx').on(table.operationId, table.createdAt)],
 )

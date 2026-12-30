@@ -1,12 +1,10 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { ChevronDown, GripVertical } from 'lucide-react'
+import { GripVertical } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ICON_COMPONENTS } from '@/components/icon-picker'
-import { CrewAvatars } from '@/components/person-avatar'
 import type { AssetTypeRow } from '@/components/type-dialogs'
-import { Button } from '@/components/ui/button'
 import type { DispatchProgress } from '@/lib/dispatch-progress'
 import type { MoyenAlarm } from '@/lib/moyen-alarm'
 import type { RouterOutputs } from '@/lib/trpc'
@@ -17,7 +15,8 @@ import { AssetCrewPanel, type UserPresence } from './asset-crew-panel'
 export type { UserPresence }
 import { rowBodyClass, rowCardClass } from './asset-row-classes'
 import type { CompactColumns } from './asset-row-compact-columns'
-import { AssetRowLineEnd, SelectionControl } from './asset-row-line-parts'
+import { AssetRowFirstLine } from './asset-row-first-line'
+import { SelectionControl } from './asset-row-line-parts'
 import { AssetRowSecondaryLine } from './asset-row-secondary-line'
 import type { AssignPickerHandler } from './assign-picker'
 import type { AssetRow, TeamRow } from './dialogs'
@@ -55,7 +54,6 @@ export interface AssetRowItemProps {
 		// unlike canManage-false MEMBER/ACTEUR who still see theirs (disabled, never hidden).
 		isReadOnlyViewer: boolean
 		expanded: boolean
-		attenuated?: boolean
 		hovered?: boolean
 		compactColumns?: CompactColumns // Compact row only
 	}
@@ -90,12 +88,6 @@ export interface AssetRowItemProps {
 	}
 }
 
-function crewMembers(crew: AssignmentRow[]) {
-	return crew.flatMap(({ userId, userName, userImage }) =>
-		userId ? [{ id: userId, name: userName, image: userImage }] : [],
-	)
-}
-
 function lowestBatteryOf(
 	crew: AssignmentRow[],
 	presenceByUser: AssetRowItemProps['asset']['presenceByUser'],
@@ -108,7 +100,6 @@ function lowestBatteryOf(
 }
 
 export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProps) {
-	const { t } = useTranslation()
 	const {
 		row,
 		statuses,
@@ -120,8 +111,8 @@ export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProp
 		soloOuting,
 		alarm,
 	} = asset
-	const { selected, editMode, expanded, attenuated, hovered, editRefused } = presentation
-	const { onToggleSelect, onToggleExpand, onUnassignUser, onHover } = handlers
+	const { selected, editMode, expanded, hovered, editRefused } = presentation
+	const { onToggleSelect, onUnassignUser, onHover } = handlers
 
 	const status = statuses.find((s) => s.id === row.statusId)
 	const assetType = assetTypes.find(
@@ -168,7 +159,7 @@ export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProp
 			data-drop-over={isOver ? 'true' : undefined}
 			onMouseEnter={() => onHover?.(true)}
 			onMouseLeave={() => onHover?.(false)}
-			className={rowCardClass({ isTemporary, selected, isOver, hovered })}
+			className={rowCardClass({ isTemporary, selected, editMode, isOver, hovered })}
 		>
 			{/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard access to selection
 			   goes through the pastille checkbox below (native Tab + Space), which stays
@@ -184,8 +175,9 @@ export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProp
 				className={rowBodyClass({
 					editMode,
 					expanded,
-					faded: isDragging || attenuated,
+					dragging: isDragging,
 					alarm: !!alarm,
+					hovered,
 				})}
 			>
 				{/* The status colour as a 5 px band on the card's left edge.
@@ -208,31 +200,7 @@ export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProp
 					onToggleSelect={onToggleSelect}
 				/>
 				<div className="min-w-0 flex-1">
-					{/* Line 1: name, unread slot, crew chevron. Localiser and «…» land on
-						   the end of this line only (opaque, hover/focus), so line 2 is never covered. */}
-					<div className="relative flex items-center gap-1.5 text-sm">
-						<span className="flex-1 truncate font-medium" title={row.name}>
-							{row.name}
-						</span>
-						{/* A folded card's crew photos, before the chevron; Localiser and « … »
-						   cover them on hover/focus. */}
-						{!expanded && !editMode && <CrewAvatars crew={crewMembers(crew)} />}
-						{crew.length > 0 && (
-							<Button
-								variant="ghost"
-								size="icon-xs"
-								className="shrink-0"
-								aria-label={t('workspace.equipes.expandCrew')}
-								onClick={(event) => {
-									event.stopPropagation()
-									onToggleExpand()
-								}}
-							>
-								<ChevronDown className={cn('transition-transform', expanded && 'rotate-180')} />
-							</Button>
-						)}
-						<AssetRowLineEnd asset={asset} presentation={presentation} handlers={handlers} />
-					</div>
+					<AssetRowFirstLine asset={asset} presentation={presentation} handlers={handlers} />
 					{!editMode && (
 						<AssetRowSecondaryLine
 							status={status}
@@ -241,6 +209,7 @@ export function AssetRowItem({ asset, presentation, handlers }: AssetRowItemProp
 							lastCapturedAt={position ? new Date(position.lastCapturedAt) : undefined}
 							soloOuting={soloOuting}
 							alarm={alarm}
+							noUser={crew.length === 0}
 						/>
 					)}
 				</div>

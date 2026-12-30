@@ -25,6 +25,7 @@ export type SectionMeta = { permalink: string; pages: string[] }
 const SECTION_TONES: Record<string, string> = {
 	Sécurité: 'danger',
 	"Après l'opération": 'neutral',
+	'Votre serveur': 'neutral',
 	Administrer: 'neutral',
 	Aide: 'neutral',
 }
@@ -61,8 +62,8 @@ export function sectionsOf(docs: LoadedDoc[]): SectionMeta[] {
 	for (const item of sidebars.main as SidebarItem[]) {
 		const page = item.link?.id && permalink.get(item.link.id)
 		if (item.type !== 'category' || !page) continue
-		const pages = (item.items ?? []).flatMap((child) => permalink.get(child.id ?? '') ?? [])
-		sections.push({ permalink: page, pages })
+		const ids = (item.items ?? []).map((child) => child.id ?? child.link?.id ?? '')
+		sections.push({ permalink: page, pages: ids.flatMap((id) => permalink.get(id) ?? []) })
 	}
 	return sections
 }

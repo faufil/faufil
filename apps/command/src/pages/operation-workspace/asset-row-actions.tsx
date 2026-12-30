@@ -9,49 +9,46 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 import type { AssetRowItemProps } from './asset-row-item'
+import { LocateMenuItem, actionsLayout } from './asset-row-locate'
 import { AssetRowMenuItems } from './asset-row-menu-items'
 import { useAssignPersonFromMenu } from './assign-person-controls'
 
-// Localiser and « … » of a Moyen, shared by its card, its compact row and the
-// header of its sheet (`variant="sheet"`). Neither selects the row they sit on.
-export function AssetRowActions(props: AssetRowItemProps & { variant?: 'row' | 'sheet' }) {
-	const { asset, presentation, handlers, variant = 'row' } = props
+// Localiser and « … » of a Moyen, shared by its card, its compact row and the header of its
+// sheet (`variant="sheet"`). Neither selects the row they sit on. `touch`: no hover, so
+// Localiser leads the menu.
+export function AssetRowActions(
+	props: AssetRowItemProps & { variant?: 'row' | 'sheet'; touch?: boolean },
+) {
+	const { asset, handlers, variant = 'row' } = props
 	const { t } = useTranslation()
-	const { row, position } = asset
-	const { canManage, isReadOnlyViewer, editRefused } = presentation
-	const { onViewOnMap, onPlaceOnMap, onOpenSheet } = handlers
 	const assign = useAssignPersonFromMenu(handlers.assignPerson)
 	const sheet = variant === 'sheet'
 	const look = { variant: sheet ? 'outline' : 'ghost', size: sheet ? 'icon' : 'icon-xs' } as const
-	// « Voir la fiche » opens the menu to every role, alone when nothing else is allowed.
-	const hasEntries = canManage || !!handlers.onMessage
+	const { hasMenu, hasEntries, locateButton, locateInMenu } = actionsLayout(props)
 
 	return (
 		<>
-			{/* "Localiser" (a read) once placed, "Placer sur la carte"
-			   (a write) before; an Observateur, a closed Operation or an Éditeur on another
-			   Organisation's Moyen keeps only the former. */}
-			{(position || (!(isReadOnlyViewer || editRefused) && onPlaceOnMap)) && (
+			{locateButton && (
 				<Button
 					{...look}
-					aria-label={position ? t('workspace.equipes.locate') : t('workspace.equipes.placeOnMap')}
+					aria-label={t(locateButton.label)}
 					onClick={(event) => {
 						event.stopPropagation()
-						if (position) onViewOnMap()
-						else onPlaceOnMap?.()
+						locateButton.run()
 					}}
 				>
 					<Crosshair />
 				</Button>
 			)}
-			{(onOpenSheet || (!isReadOnlyViewer && variant === 'row') || hasEntries) && (
+			{hasMenu && (
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<Button
 							ref={assign.anchorRef}
 							{...look}
-							aria-label={t('workspace.equipes.assetRowMenu', { name: row.name })}
-							disabled={!onOpenSheet && !hasEntries}
+							aria-label={t('workspace.equipes.assetRowMenu', { name: asset.row.name })}
+							disabled={!hasEntries && !locateInMenu}
+							className="data-[state=open]:bg-accent"
 							onClick={(event) => event.stopPropagation()}
 						>
 							<MoreHorizontal />
@@ -66,6 +63,7 @@ export function AssetRowActions(props: AssetRowItemProps & { variant?: 'row' | '
 						onClick={(event) => event.stopPropagation()}
 						onCloseAutoFocus={assign.onMenuCloseAutoFocus}
 					>
+						{locateInMenu && <LocateMenuItem locate={locateInMenu} separator={hasEntries} />}
 						<AssetRowMenuItems {...props} assignMenuItem={assign.menuItem} />
 					</DropdownMenuContent>
 				</DropdownMenu>

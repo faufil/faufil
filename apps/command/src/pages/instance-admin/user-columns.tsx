@@ -13,15 +13,16 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { RouterOutputs } from '@/lib/trpc'
 
-import { AdminPersonAvatar, UserOrganizations } from './admin-person'
+import { AdminPersonAvatar } from './admin-person'
 import { formatAgo } from './admin-pills'
 import type { ManagerRoleTarget } from './manager-role-dialog'
+import { UserOrganizations } from './user-organizations-cell'
 
 type Row = RouterOutputs['instanceAdmin']['listUsers']['rows'][number]
 const key = 'instanceAdmin.users'
 
-// The badges of a user (mockups admin-06, admin-07).
-// The fiche says « E-mail vérifié » or not in its header line, so it leaves that badge out.
+// The tags of a user. The fiche says whether the e-mail is verified in « Compte », so it leaves
+// that one out.
 export function UserBadges({
 	user,
 	withUnverified = true,
@@ -52,7 +53,7 @@ export function UserBadges({
 	)
 }
 
-// (mockup admin-06) — the columns of the Utilisateurs list.
+// The columns of the Utilisateurs list: the tags sit next to the name, the e-mail under it.
 export function useUserColumns(): DataTableColumn<Row>[] {
 	const { t } = useTranslation()
 	return [
@@ -63,22 +64,20 @@ export function useUserColumns(): DataTableColumn<Row>[] {
 				<span className="flex items-center gap-3">
 					<AdminPersonAvatar name={row.name} image={row.userImage} isAgent={row.isAgent} />
 					<span className="flex min-w-0 flex-col">
-						<Link
-							to="/instance-admin/users/$userId"
-							params={{ userId: row.id }}
-							className="truncate font-medium text-foreground hover:underline"
-						>
-							{row.name}
-						</Link>
+						<span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+							<Link
+								to="/instance-admin/users/$userId"
+								params={{ userId: row.id }}
+								className="truncate font-medium text-foreground hover:underline"
+							>
+								{row.name}
+							</Link>
+							<UserBadges user={row} />
+						</span>
 						<span className="truncate text-xs text-muted-foreground">{row.email}</span>
 					</span>
 				</span>
 			),
-		},
-		{
-			key: 'badges',
-			header: <span className="sr-only">{t(`${key}.columns.badges`)}</span>,
-			cell: (row) => <UserBadges user={row} />,
 		},
 		{
 			key: 'organizations',

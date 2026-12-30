@@ -285,6 +285,16 @@ the phone then asks the Faufil server for the person and the distance, with your
 - **On iPhone**: SOS, Missed check-in and Signal lost get through Focus, with their sound, but
   stay silent in silent mode. Low battery shows without a sound.
 
+The notification of an open Alert has two buttons, except for a low battery
+([Notification buttons](/app-terrain/notifications#boutons-des-notifications)):
+
+- **Take charge** opens the app, once the phone is unlocked, takes the Alert in charge and shows
+  its card.
+- **Map** opens the **Map** on the Alert's Asset.
+- Without a network, the app says "Can't do that right now. Try again when the network is
+  back." and the SOS notification stays.
+- If someone else took it in charge in the meantime, or if it is closed, the app says so.
+
 Nothing shows for an Alert already taken in charge, for the one you raised yourself, nor when the
 **Alerts** tab is open. See
 [What makes the phone ring](/app-terrain/notifications#ce-qui-fait-sonner-le-téléphone).

@@ -35,7 +35,7 @@ function measure(overrides: Partial<MapMeasure> = {}): MapMeasure {
 		setMode: vi.fn(),
 		placed,
 		summary: measureSummary('crow', placed, null),
-		toggle: vi.fn(),
+		...{ toggle: vi.fn(), start: vi.fn(), close: vi.fn(), add: vi.fn() },
 		pick: vi.fn(),
 		addMapPoint: vi.fn(),
 		removeLast: vi.fn(),

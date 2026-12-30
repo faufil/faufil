@@ -9,7 +9,8 @@ share_description: "Installer l'application sur un iPhone avec TestFlight."
 
 # Installer l'App Terrain sur iOS
 
-Le lien **TestFlight** est public. L'installer ne donne accès à aucune opération tant que vous
+L'application est en **version de test** sur TestFlight, pas encore sur l'App Store. Le lien est
+public. L'installer ne donne accès à aucune opération tant que vous
 n'en avez pas rejoint une. Scanner son QR code suffit, sans invitation dans une organisation.
 Voir **[Premiers pas](/demarrage-rapide)**.
 
@@ -18,18 +19,15 @@ Voir **[Premiers pas](/demarrage-rapide)**.
 :::cartes
 
 - **Un iPhone** Récent.
-- **La page d'installation** Fournie par votre organisation (`field.faufil.org/install`). Elle
-  reconnaît votre téléphone et vous envoie au bon endroit : TestFlight, ou l'App Store selon la
-  disponibilité.
+- **La page d'installation** [field.faufil.org/install](https://field.faufil.org/install).
 
 :::
 
 ## Étapes
 
-1. **Ouvrez la page d'installation.**\
-   Suivez le lien TestFlight, ou App Store.
+1. **Ouvrez la page d'installation sur l'iPhone**, puis le lien TestFlight.
 2. **Installez TestFlight si besoin.**\
-   Puis installez et ouvrez l'app.
+   Acceptez le test, puis installez et ouvrez l'app.
 3. **Réglez la localisation sur Toujours.**\
    Y compris en arrière-plan. La page d'installation guide cette étape.
 4. **Connectez-vous.**\

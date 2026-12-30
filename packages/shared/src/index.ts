@@ -28,6 +28,9 @@ export {
 	purgeExpiredDeviceDebugLogs,
 } from './device-debug-log-retention'
 
+// Demandes d'essai et retours supprimés à 180 jours (`purge:expired-contact-data`). Server-only.
+export { purgeExpiredFeedback, purgeExpiredTrialInvites } from './contact-data-retention'
+
 // Mesures du téléphone : la ligne jointe à une position acceptée, la purge
 // à 30 jours (`purge:phone-measures`). Server-only.
 export {
@@ -61,8 +64,10 @@ export {
 } from './history-retention'
 export type { SweepOperationHistoryRetentionResult } from './history-retention'
 
-// Automatic closure of Operations past their `plannedEndAt`, invoked by the
-// standalone `sweep:operations-planned-end` script (apps/api/scripts). Server-only.
+// Server-only sweeps run by apps/api/scripts (trials, detected devices, planned end).
+export { purgeStaleDetectedDevices } from './connector-detected-devices'
+export { findConnectorByKey } from './connector-key' // `POST /v1/readings`, with the next line.
+export { ingestConnectorReadings, resetReadingLimits } from './connector-readings'
 export { sweepExpiredTrialOrganizations } from './trial-organization-retention'
 export type { SweepTrialOrganizationsResult } from './trial-organization-retention'
 export { sweepOperationsPastPlannedEnd } from './operation-planned-end'
@@ -85,15 +90,11 @@ export {
 } from './push/dispatcher'
 export type { NotificationTransport, NotificationPayload } from './push/transport'
 
-// The position ingestion path, shared with apps/api's REST route for the
-// location SDK's native HTTP sync. `resolveReportTarget` is the same authorization pass
-// `position.report`/`position.reportBatch` run, exposed so the two transports apply one
-// rule rather than two copies of it.
-export {
-	insertAndPublishPosition,
-	insertAndPublishPositions,
-	wasCapturedAfterClosure,
-} from './position-ingest'
+// The position ingestion path, shared with apps/api's REST route for the location SDK.
+// `resolveReportTarget` is the authorization pass of `position.report`, one rule for both.
+export { insertAndPublishPosition, insertAndPublishPositions } from './position-ingest'
+export { outsideIngestWindow, wasCapturedAfterClosure } from './operation-ingest-window'
+export type { OperationIngestWindow } from './operation-ingest-window'
 export type { PositionReading } from './position-ingest'
 export {
 	resolveAssetPauseIntervals,

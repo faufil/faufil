@@ -6,6 +6,7 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.transistorsoft.locationmanager.lifecycle.LifecycleManager
 
 class MainActivity : ReactActivity() {
 
@@ -27,6 +28,17 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     installSplashScreen()
     super.onCreate(null)
+  }
+
+  // The location SDK switches to its headless mode when this activity is destroyed, and only
+  // leaves it on a process-wide start or resume. A screen recreated within a second gets
+  // neither, so the SDK kept sending its events to a headless task that React Native refuses
+  // while the app is in the foreground, and they were lost until the next trip to the
+  // background. A resumed activity is by definition not headless.
+  override fun onResume() {
+    super.onResume()
+    val lifecycle = LifecycleManager.getInstance(applicationContext)
+    if (lifecycle.isHeadless) lifecycle.setHeadless(false)
   }
 
   /**

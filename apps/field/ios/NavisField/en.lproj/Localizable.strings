@@ -20,6 +20,8 @@
 "push.message.body" = "You received a message.";
 "push.nextPoint.title" = "On the way";
 "push.nextPoint.body" = "Your Asset is heading to the next point of its tour.";
+"push.operationOpened.title" = "Operation open";
+"push.operationOpened.body" = "Open Faufil to send your position.";
 "push.sosAcknowledged.title" = "SOS taken in charge";
 "push.sosAcknowledged.body" = "An alert responder is handling it.";
 "push.sosClosed.title" = "SOS over";

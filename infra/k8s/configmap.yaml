@@ -6,16 +6,22 @@ metadata:
   name: navis-config
   namespace: navis
 data:
+  # Each NAVIS_* key has a FAUFIL_* twin with the same value: the server now reads only
+  # FAUFIL_*, and the NAVIS_* keys keep an older image starting during the rollout.
+  # Remove the NAVIS_* keys once the new image is in production.
   NAVIS_API_BASE_URL: "https://api.faufil.app"
+  FAUFIL_API_BASE_URL: "https://api.faufil.app"
   # Comma-separated allow-list — faufil.app (App PC) + faufil.org (the standalone
   # navis-website repo's waitlist form, apps/api/src/index.ts and packages/db/src/auth.ts
   # both split on comma). Order matters: the first one builds the links in emails.
   NAVIS_WEB_ORIGIN: "https://faufil.app,https://faufil.org"
+  FAUFIL_WEB_ORIGIN: "https://faufil.app,https://faufil.org"
   # Deployment tier for the account-creation policy. This is the
   # managed cloud instance: invite-only (waitlist → provisioning), the
   # first-run /setup wizard disabled, the public sign-up route closed. Self-hosted
   # (docker-compose) leaves this unset and defaults to "self-hosted".
   NAVIS_DEPLOYMENT_MODE: "cloud"
+  FAUFIL_DEPLOYMENT_MODE: "cloud"
   PORT: "3000"
   UPLOADS_DIR: "/data/uploads"
   # Real SMTP relay — maildev is dev-only, doesn't apply here. Uses the
@@ -60,19 +66,24 @@ data:
   # n'existe encore et que cet email correspond à un compte existant, ce compte est
   # promu Instance Manager. Idempotent, ne crée jamais de compte. Renseigner l'email de
   # l'opérateur de l'instance ; laisser commenté une fois le premier IM en place.
-  # NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL: "you@example.org"
+  # FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL: "you@example.org"
   # Supervision terrain — seuils de fraîcheur Tracker, défauts 60/300.
   NAVIS_TRACKER_STALE_WARNING_SECONDS: "60"
+  FAUFIL_TRACKER_STALE_WARNING_SECONDS: "60"
   NAVIS_TRACKER_STALE_SILENT_SECONDS: "300"
+  FAUFIL_TRACKER_STALE_SILENT_SECONDS: "300"
   # Onglet "Serveur" de l'Administration d'instance. node-exporter (node-exporter.yaml)
   # écoute sur l'adresse du pont des pods du nœud, jamais sur l'adresse publique.
   NAVIS_NODE_EXPORTER_URL: "http://10.42.0.1:9100"
+  FAUFIL_NODE_EXPORTER_URL: "http://10.42.0.1:9100"
   NAVIS_METRICS_DISK_MOUNTPOINTS: "/"
+  FAUFIL_METRICS_DISK_MOUNTPOINTS: "/"
   # Bloc "Faufil" : les services de ce namespace (mémoire, CPU, redémarrages), lus avec
   # le ServiceAccount `api` (api-metrics-rbac.yaml). Absent en docker-compose.
   NAVIS_K8S_NAMESPACE: "navis"
+  FAUFIL_K8S_NAMESPACE: "navis"
   # Débit de la ligne en Mbit/s : à renseigner pour afficher un pourcentage réseau.
-  # NAVIS_NETWORK_CAPACITY_MBPS: "1000"
+  # FAUFIL_NETWORK_CAPACITY_MBPS: "1000"
   # RESTIC_REPOSITORY n'est plus ici : il a déménagé dans navis-secrets.
   #
   # Le backend `rest:` de restic ne lit aucune variable d'authentification dédiée ; les

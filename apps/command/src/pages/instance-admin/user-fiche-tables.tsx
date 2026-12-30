@@ -7,21 +7,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import type { RouterOutputs } from '@/lib/trpc'
 
 import { OperationStatusBadge, formatAgo } from './admin-pills'
+import { TableTitle } from './organization-fiche-tables'
+import { OrganizationLabel } from './organization-label'
 
 type Detail = NonNullable<RouterOutputs['instanceAdmin']['getUser']>
 const key = 'instanceAdmin.users.detail'
 
-// (mockup admin-07) — the parts of a user's fiche: their Organisations and
-// Operations with the role held in each, and their devices.
-function TableTitle({ title, count }: { title: string; count: number }) {
-	return (
-		<h3 className="flex items-baseline gap-2 font-semibold">
-			{title}
-			<span className="text-sm font-normal tabular-nums text-muted-foreground">{count}</span>
-		</h3>
-	)
-}
-
+// The parts of a user's fiche: their Organisations and Operations with the role held in each
+// (and the Organisation owning each Operation), and their devices.
 export function OrganizationsTable({ organizations }: { organizations: Detail['organizations'] }) {
 	const { t } = useTranslation()
 	return (
@@ -35,15 +28,7 @@ export function OrganizationsTable({ organizations }: { organizations: Detail['o
 					{
 						key: 'name',
 						header: t(`${key}.organizationColumns.name`),
-						cell: (organization) => (
-							<Link
-								to="/instance-admin/organizations/$organizationId"
-								params={{ organizationId: organization.id }}
-								className="text-foreground hover:underline"
-							>
-								{organization.name}
-							</Link>
-						),
+						cell: (organization) => <OrganizationLabel organization={organization} />,
 					},
 					{
 						key: 'role',
@@ -73,11 +58,21 @@ export function OperationsTable({ operations }: { operations: Detail['operations
 							<Link
 								to="/instance-admin/operations/$operationId"
 								params={{ operationId: operation.id }}
-								className="text-foreground hover:underline"
+								className="font-medium text-foreground hover:underline"
 							>
 								{operation.name}
 							</Link>
 						),
+					},
+					{
+						key: 'organization',
+						header: t(`${key}.operationColumns.organization`),
+						cell: ({ owningOrganization: owner }) =>
+							owner ? (
+								<OrganizationLabel organization={owner} className="max-w-64" />
+							) : (
+								<span className="text-muted-foreground">{t(`${key}.dissolvedOrganization`)}</span>
+							),
 					},
 					{
 						key: 'role',
@@ -100,7 +95,7 @@ export function DevicesCard({ devices }: { devices: Detail['devices'] }) {
 	return (
 		<Card>
 			<CardContent className="flex flex-col gap-3">
-				<h3 className="border-b pb-3 font-semibold">{t(`${key}.devices`)}</h3>
+				<h2 className="border-b pb-3 font-semibold">{t(`${key}.devices`)}</h2>
 				{devices.length === 0 ? (
 					<p className="text-sm text-muted-foreground">{t(`${key}.noDevices`)}</p>
 				) : (

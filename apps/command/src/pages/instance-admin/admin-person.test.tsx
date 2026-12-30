@@ -1,11 +1,10 @@
 import { createI18nInstance } from '@faufil/i18n'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The photo of a person in the Instance administration, and the Organisations of each
-// person in the Utilisateurs list.
+// The photo of a person in the Instance administration.
 
 vi.mock('@tanstack/react-router', () => ({
 	Link: ({ children, title, params }: { children: ReactNode; title?: string; params?: object }) => (
@@ -15,8 +14,9 @@ vi.mock('@tanstack/react-router', () => ({
 	),
 }))
 
-const { AdminPerson, AdminPersonAvatar, JournalAuthor, MemberPerson, UserOrganizations } =
-	await import('./admin-person')
+const { AdminPerson, AdminPersonAvatar, JournalAuthor, MemberPerson } = await import(
+	'./admin-person'
+)
 
 // jsdom never loads an image. Radix's Avatar loads through `new window.Image()`: this stand-in
 // fires `load` for any address, `error` for one containing "broken".
@@ -101,40 +101,5 @@ describe('JournalAuthor', () => {
 		)
 		expect(screen.getByText(i18n.t('instanceAdmin.journal.anonymized'))).toBeTruthy()
 		expect(screen.queryByTestId('person-avatar')).toBeNull()
-	})
-})
-
-describe('UserOrganizations', () => {
-	const org = (n: number, logoUrl: string | null = null) => ({
-		id: `org-${n}`,
-		name: `Organisation ${n} au nom assez long pour être coupé`,
-		tag: `O${n}`,
-		logoUrl,
-	})
-
-	it('says « Aucune » without any', () => {
-		renderFr(<UserOrganizations user={{ organizationCount: 0, organizations: [] }} />)
-		expect(screen.getByText('Aucune')).toBeTruthy()
-	})
-
-	it('lists one or two, each with its logo or its sigle and a link to its fiche', () => {
-		const { container } = renderFr(
-			<UserOrganizations
-				user={{ organizationCount: 2, organizations: [org(1, '/logo.png'), org(2)] }}
-			/>,
-		)
-		const items = screen.getAllByRole('listitem')
-		expect(items).toHaveLength(2)
-		const first = within(items[0] as HTMLElement).getByRole('link')
-		expect(first.getAttribute('href')).toBe('/fiche/org-1')
-		expect(first.getAttribute('title')).toBe(org(1).name)
-		expect(container.querySelector('img')?.getAttribute('src')).toBe('/logo.png')
-		expect(within(items[1] as HTMLElement).getByText('O2')).toBeTruthy()
-	})
-
-	it('shows the count alone from three', () => {
-		renderFr(<UserOrganizations user={{ organizationCount: 3, organizations: [] }} />)
-		expect(screen.getByText('3')).toBeTruthy()
-		expect(screen.queryByRole('link')).toBeNull()
 	})
 })

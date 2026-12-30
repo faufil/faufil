@@ -1,15 +1,13 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
-import { useFieldRealtimeEvent } from '../hooks/useFieldRealtimeEvent'
+import { useFieldRoster } from '../hooks/useFieldRoster'
 import { useFieldSession } from '../hooks/useFieldSession'
 import { resolveAssetStatusLabel } from '../lib/asset-status-label'
 import { crewLine, othersOnField } from '../lib/others-on-field'
 import { resolveQueryLoadState } from '../lib/query-load-state'
 import { teamHeaderLabel } from '../lib/team-roster'
-import { useTRPC } from '../lib/trpc'
 import { fontFamily, fontSize, radius, spacing, themedStyles } from '../theme'
 import { AssetRow } from './AssetRow'
 import { QueryLoadPlaceholder } from './QueryLoadPlaceholder'
@@ -30,43 +28,16 @@ interface Props {
 export function TeamRoster({ operationId, onLocateAsset }: Props) {
 	const styles = useStyles()
 	const { t } = useTranslation()
-	const trpc = useTRPC()
-	const queryClient = useQueryClient()
 	const { session } = useFieldSession()
-	const rosterQuery = trpc.assignment.listMyOrganizationRoster.queryOptions(
-		{ operationId },
-		// The 15s poll stays as a fallback (missed/dropped signal, brief
-		// AppState-driven reconnection gap), same reasoning as MapScreen's teammates
-		// query; the subscription below is what removes the up-to-15s delay in
-		// the common case.
-		{ refetchInterval: 15_000 },
-	)
-	const rosterResult = useQuery(rosterQuery)
+	const { rosterResult, uncrewed, refetch } = useFieldRoster(operationId)
 	const { data } = rosterResult
-	// Same three-state rule as the "Moi" tab: an empty roster behind a spinner
-	// that can never resolve is exactly what this ticket set out to end.
+	// Same three-state rule as the "Moi" tab: the crews decide it. The list of Moyens
+	// nobody is on only adds to it, and stays empty on a server without it.
 	const rosterLoadState = resolveQueryLoadState(rosterResult)
-
-	// Every Asset/Team/Assignment change in this Operation can shift this
-	// screen's roster (a Status recolor, a rename, a Team attach/detach, a crew
-	// change), so any of those variants re-fetches it. Reads off the
-	// single merged field channel (mounted once in MainTabs.tsx) instead of its
-	// own `realtime.subscribe` subscription. Position events on the same channel
-	// are ignored.
-	useFieldRealtimeEvent((event) => {
-		if (
-			event.type === 'asset.created' ||
-			event.type === 'asset.updated' ||
-			event.type === 'asset.deleted' ||
-			event.type === 'team.created' ||
-			event.type === 'team.updated' ||
-			event.type === 'team.deleted' ||
-			event.type === 'assignment.changed'
-		) {
-			queryClient.invalidateQueries({ queryKey: rosterQuery.queryKey })
-		}
-	})
-	const teams = useMemo(() => othersOnField(data ?? [], session?.user.id), [data, session?.user.id])
+	const teams = useMemo(
+		() => othersOnField(data ?? [], session?.user.id, uncrewed),
+		[data, session?.user.id, uncrewed],
+	)
 
 	return (
 		<View style={styles.section}>
@@ -74,10 +45,7 @@ export function TeamRoster({ operationId, onLocateAsset }: Props) {
 				{t('field.asset.rosterTitle')}
 			</Text>
 			{rosterLoadState !== 'ready' ? (
-				<QueryLoadPlaceholder
-					state={rosterLoadState}
-					onRetry={() => void queryClient.refetchQueries({ queryKey: rosterQuery.queryKey })}
-				/>
+				<QueryLoadPlaceholder state={rosterLoadState} onRetry={refetch} />
 			) : teams.length === 0 ? (
 				<Text style={styles.empty}>{t('field.team.nobodyElse')}</Text>
 			) : (
@@ -98,6 +66,7 @@ export function TeamRoster({ operationId, onLocateAsset }: Props) {
 											code: asset.statusCode,
 										})}
 										crewLine={crewLine(asset.assetName, asset.crew)}
+										noUserLabel={asset.crew.length === 0 ? t('field.team.noUser') : null}
 										noPositionLabel={t('field.team.noPosition')}
 										showOnMapHint={t('field.team.showOnMap')}
 										onShowOnMap={

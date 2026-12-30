@@ -1,5 +1,11 @@
 import { alerts, and, db, desc, eq, logEntries, ne } from '@faufil/db'
-import { type Alert, type OperationRole, alertSchema, isPcRole } from '@faufil/domain'
+import {
+	type Alert,
+	type OperationRole,
+	alertSchema,
+	dataOriginSchema,
+	isPcRole,
+} from '@faufil/domain'
 import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
@@ -8,21 +14,25 @@ import { assetName, displayName } from '../alert-journal'
 import { isAlertResponder } from '../alert-responders'
 import { requireOperationMembership } from '../authorization'
 import { requireRow } from '../db-helpers'
+import { withOrigins } from '../record-origin-read'
 import { protectedProcedure } from '../trpc'
 
-export async function requireAlert(id: string): Promise<Alert> {
+type AlertRow = Alert & { relayedRecordId?: string | null } // Its Origine
+
+export async function requireAlert(id: string): Promise<AlertRow> {
 	const [row] = await db.select().from(alerts).where(eq(alerts.id, id))
 	if (!row) throw new TRPCError({ code: 'NOT_FOUND' })
 	return row
 }
 
-// The App Terrain's Alerte screen: an Alerte with the names the screen shows
-// (the Moyen, the crew member, whoever took it in charge). Read by Admin/Éditeur and the
+// The App Terrain's Alerte screen: an Alerte with the names the screen shows (the Moyen, the
+// crew member, whoever took it in charge) and its Origine. Read by Admin/Éditeur and the
 // Responsables d'alerte, with or without an Assignment of their own.
 const alertDetailSchema = alertSchema.extend({
 	assetName: z.string(),
 	userName: z.string().nullable(),
 	acknowledgedByName: z.string().nullable(),
+	origin: dataOriginSchema,
 })
 type AlertDetail = z.infer<typeof alertDetailSchema>
 
@@ -39,7 +49,7 @@ export async function canRespondToAlerts(
 	return isPcRole(role) || (await isAlertResponder(operationId, userId))
 }
 
-async function withNames(rows: Alert[]): Promise<AlertDetail[]> {
+async function withNames(rows: AlertRow[]): Promise<AlertDetail[]> {
 	const names = new Map<string, string>()
 	const ids = [...new Set(rows.flatMap((row) => [row.userId, row.acknowledgedBy]))].filter(
 		(id): id is string => id !== null,
@@ -49,7 +59,7 @@ async function withNames(rows: Alert[]): Promise<AlertDetail[]> {
 	for (const assetId of new Set(rows.map((row) => row.assetId))) {
 		assetNames.set(assetId, await assetName(assetId))
 	}
-	return rows.map((row) => ({
+	return (await withOrigins(rows)).map((row) => ({
 		...row,
 		assetName: assetNames.get(row.assetId) ?? '',
 		userName: row.userId ? (names.get(row.userId) ?? null) : null,

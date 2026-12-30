@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe('setup token', () => {
 	it('generates one token per process when none is configured', () => {
-		vi.stubEnv('NAVIS_SETUP_TOKEN', undefined)
+		vi.stubEnv('FAUFIL_SETUP_TOKEN', undefined)
 		expect(isSetupTokenGenerated()).toBe(true)
 		expect(setupToken()).toMatch(/^[\w-]{32}$/)
 		expect(setupToken()).toBe(setupToken())

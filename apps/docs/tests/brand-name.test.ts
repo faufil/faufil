@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { EN_DIR, FR_DIR, visiblePages } from '../scripts/heading-ids'
 
 // Le produit s'appelle Faufil. L'ancien nom ne reste que dans des noms techniques
-// (`navis_*`, `@faufil/*`, `NAVIS_*`), dans les blocs de code, que ce test laisse passer, et dans
+// (`navis_*`, `@faufil/*`), dans les blocs de code, que ce test laisse passer, et dans
 // les notes de version, qui racontent le renommage et que `visiblePages` écarte.
 
 const OLD_NAME = /(?<![@\w])navis(?!\w)/gi
@@ -33,7 +33,7 @@ describe('nom du produit', () => {
 	it('laisse passer les noms techniques et le code', () => {
 		const source = [
 			'Les attributs `navis_couleur` et navis_nom.',
-			'Le paquet @faufil/docs et la variable NAVIS_API_URL.',
+			'Le paquet @faufil/docs et la variable FAUFIL_API_URL.',
 			'```',
 			'claude mcp add navis https://api.exemple.org/mcp',
 			'```',

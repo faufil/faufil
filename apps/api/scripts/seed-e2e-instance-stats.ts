@@ -1,21 +1,8 @@
-// dev-only seeding for the "Tuiles" e2e visual-comparison
-// capture (against docs/design-refs/). Same rationale as
-// seed-e2e-org-adoption.ts: the hourly snapshot history the "Moyens frais"
-// mini-courbe reads is out of reach of a UI-driven Playwright flow (no CronJob
-// runs in dev), so this backdates a couple of `instance_stats_snapshots` rows
-// directly. Refuses to run under NODE_ENV=production.
-import {
-	assetPositions,
-	auth,
-	db,
-	eq,
-	instanceStatsSnapshots,
-	organizations,
-	pool,
-	sessions,
-} from '@faufil/db'
-import { generateId } from '@faufil/domain'
-import { appRouter, createCallerFactory, getInstanceStats } from '@faufil/shared'
+// dev-only seeding for the four numbers of the Vue d'ensemble: an open Operation with a fresh
+// Moyen and a silent one, so the « sans position » line shows. Refuses to run under
+// NODE_ENV=production.
+import { assetPositions, auth, db, eq, organizations, pool, sessions } from '@faufil/db'
+import { appRouter, createCallerFactory } from '@faufil/shared'
 import type { Session, User } from 'better-auth'
 
 const createCaller = createCallerFactory(appRouter)
@@ -93,34 +80,6 @@ async function main(): Promise<void> {
 		operationId: operation.id,
 		statusId: activeStatus.id,
 	})
-
-	// Snapshots on several DIFFERENT days, with an increasing `assetsFresh` — the
-	// "Moyens frais" series is day-bucketed (`computeMaxDailySeries`, one point
-	// per day, max of that day's snapshots), so several same-day rows would
-	// collapse into a single point and the sparkline would still reserve empty
-	// space (the sparkline's own "fewer than two plottable points" rule). Spread across
-	// distinct days gives it a real multi-point line, same shape as
-	// 02-tuiles.png's own mini-courbe, rather than a single two-point stub.
-	const stats = await getInstanceStats()
-	const now = new Date()
-	const DAY_MS = 24 * 60 * 60 * 1000
-	await db.insert(instanceStatsSnapshots).values(
-		[25, 16, 8, 0].map((daysAgo, index) => ({
-			id: generateId(),
-			capturedAt: new Date(now.getTime() - daysAgo * DAY_MS),
-			usersTotal: stats.users.total,
-			usersActive: stats.users.active,
-			organizationsTotal: stats.organizations.total,
-			organizationsFree: stats.organizations.byTier.FREE,
-			organizationsPaid: stats.organizations.byTier.PAID,
-			operationsPreparing: stats.operations.byStatus.PREPARING,
-			operationsActive: stats.operations.byStatus.ACTIVE,
-			operationsClosed: stats.operations.byStatus.CLOSED,
-			assetsTotal: stats.assets.total + 2,
-			assetsFresh: Math.max(0, stats.assets.fresh - 3 + index),
-			sessionsOpen: stats.sessions.open,
-		})),
-	)
 
 	console.log(
 		JSON.stringify({

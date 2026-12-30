@@ -22,8 +22,8 @@ describe('resolveSosView', () => {
 	})
 
 	it('says queued (never sent) while the SOS still waits in the outbox', () => {
-		expect(resolveSosView([], [sosEntry()], OP)).toEqual({ kind: 'queued' })
-		expect(resolveSosView([], [sosEntry({ status: 'sending' })], OP)).toEqual({ kind: 'queued' })
+		expect(resolveSosView([], [sosEntry()], OP).kind).toBe('queued')
+		expect(resolveSosView([], [sosEntry({ status: 'sending' })], OP).kind).toBe('queued')
 	})
 
 	it('ignores a queued SOS of another Operation', () => {

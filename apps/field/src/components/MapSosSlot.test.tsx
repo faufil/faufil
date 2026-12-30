@@ -63,20 +63,20 @@ describe('MapSosSlot', () => {
 		expect(byTestId(renderer, 'sos-state-button')).toHaveLength(0)
 	})
 
-	it('reads « Envoyé » once the SOS is open, and opens its state', async () => {
+	it('reads « Reçu » once the SOS is open, and opens its state', async () => {
 		const renderer = await render({ kind: 'sent', alertId: 'a1' })
 		expect(byTestId(renderer, 'sos-button')).toHaveLength(0)
 		const button = byTestId(renderer, 'sos-state-button')[0]
-		expect(button.props.accessibilityLabel).toBe('SOS envoyé, ouvrir')
-		expect(texts(renderer)).toContain('Envoyé')
+		expect(button.props.accessibilityLabel).toBe('SOS reçu, ouvrir')
+		expect(texts(renderer)).toContain('Reçu')
 		await act(() => button.props.onPress())
 		expect(byTestId(renderer, 'sos-banner')).toHaveLength(1)
 		expect(byTestId(renderer, 'sos-lift')).toHaveLength(1)
 	})
 
-	it('never says « Envoyé » while the SOS waits for the network', async () => {
+	it('never says « Reçu » while the SOS waits for the network', async () => {
 		const renderer = await render({ kind: 'queued' })
 		expect(texts(renderer)).toContain('En attente')
-		expect(texts(renderer)).not.toContain('Envoyé')
+		expect(texts(renderer)).not.toContain('Reçu')
 	})
 })

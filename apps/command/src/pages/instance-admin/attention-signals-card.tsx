@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import type { RouterOutputs } from '@/lib/trpc'
 import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
@@ -22,26 +22,26 @@ const SEVERITY_DOT_CLASS: Record<Severity, string> = {
 	low: 'bg-warm-300',
 }
 
+// The number first, then the title, the detail and the button (mockup 01-main). A grid keeps
+// every detail in one column whatever the title's length. The server row has no number: its
+// count is of resources, not of things to handle.
 function SignalRow({
 	severity,
+	count,
 	title,
 	detail,
 	action,
 }: {
 	severity: Severity
+	count?: number
 	title: string
 	detail: string
 	action: ReactNode
 }) {
 	return (
-		// A grid, not a flex row: the mockup (01-a-traiter.png) aligns every row's
-		// detail text in one consistent column, which a flex title+detail pair
-		// can't do once titles vary in length.
-		<li className="grid grid-cols-[12px_340px_1fr_auto] items-center gap-4 px-4 py-3">
-			<span
-				className={cn('h-2 w-2 shrink-0 rounded-full', SEVERITY_DOT_CLASS[severity])}
-				aria-hidden
-			/>
+		<li className="grid grid-cols-[8px_2.5rem_minmax(0,22rem)_1fr_auto] items-center gap-4 px-5 py-3">
+			<span className={cn('size-2 rounded-full', SEVERITY_DOT_CLASS[severity])} aria-hidden />
+			<span className="text-lg font-semibold tabular-nums">{count}</span>
 			<span className="truncate font-medium">{title}</span>
 			<span className="truncate text-sm text-muted-foreground">{detail}</span>
 			{action}
@@ -72,6 +72,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 			return (
 				<SignalRow
 					severity={signal.severity}
+					count={signal.count}
 					title={t('instanceAdmin.overview.attentionSignals.silentTrackers.title', {
 						count: signal.count,
 					})}
@@ -91,6 +92,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 			return (
 				<SignalRow
 					severity={signal.severity}
+					count={signal.count}
 					title={t('instanceAdmin.overview.attentionSignals.expiredOrgInvites.title', {
 						count: signal.count,
 					})}
@@ -118,6 +120,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 			return (
 				<SignalRow
 					severity={signal.severity}
+					count={signal.count}
 					title={t('instanceAdmin.overview.attentionSignals.untreatedFeedback.title', {
 						count: signal.count,
 					})}
@@ -146,6 +149,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 			return (
 				<SignalRow
 					severity={signal.severity}
+					count={signal.count}
 					title={t('instanceAdmin.overview.attentionSignals.orgsWithoutOperation.title', {
 						count: signal.count,
 					})}
@@ -196,6 +200,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 			return (
 				<SignalRow
 					severity={signal.severity}
+					count={signal.count}
 					title={t('instanceAdmin.overview.attentionSignals.inactiveUsers.title', {
 						count: signal.count,
 					})}
@@ -213,8 +218,7 @@ function AttentionSignalRow({ signal }: { signal: AttentionSignal }) {
 	}
 }
 
-// The "À traiter" encart, first of the Vue d'ensemble
-// (docs/design-refs/administration-d-instance/renders/01-a-traiter.png).
+// « À traiter », first block of the Vue d'ensemble. Nothing to handle: one sentence.
 export function AttentionSignalsCard() {
 	const { t } = useTranslation()
 	const trpc = useTRPC()
@@ -223,42 +227,34 @@ export function AttentionSignalsCard() {
 			refetchInterval: ATTENTION_SIGNALS_REFRESH_INTERVAL_MS,
 		}),
 	)
+	const key = 'instanceAdmin.overview.attentionSignals'
 	const priorityCount = signals?.filter((signal) => signal.severity === 'high').length ?? 0
 
 	return (
-		<Card data-testid="attention-signals-card">
-			<CardHeader className="flex flex-row items-baseline gap-3">
-				<CardTitle>
-					<h2>{t('instanceAdmin.overview.attentionSignals.title')}</h2>
-				</CardTitle>
+		<section data-testid="attention-signals-card" className="flex flex-col gap-3">
+			<div className="flex items-baseline gap-3">
+				<h2 className="text-lg font-semibold">{t(`${key}.title`)}</h2>
 				{signals && signals.length > 0 && (
 					<span className="text-sm text-muted-foreground">
 						{priorityCount > 0
-							? t('instanceAdmin.overview.attentionSignals.summaryUrgent', {
-									total: signals.length,
-									count: priorityCount,
-								})
-							: t('instanceAdmin.overview.attentionSignals.summary', { total: signals.length })}
+							? t(`${key}.summaryUrgent`, { total: signals.length, count: priorityCount })
+							: t(`${key}.summary`, { total: signals.length })}
 					</span>
 				)}
-			</CardHeader>
-			<CardContent className="px-0">
-				{isLoading ? (
-					<p className="px-4 text-sm text-muted-foreground">
-						{t('instanceAdmin.overview.attentionSignals.loading')}
-					</p>
-				) : !signals || signals.length === 0 ? (
-					<p className="px-4 text-sm text-muted-foreground">
-						{t('instanceAdmin.overview.attentionSignals.empty')}
-					</p>
-				) : (
+			</div>
+			{isLoading ? (
+				<p className="text-sm text-muted-foreground">{t(`${key}.loading`)}</p>
+			) : !signals || signals.length === 0 ? (
+				<p className="text-sm text-muted-foreground">{t(`${key}.empty`)}</p>
+			) : (
+				<Card className="py-0">
 					<ul className="flex flex-col divide-y">
 						{signals.map((signal) => (
 							<AttentionSignalRow key={signal.kind} signal={signal} />
 						))}
 					</ul>
-				)}
-			</CardContent>
-		</Card>
+				</Card>
+			)}
+		</section>
 	)
 }

@@ -2,11 +2,17 @@
 // waiting for the push: the opening or the escalation, rung under the Alerte's one id, then its
 // taking in charge or end, in silence. The opening says what the push says, read from the
 // poll (the person, the Moyen, a distance, never a position).
-import { alertCauseFamily, alertDisplayKey, alertFollowUpNotificationKey } from '@faufil/domain'
+import {
+	alertCauseFamily,
+	alertDisplayKey,
+	alertFollowUpNotificationKey,
+	isCriticalFamily,
+} from '@faufil/domain'
 
 import { displayFamilyNotification } from '.'
 import type { NotifiableAlert } from '../responder-alert-notifications'
 import { scheduleSosReminder, settleAlertNotification } from './alert-follow-up'
+import { buttonsOf } from './notification-buttons'
 import { notificationText } from './notification-text'
 import {
 	type PolledAlertContext,
@@ -28,7 +34,9 @@ export function ringForPolledAlert(
 	const notification = {
 		family,
 		badge: { clock: true },
-		data: { target: 'Alerts' },
+		// « Prendre en charge » and « Carte », as on the push, a low battery aside.
+		data: { target: 'Alerts', operationId: alert.operationId, alertId: alert.id },
+		...(isCriticalFamily(family) ? { category: 'alert', buttons: buttonsOf('alert', t) } : {}),
 		...notificationText(polledAlertContent(alert, context), t, context.language),
 	}
 	void displayFamilyNotification({ ...notification, id: alertDisplayKey(alert.id) })

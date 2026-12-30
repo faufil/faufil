@@ -3,10 +3,10 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { QueryState } from '@/components/query-state'
-import { SectionHeader } from '@/components/section-header'
 import { Badge } from '@/components/ui/badge'
 import { useTRPC } from '@/lib/trpc'
 
+import { AdminPageHeader } from './admin-page-header'
 import { MemberPerson } from './admin-person'
 
 const routeApi = getRouteApi('/app-layout/instance-admin/operations/$operationId')
@@ -43,16 +43,18 @@ export function InstanceOperationDetailPage() {
 				/>
 			) : (
 				<>
-					<div className="flex items-center justify-between gap-4">
-						<SectionHeader title={data.name} level="section" />
-						<Link
-							to="/instance-admin/operations/$operationId/journal"
-							params={{ operationId }}
-							className="text-sm text-muted-foreground hover:text-foreground hover:underline"
-						>
-							{t('instanceAdmin.operations.detail.viewJournal')}
-						</Link>
-					</div>
+					<AdminPageHeader
+						title={data.name}
+						action={
+							<Link
+								to="/instance-admin/operations/$operationId/journal"
+								params={{ operationId }}
+								className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+							>
+								{t('instanceAdmin.operations.detail.viewJournal')}
+							</Link>
+						}
+					/>
 					<dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:max-w-md">
 						<dt className="text-muted-foreground">
 							{t('instanceAdmin.operations.columns.status')}
@@ -65,9 +67,9 @@ export function InstanceOperationDetailPage() {
 					</dl>
 
 					<section className="flex flex-col gap-2">
-						<h3 className="text-sm font-medium">
+						<h2 className="text-sm font-medium">
 							{t('instanceAdmin.operations.detail.organizations')}
-						</h3>
+						</h2>
 						{data.organizations.length === 0 ? (
 							<p className="text-sm text-muted-foreground">
 								{t('instanceAdmin.operations.detail.noOrganizations')}
@@ -87,7 +89,7 @@ export function InstanceOperationDetailPage() {
 					</section>
 
 					<section className="flex flex-col gap-2">
-						<h3 className="text-sm font-medium">{t('instanceAdmin.operations.detail.members')}</h3>
+						<h2 className="text-sm font-medium">{t('instanceAdmin.operations.detail.members')}</h2>
 						{data.members.length === 0 ? (
 							<p className="text-sm text-muted-foreground">
 								{t('instanceAdmin.operations.detail.noMembers')}
@@ -105,7 +107,7 @@ export function InstanceOperationDetailPage() {
 					</section>
 
 					<section className="flex flex-col gap-2">
-						<h3 className="text-sm font-medium">{t('instanceAdmin.operations.detail.assets')}</h3>
+						<h2 className="text-sm font-medium">{t('instanceAdmin.operations.detail.assets')}</h2>
 						{data.assets.length === 0 ? (
 							<p className="text-sm text-muted-foreground">
 								{t('instanceAdmin.operations.detail.noAssets')}

@@ -1,0 +1,232 @@
+/**
+ * Choix « Cloud | Auto-hébergement » (maquette docs/design-refs/2946-doc-cloud-auto-hebergement).
+ * Le script de <head> pose data-doc-mode sur <html> avant l'affichage (src/doc-mode.ts) ; sans
+ * JavaScript, l'attribut manque et tout s'affiche. Masquer par display: none retire aussi
+ * l'élément du clavier et des lecteurs d'écran.
+ */
+
+html[data-doc-mode="cloud"] .doc-mode-hide-cloud,
+html[data-doc-mode="self"] .doc-mode-hide-self,
+html:not([data-doc-mode="cloud"]) .doc-mode-show-cloud,
+html[data-doc-mode] .doc-mode-show-none,
+html:not([data-doc-mode]) .doc-mode-switch {
+	display: none !important;
+}
+
+/* La pastille « Auto-hébergement » à côté du titre d'une page ou sur sa carte n'apprend rien en
+ * mode Auto-hébergement. La phrase sous l'en-tête ne s'affiche que sans JavaScript : en mode
+ * Cloud, le bandeau (src/components/SelfHostedBanner.tsx) la remplace. */
+html[data-doc-mode="self"] h1 > .doc-pastille[data-pastille="auto-hebergement"],
+html[data-doc-mode="self"] .section-card__title > .doc-pastille[data-pastille="auto-hebergement"],
+html[data-doc-mode] .doc-pastille-note[data-pastille="auto-hebergement"] {
+	display: none !important;
+}
+
+/* Le bouton double, après « Documentation » */
+.doc-mode-switch {
+	display: flex;
+	align-items: center;
+	margin-left: 16px;
+}
+
+.doc-mode-switch__buttons {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: calc(var(--faufil-radius) + 2px);
+	background: var(--faufil-muted);
+}
+
+.doc-mode-switch__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 34px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: var(--faufil-radius);
+	background: none;
+	color: var(--faufil-muted-fg);
+	font: 700 15px / 1 var(--ifm-font-family-base);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.doc-mode-switch__button:hover {
+	color: var(--faufil-fg);
+}
+
+.doc-mode-switch svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+/* Le mode en cours se lit sur <html>, avant même que React prenne la main */
+html[data-doc-mode="cloud"] .doc-mode-switch__button--cloud,
+html[data-doc-mode="self"] .doc-mode-switch__button--self {
+	background: var(--faufil-card);
+	color: var(--faufil-fg);
+	box-shadow: 0 1px 3px var(--faufil-shadow);
+}
+
+/* Téléphone : un bouton compact qui ouvre un menu */
+.doc-mode-switch__compact {
+	position: relative;
+	display: none;
+}
+
+.doc-mode-switch__toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 10px 0 12px;
+	border: 1px solid var(--faufil-line);
+	border-radius: var(--faufil-radius);
+	background: var(--faufil-card);
+	color: var(--faufil-fg);
+	font: 700 15px / 1 var(--ifm-font-family-base);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.doc-mode-switch__current {
+	display: none;
+	align-items: center;
+	gap: 8px;
+}
+
+html[data-doc-mode="cloud"] .doc-mode-switch__current--cloud,
+html[data-doc-mode="self"] .doc-mode-switch__current--self {
+	display: inline-flex;
+}
+
+.doc-mode-switch__menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: -48px;
+	z-index: 300;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: min(300px, calc(100vw - 32px));
+	padding: 6px;
+	border: 1px solid var(--faufil-line);
+	border-radius: 14px;
+	background: var(--faufil-card);
+	box-shadow: 0 12px 32px var(--faufil-shadow);
+}
+
+.doc-mode-switch__option {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 56px;
+	padding: 8px 12px;
+	border: 0;
+	border-radius: var(--faufil-radius);
+	background: none;
+	color: var(--faufil-fg);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.doc-mode-switch__option:hover {
+	background: var(--faufil-muted);
+}
+
+.doc-mode-switch__option[aria-checked="true"] {
+	background: var(--faufil-primary-soft);
+}
+
+.doc-mode-switch__option-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	line-height: 1.35;
+}
+
+.doc-mode-switch__option-text strong {
+	font-size: 16px;
+}
+
+.doc-mode-switch__option-text span {
+	color: var(--faufil-muted-fg);
+	font-size: 14px;
+}
+
+.doc-mode-switch .doc-mode-switch__check {
+	color: var(--faufil-primary-text);
+}
+
+@media (max-width: 996px) {
+	/* Le choix passe à droite, devant la loupe et le menu ; le logo garde son icône */
+	.doc-mode-switch {
+		margin-left: auto;
+	}
+
+	.doc-mode-switch__buttons {
+		display: none;
+	}
+
+	.doc-mode-switch__compact {
+		display: block;
+	}
+
+	.navbar__items--right {
+		margin-left: 8px;
+	}
+
+	.navbar__brand .navbar__logo {
+		width: 30px;
+		overflow: hidden;
+	}
+
+	.navbar__brand .navbar__logo img {
+		width: auto;
+		max-width: none;
+		height: 100%;
+	}
+}
+
+/* Une page d'auto-hébergement ouverte en mode Cloud (captures 05 et 12) */
+.doc-mode-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 24px;
+	margin-bottom: 24px;
+	padding: 14px 16px 14px 18px;
+	border-radius: 14px;
+	background: var(--faufil-blue-bg);
+	color: var(--faufil-blue-fg);
+}
+
+.doc-mode-banner__text {
+	flex: 1 1 320px;
+	margin: 0;
+}
+
+.doc-mode-banner__button.button {
+	flex: none;
+	border: 0;
+	font-family: var(--ifm-font-family-base);
+	background: var(--faufil-blue-fg);
+	color: var(--faufil-bg);
+	font-size: 15px;
+}
+
+.doc-mode-banner__button.button:hover {
+	background: var(--faufil-blue-fg);
+	color: var(--faufil-bg);
+	opacity: 0.9;
+}
+
+@media (max-width: 996px) {
+	.doc-mode-banner__text {
+		flex-basis: 100%;
+	}
+}

@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -21,6 +22,20 @@
          READ_PHONE_STATE is not declared on purpose: it would ask for access to the phone. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE" />
+    <!-- The MeshCore beacon trial. Declared here: react-native-ble-manager 14.1.0
+         points AGP 8 at an AndroidManifestNew.xml it does not ship, so its own permissions never
+         merge. Android 12+ asks BLUETOOTH_SCAN and BLUETOOTH_CONNECT at « Chercher »; Android 7
+         to 11 scan through the location permission the app already has. The features are not
+         required, so the Play Store keeps phones without Bluetooth. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
       android:name=".MainApplication"

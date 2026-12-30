@@ -13,6 +13,12 @@ export const SOLO_REMINDER_CHANNEL_ID = 'solo-reminder-v2' // The sounding one
 // What the "Tout va bien" button reports back through `data.action`.
 export const SOLO_CHECK_IN_ACTION_ID = 'solo-check-in'
 
+// Names one fired notification: a trigger id is reused from one Check-in to the next, its
+// instant is not. Read back on a press to tell one press seen twice from two presses.
+export function soloPressKey(id: string, atMs: number): string {
+	return `${id}@${atMs}`
+}
+
 // Answers the channel the alarm is to be scheduled on.
 export async function ensureSoloOutingChannels(t: Translate): Promise<string> {
 	await provider.ensureChannel({
@@ -47,7 +53,7 @@ export async function scheduleSoloReminder(content: SoloNotificationContent): Pr
 		atMs: content.atMs,
 		channelId: SOLO_REMINDER_CHANNEL_ID,
 		largeIcon: URGENT_CLOCK_BADGE, // The amber badge, the channel stays
-		data: { target: 'Me', ...content.owner },
+		data: { target: 'Me', ...content.owner, pressKey: soloPressKey(content.id, content.atMs) },
 		action: { id: SOLO_CHECK_IN_ACTION_ID, title: content.actionTitle },
 	})
 }
@@ -63,7 +69,7 @@ export async function scheduleSoloAlarm(
 		atMs: content.atMs,
 		channelId,
 		largeIcon: URGENT_CLOCK_BADGE,
-		data: { target: 'Me', ...content.owner },
+		data: { target: 'Me', ...content.owner, pressKey: soloPressKey(content.id, content.atMs) },
 		action: { id: SOLO_CHECK_IN_ACTION_ID, title: content.actionTitle },
 		alarm: true,
 	})

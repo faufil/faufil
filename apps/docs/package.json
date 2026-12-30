@@ -5,13 +5,13 @@
 	"license": "AGPL-3.0-or-later",
 	"scripts": {
 		"docusaurus": "docusaurus",
-		"generate-release-notes": "node scripts/generate-release-notes.mjs",
+		"generate-release-notes": "node scripts/generate-release-notes.mjs && node scripts/generate-whats-new.mjs",
 		"start": "pnpm generate-release-notes && docusaurus start",
 		"build": "pnpm generate-release-notes && docusaurus build",
 		"serve": "docusaurus serve",
 		"clear": "docusaurus clear",
 		"typecheck": "tsc",
-		"test": "vitest run --passWithNoTests",
+		"test": "pnpm generate-release-notes && vitest run --passWithNoTests",
 		"test:search": "SEARCH_INDEX_REQUIRED=1 vitest run tests/search-index.test.ts",
 		"write-translations": "docusaurus write-translations",
 		"start:en": "pnpm generate-release-notes && docusaurus start --locale en"

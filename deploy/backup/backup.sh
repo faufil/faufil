@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 # Backup and restore of a self-hosted instance's database, and of its
 # uploaded files through the offsite copy.
-# Runs in the `backup` container (deploy/backup/Dockerfile); `deploy/navis` calls it.
+# Runs in the `backup` container (deploy/backup/Dockerfile); `deploy/faufil` calls it.
 #
 #   backup.sh loop       waits for 03:00 UTC every day, then backs up (service command)
 #   backup.sh run        one backup now, then retention
 #   backup.sh run --update
-#                        the backup `deploy/navis update` takes before its migrations: named
-#                        navis-<date>-update.dump, kept KEEP_UPDATE_DAYS days, and no
+#                        the backup `deploy/faufil update` takes before its migrations: named
+#                        faufil-<date>-update.dump, kept KEEP_UPDATE_DAYS days, and no
 #                        retention runs (an update that stops early deletes nothing)
 #   backup.sh list       available backups, most recent first
 #   backup.sh prune      applies retention, local (7 daily, 4 weekly, update backups 7 days)
-#                        then offsite; `deploy/navis update` calls it once migrations pass
+#                        then offsite; `deploy/faufil update` calls it once migrations pass
 #   backup.sh restore F [--files]
 #                        replaces the database with backup F (no confirmation: it is asked
-#                        by `deploy/navis restore`), keeping the old one as navis_before_restore;
+#                        by `deploy/faufil restore`), keeping the old one as faufil_before_restore;
 #                        --files also replaces the uploaded files with the F.uploads folder
 #                        that `fetch` brought back. Code 1: nothing changed; code 4: the
 #                        database changed but a later step failed
 #   backup.sh undo-restore
-#                        puts navis_before_restore back in service, and keeps the restored
+#                        puts faufil_before_restore back in service, and keeps the restored
 #                        database under that name (same codes as restore)
 #   backup.sh offsite    offsite copies (restic snapshots), most recent last
 #   backup.sh fetch ID   brings offsite copy ID (or `latest`) back next to the local
-#                        backups: navis-<date>.dump and its files in navis-<date>.uploads/
+#                        backups: faufil-<date>.dump and its files in faufil-<date>.uploads/
 #
 # Same idea as infra/k8s/backup/pg-backup.sh and pg-restore.sh (cloud tier): `pg_dump -Fc`
 # and a restore wrapped in timescaledb_pre_restore()/post_restore(). The difference: the
@@ -40,7 +40,7 @@ BACKUP_DIR="${BACKUP_DIR:-/backups}"
 # The `uploads` volume, mounted read-write: `restore --files` writes to it.
 UPLOADS_DIR="${UPLOADS_DIR:-/uploads}"
 FILES_SUFFIX=".uploads"
-OFFSITE_HOST="navis-self-hosted"
+OFFSITE_HOST="faufil-self-hosted"
 BACKUP_HOUR_UTC="${BACKUP_HOUR_UTC:-3}"
 KEEP_DAILY="${KEEP_DAILY:-7}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-4}"
@@ -55,11 +55,11 @@ log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [backup] $*"; }
 # Folder of the uploaded files that `fetch` brought back with dump $1.
 files_dir_of() { echo "${1%.dump}$FILES_SUFFIX"; }
 
-# Local backups, most recent first. The name holds the date: navis-20261220T030000Z.dump,
-# or navis-20261220T030000Z-update.dump for the one `deploy/navis update` takes.
+# Local backups, most recent first. The name holds the date: faufil-20261220T030000Z.dump,
+# or faufil-20261220T030000Z-update.dump for the one `deploy/faufil update` takes.
 dumps() {
 	local f
-	for f in "$BACKUP_DIR"/navis-*.dump; do
+	for f in "$BACKUP_DIR"/faufil-*.dump; do
 		[ -e "$f" ] && echo "$f"
 	done | sort -r
 }
@@ -98,7 +98,7 @@ prune() {
 	today="$(today_days)"
 	while IFS= read -r f; do
 		[ -n "$f" ] || continue
-		base="${f##*/navis-}"
+		base="${f##*/faufil-}"
 		day="${base%%T*}"
 		week="$(week_of "$day")"
 		keep=0
@@ -129,15 +129,15 @@ ping_heartbeat() {
 	# Same contract as pg-backup.sh: a failed ping never fails a successful backup.
 	if [ -n "${UPTIME_PUSH_BACKUP:-}" ] && command -v curl >/dev/null 2>&1; then
 		curl -fsS -m 10 "$UPTIME_PUSH_BACKUP" >/dev/null 2>&1 \
-			&& log "heartbeat navis-backup envoyé" \
-			|| log "heartbeat navis-backup : échec du ping (la sauvegarde elle-même est bonne)"
+			&& log "heartbeat faufil-backup envoyé" \
+			|| log "heartbeat faufil-backup : échec du ping (la sauvegarde elle-même est bonne)"
 	fi
 }
 
 # Update backups carry their own tag: restic groups by host and tags, so they form their
 # own group and the daily rotation never thins them out.
 offsite_tag() {
-	case "$1" in *"$UPDATE_SUFFIX.dump") echo navis-pg-update ;; *) echo navis-pg ;; esac
+	case "$1" in *"$UPDATE_SUFFIX.dump") echo faufil-pg-update ;; *) echo faufil-pg ;; esac
 }
 
 # Explicit `|| return 1`: called from an `if`, where `set -e` does not apply, a failed
@@ -160,9 +160,9 @@ forget_offsite() {
 	# --group-by host,tags: each copy has its own dated file name, and restic groups
 	# by host and paths by default, so every copy was its own group and none was removed.
 	# The destination must allow removal; if it refuses, the caller returns EXIT_OFFSITE_FAILED.
-	restic forget --tag navis-pg --group-by host,tags --keep-daily "$KEEP_DAILY" --keep-weekly "$KEEP_WEEKLY" --prune || return 1
+	restic forget --tag faufil-pg --group-by host,tags --keep-daily "$KEEP_DAILY" --keep-weekly "$KEEP_WEEKLY" --prune || return 1
 	# --keep-within counts from the group's latest copy, so the last update's copy stays too.
-	restic forget --tag navis-pg-update --group-by host,tags --keep-within "${KEEP_UPDATE_DAYS}d" --prune || return 1
+	restic forget --tag faufil-pg-update --group-by host,tags --keep-within "${KEEP_UPDATE_DAYS}d" --prune || return 1
 	log "rétention de la copie externe appliquée"
 }
 
@@ -176,12 +176,12 @@ run() {
 	mkdir -p "$BACKUP_DIR"
 	local ts file
 	ts="$(date -u +%Y%m%dT%H%M%SZ)"
-	file="$BACKUP_DIR/navis-$ts$suffix.dump"
+	file="$BACKUP_DIR/faufil-$ts$suffix.dump"
 	# Two backups in the same second would share a name: wait for the next one.
 	while [ -e "$file" ]; do
 		sleep 1
 		ts="$(date -u +%Y%m%dT%H%M%SZ)"
-		file="$BACKUP_DIR/navis-$ts$suffix.dump"
+		file="$BACKUP_DIR/faufil-$ts$suffix.dump"
 	done
 	# Written under a temporary name then renamed: an interruption never leaves a truncated
 	# file that would look like a backup.
@@ -200,14 +200,14 @@ run() {
 	[ "$retain" -eq 0 ] || prune
 	if ! copy_offsite "$file" || { [ "$retain" -eq 1 ] && ! forget_offsite; }; then
 		log "ÉCHEC : la copie externe (restic) a échoué ; la sauvegarde locale est bonne"
-		# Distinct code: `deploy/navis update` carries on (the local dump exists), whereas a
+		# Distinct code: `deploy/faufil update` carries on (the local dump exists), whereas a
 		# failed dump (code 1) cancels it.
 		return "$EXIT_OFFSITE_FAILED"
 	fi
 	ping_heartbeat
 }
 
-# Retention, local then offsite. Called by `deploy/navis update` once its migrations pass.
+# Retention, local then offsite. Called by `deploy/faufil update` once its migrations pass.
 retain() {
 	prune
 	if ! forget_offsite; then
@@ -216,7 +216,7 @@ retain() {
 	fi
 }
 
-# One line per backup: name, size, then what it is. `deploy/navis restore` reads the name
+# One line per backup: name, size, then what it is. `deploy/faufil restore` reads the name
 # at the start of the line and "avec fichiers" at the end.
 list() {
 	local f line
@@ -253,7 +253,7 @@ fetch() {
 		log "ÉCHEC : impossible de rapatrier la copie externe $id"
 		return 1
 	fi
-	found="$(find "$tmp$BACKUP_DIR" -maxdepth 1 -name 'navis-*.dump' 2>/dev/null)"
+	found="$(find "$tmp$BACKUP_DIR" -maxdepth 1 -name 'faufil-*.dump' 2>/dev/null)"
 	if [ -z "$found" ] || [ "$(wc -l <<<"$found")" -ne 1 ]; then
 		rm -rf -- "$tmp"
 		log "ÉCHEC : la copie externe $id ne contient pas une sauvegarde de la base"
@@ -269,14 +269,14 @@ fetch() {
 	fi
 	rm -rf -- "$tmp"
 	log "copie externe rapatriée : $name ($what)"
-	log "pour la restaurer : ./deploy/navis restore $name"
+	log "pour la restaurer : ./deploy/faufil restore $name"
 }
 
 # Replaces the files in service by $1. Copied first into a folder of the same volume, so
 # a failed copy leaves the current files whole; then the old files go and the new ones
 # move in (a rename, on the same volume). $1 stays: a failure past the copy can be retried.
 restore_files() {
-	local src="$1" stage="$UPLOADS_DIR/.navis-restore"
+	local src="$1" stage="$UPLOADS_DIR/.faufil-restore"
 	rm -rf -- "$stage"
 	mkdir -p "$stage"
 	if ! cp -a "$src/." "$stage/"; then
@@ -284,7 +284,7 @@ restore_files() {
 		log "ÉCHEC : copie des fichiers impossible, les fichiers en service n'ont pas changé"
 		return 1
 	fi
-	if ! find "$UPLOADS_DIR" -mindepth 1 -maxdepth 1 ! -name .navis-restore -exec rm -rf -- {} + \
+	if ! find "$UPLOADS_DIR" -mindepth 1 -maxdepth 1 ! -name .faufil-restore -exec rm -rf -- {} + \
 		|| ! find "$stage" -mindepth 1 -maxdepth 1 -exec mv -- {} "$UPLOADS_DIR/" \; \
 		|| ! rmdir -- "$stage"; then
 		log "ÉCHEC : fichiers restaurés en partie. La base est restaurée ; relancez la restauration, ${src##*/} est gardé"
@@ -321,7 +321,7 @@ drop_db() {
 }
 
 # Exit of `restore` once the database in service has changed but something after it failed
-# (1 = nothing changed). `deploy/navis restore` only restarts the services on code 1.
+# (1 = nothing changed). `deploy/faufil restore` only restarts the services on code 1.
 EXIT_RESTORE_PARTIAL=4
 
 # Replaces the database. The backup goes into a new database, <base>_restore, while
@@ -342,13 +342,13 @@ restore() {
 		;;
 	*) echo "usage: backup.sh restore <fichier> [--files]" >&2; return 2 ;;
 	esac
-	local db="${PGDATABASE:-navis}"
+	local db="${PGDATABASE:-faufil}"
 	case "$db" in *[!A-Za-z0-9_]* | '') log "nom de base refusé : $db (lettres, chiffres et _ seulement)"; return 1 ;; esac
 	local new="${db}_restore" before="${db}_before_restore"
 	log "restauration de ${file##*/} dans une base neuve, $new ; la base $db reste en place"
 	# The previous restore's old database, and what an interrupted restore left behind.
 	# Explicit `|| return 1`: under `set -e` a failure here would exit with psql's code (2 or
-	# 3), which `deploy/navis` reads as "the database changed" and keeps the API stopped.
+	# 3), which `deploy/faufil` reads as "the database changed" and keeps the API stopped.
 	drop_db "$before" || { log "ÉCHEC : la base $before n'a pas pu être supprimée. La base $db n'a pas changé."; return 1; }
 	drop_db "$new" || { log "ÉCHEC : la base $new n'a pas pu être supprimée. La base $db n'a pas changé."; return 1; }
 	psql -d postgres -qX -v ON_ERROR_STOP=1 -c "CREATE DATABASE $(sql_id "$new");" ||
@@ -399,7 +399,7 @@ restore() {
 # replaced goes back in service, the restored one keeps the other name, so a second undo
 # puts it back. Code 1: nothing changed.
 undo_restore() {
-	local db="${PGDATABASE:-navis}"
+	local db="${PGDATABASE:-faufil}"
 	case "$db" in *[!A-Za-z0-9_]* | '') log "nom de base refusé : $db (lettres, chiffres et _ seulement)"; return 1 ;; esac
 	local before="${db}_before_restore" swap="${db}_restore"
 	db_exists "$before" || { log "aucune base $before : rien à annuler"; return 1; }

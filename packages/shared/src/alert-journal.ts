@@ -33,6 +33,7 @@ export async function logAlertEvent(
 	actorId: string | null,
 	code: AlertEventCode,
 	description: string,
+	relayedRecordId?: string, // Written from a deposited record
 ): Promise<void> {
 	await logSystemEvent({
 		operationId: alert.operationId,
@@ -45,6 +46,7 @@ export async function logAlertEvent(
 		targetLabel: await assetName(alert.assetId),
 		alertId: alert.id,
 		alertCause: alert.cause,
+		relayedRecordId,
 		...(code === 'ALERT_RAISED' ? { level: ALERT_RAISED_LEVEL_BY_CAUSE[alert.cause] } : {}),
 	})
 }

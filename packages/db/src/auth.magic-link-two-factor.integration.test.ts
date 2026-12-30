@@ -19,7 +19,7 @@ import { sendEmail } from './email'
 import { sessions, users } from './schema'
 
 const PASSWORD = 'correct-horse-battery-staple'
-// NAVIS_WEB_ORIGIN's default, a trusted origin for `callbackURL`.
+// FAUFIL_WEB_ORIGIN's default, a trusted origin for `callbackURL`.
 const COMMAND_ORIGIN = 'http://localhost:5173'
 
 // RFC 6238 with Better Auth's defaults (SHA-1, 6 digits, 30 s), so the test needs no

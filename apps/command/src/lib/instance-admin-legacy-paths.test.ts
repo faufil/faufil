@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { LEGACY_PATHS, legacyRedirectHref } from './instance-admin-legacy-paths'
-import { NAV_STRUCTURE, isTabActive } from './instance-admin-nav'
+import { activeNavEntry } from './instance-admin-nav'
 
 describe('LEGACY_PATHS', () => {
-	it('sends every old address to a path some sub-tab owns', () => {
-		const owned = (path: string) => NAV_STRUCTURE.some((entry) => isTabActive(entry, path))
+	it('sends every old address to a path some menu entry owns', () => {
+		const owned = (path: string) => activeNavEntry(path) !== undefined
 		for (const target of Object.values(LEGACY_PATHS)) {
 			expect(owned(target.split('?')[0] ?? target)).toBe(true)
 		}

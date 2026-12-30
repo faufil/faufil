@@ -1,17 +1,6 @@
-import type { CrewMember, TeamGroup } from './team-roster'
-import { groupByTeamThenAsset } from './team-roster'
-import type { RouterOutputs } from './trpc'
+import type { CrewMember } from './team-roster'
 
-type RosterRow = RouterOutputs['assignment']['listMyOrganizationRoster'][number]
-
-// « Sur le terrain »: everyone but the caller's own Moyen, which the card above
-// already shows. A group left with no Moyen goes too. `isMine` still marks the caller's Team.
-export function othersOnField(rows: RosterRow[], currentUserId: string | undefined): TeamGroup[] {
-	return groupByTeamThenAsset(rows, currentUserId).flatMap((team) => {
-		const assets = team.assets.filter((asset) => !asset.isMine)
-		return assets.length > 0 ? [{ ...team, assets }] : []
-	})
-}
+export { othersOnField } from './on-field'
 
 // The crew after the status. A Moyen named after its only crew member (spaces and
 // case aside) does not repeat that name.

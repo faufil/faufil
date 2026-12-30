@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 
 import { useFieldSession } from '../hooks/useFieldSession'
 import { useMapScreenRealtime } from '../hooks/useMapScreenRealtime'
+import { useMoyensWithReceived } from '../hooks/useReceivedRecords'
 import { resolveAssignmentState } from '../lib/assignment-state'
 import {
 	buildZoneTypeById,
@@ -67,7 +68,7 @@ export function useMapScreenData(operationId: string) {
 	)
 	// One marker per Moyen (Asset Type icon, tinted by Status color), icon+color resolved
 	// server-side; includes the caller's own Moyen (see the procedure's own comment).
-	const { data: moyens } = useQuery(
+	const { data: serverMoyens } = useQuery(
 		trpc.position.listMyOrganizationCurrentAssets.queryOptions(
 			{ operationId },
 			{ refetchInterval: 15_000 },
@@ -99,6 +100,7 @@ export function useMapScreenData(operationId: string) {
 	// own comment for the "live push + polling fallback" convention every query above
 	// still relies on.
 	useMapScreenRealtime({ operationId })
+	const moyens = useMoyensWithReceived(operationId, serverMoyens) // Newer by SMS or beacon
 
 	const permissions = resolveMapPermissions({
 		myRole,

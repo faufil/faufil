@@ -28,6 +28,7 @@ import { type NotificationContent, haversineDistanceMeters } from '@faufil/domai
 import { alertAsOfEntry } from '../alert-as-of-entry'
 import { resolveDestinationName } from '../poi-assignment-arrival'
 import { resolveAssignmentDestination } from '../poi-assignment-routing'
+import { replyTargetFor } from './message-reply-target'
 
 export interface ContentEntry {
 	operationId: string
@@ -117,7 +118,11 @@ export async function alertContent(
 	}
 }
 
-export async function messageContent(entry: ContentEntry): Promise<NotificationContent | null> {
+export async function messageContent(
+	entry: ContentEntry,
+	_here: Point | null,
+	userId: string,
+): Promise<NotificationContent | null> {
 	if (entry.targetType !== 'message' || !entry.targetId) return null
 	const [message] = await db.select().from(messages).where(eq(messages.id, entry.targetId))
 	if (!message) return null
@@ -131,6 +136,7 @@ export async function messageContent(entry: ContentEntry): Promise<NotificationC
 		urgent: message.urgent,
 		text: message.text,
 		attachments,
+		reply: await replyTargetFor(message, userId),
 	}
 }
 

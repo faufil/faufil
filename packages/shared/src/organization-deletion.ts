@@ -3,8 +3,7 @@
 // « Organisation supprimée », without a person's name.
 //
 // One function for `organization.delete` and the trial sweep, in one transaction:
-//   - with no Moyen and no Message in a shared Operation, the `organizations` row goes and
-//     the cascades do the rest, as before;
+//   - with no Moyen and no Message in a shared Operation, the row goes, cascades do the rest;
 //   - otherwise the row stays, emptied (`deletedAt`), so its Moyens and Messages keep their
 //     foreign key without removing the cascades one by one.
 // An Operation is shared when another Organization participates in it or owns it.
@@ -17,6 +16,7 @@ import {
 	assets,
 	assignments,
 	authOrganizations,
+	connectors,
 	db,
 	eq,
 	inArray,
@@ -411,8 +411,7 @@ async function hasHistoryIn(
 }
 
 // The row stays for the foreign keys of its Moyens and Messages; nothing else of it does.
-// API keys belong to users, Agents included, so ending the memberships (with the Better Auth
-// record, above) is all an Agent or a key needs.
+// API keys belong to users (Agents too): ending the memberships, above, is all they need.
 async function emptyOrganization(
 	tx: Transaction,
 	organizationId: string,
@@ -431,6 +430,7 @@ async function emptyOrganization(
 	await tx
 		.delete(organizationTrackers)
 		.where(eq(organizationTrackers.organizationId, organizationId))
+	await tx.delete(connectors).where(eq(connectors.organizationId, organizationId))
 	await tx
 		.delete(operationOrganizations)
 		.where(eq(operationOrganizations.organizationId, organizationId))

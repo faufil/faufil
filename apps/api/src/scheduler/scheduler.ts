@@ -36,6 +36,12 @@ export const JOBS: readonly ScheduledJob[] = [
 	{ name: 'purge-device-debug-logs', script: 'purge:device-debug-logs', minutes: [0], hours: [4] },
 	{ name: 'purge-phone-measures', script: 'purge:phone-measures', minutes: [15], hours: [4] },
 	{
+		name: 'purge-expired-contact-data',
+		script: 'purge:expired-contact-data',
+		minutes: [30],
+		hours: [4],
+	},
+	{
 		name: 'sweep-operation-history-retention',
 		script: 'sweep:operation-history-retention',
 		minutes: [0],

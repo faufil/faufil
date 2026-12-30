@@ -1,9 +1,8 @@
 // A record (the « fiche » of CONTEXT.md) of an SMS link, and the `/s#` link that carries
 // one or more of them. Layout of a record, in bytes:
-//   user short id (4) · asset short id (4) · minutes (3) · flags (1)
-//   · [position (7)] · [SOS attempt short id (8)] · [message length (1) + UTF-8]
-//   · signature (8)
-// Flags: bit 0 message, bit 1 SOS, bit 2 position, bits 3-7 accuracy code.
+//   user short id (4) · asset short id (4) · minutes (3) · flags (1 or 2, record-flags.ts)
+//   · [position (7)] · [status short id (2)] · [SOS attempt short id (8)]
+//   · [message length (1) + UTF-8] · signature (8)
 // Signature: HMAC-SHA-256 truncated to 8 bytes, over the Operation short id and the record.
 // The key is the user's key for the Operation, derived by the server (`deriveSmsRecordKey`).
 import type { GeoPoint } from '../geo'
@@ -23,6 +22,7 @@ import {
 	isFrameEnd,
 	smsShortId,
 } from './link-frame'
+import { RECORD_STATUS_ID_BYTES, decodeRecordFlags, encodeRecordFlags } from './record-flags'
 import { hmacSha256 } from './sha256'
 
 export const SMS_SIGNATURE_BYTES = 8
@@ -31,13 +31,8 @@ const SOS_ATTEMPT_BYTES = 8
 const ASSET_OFFSET = 4
 const TIME_OFFSET = 8
 const FLAGS_OFFSET = 11
-const HEADER_BYTES = 12
 const POSITION_BYTES = 7
-const MIN_RECORD_BYTES = HEADER_BYTES + SMS_SIGNATURE_BYTES
-
-const FLAG_MESSAGE = 0b001
-const FLAG_SOS = 0b010
-const FLAG_POSITION = 0b100
+const MIN_RECORD_BYTES = FLAGS_OFFSET + 1 + SMS_SIGNATURE_BYTES
 
 export interface SmsRecordPosition extends GeoPoint {
 	/** Null when the accuracy is unknown or over 406 m. */
@@ -52,6 +47,8 @@ export interface SmsRecordInput {
 	position?: SmsRecordPosition
 	/** Set for a SOS: the attempt id that the queue also keeps. */
 	sosAttemptId?: string
+	/** The Moyen's status chosen at `at`: the record is then of version 2. */
+	statusId?: string
 	message?: string
 }
 
@@ -60,6 +57,7 @@ export interface SmsRecord {
 	assetShortId: Uint8Array
 	at: Date
 	position: SmsRecordPosition | null
+	statusShortId: Uint8Array | null
 	sosAttemptShortId: Uint8Array | null
 	message: string | null
 	signature: Uint8Array
@@ -102,18 +100,22 @@ export function encodeSmsRecord(
 	key: Uint8Array,
 ): Uint8Array {
 	const message = input.message ?? ''
-	const flags =
-		(message !== '' ? FLAG_MESSAGE : 0) |
-		(input.sosAttemptId !== undefined ? FLAG_SOS : 0) |
-		(input.position ? FLAG_POSITION : 0) |
-		((input.position ? smsAccuracyCode(input.position.accuracyMeters) : 0) << 3)
+	const flags = encodeRecordFlags({
+		message: message !== '',
+		sos: input.sosAttemptId !== undefined,
+		position: input.position !== undefined,
+		status: input.statusId !== undefined,
+		accuracyCode: input.position ? smsAccuracyCode(input.position.accuracyMeters) : 0,
+	})
+	const none = new Uint8Array()
 	const unsigned = concatBytes(
 		smsShortId(input.userId),
 		smsShortId(input.assetId),
 		encodeSmsTime(input.at),
-		Uint8Array.of(flags),
-		input.position ? encodeSmsLatLon(input.position) : new Uint8Array(),
-		input.sosAttemptId !== undefined ? smsSosAttemptShortId(input.sosAttemptId) : new Uint8Array(),
+		flags,
+		input.position ? encodeSmsLatLon(input.position) : none,
+		input.statusId !== undefined ? smsShortId(input.statusId, RECORD_STATUS_ID_BYTES) : none,
+		input.sosAttemptId !== undefined ? smsSosAttemptShortId(input.sosAttemptId) : none,
 		message !== '' ? encodeSmsText(message) : new Uint8Array(),
 	)
 	return concatBytes(unsigned, signature(key, smsShortId(operationId), unsigned))
@@ -125,28 +127,28 @@ export function readSmsRecordAt(
 	offset: number,
 ): { record: SmsRecord; end: number } | null {
 	if (payload.length - offset < MIN_RECORD_BYTES) return null
-	const flags = payload[offset + FLAGS_OFFSET]
-	let cursor = offset + HEADER_BYTES
+	const flags = decodeRecordFlags(payload, offset + FLAGS_OFFSET)
+	if (!flags) return null
+	let cursor = offset + FLAGS_OFFSET + flags.bytes
 	let position: SmsRecordPosition | null = null
-	if (flags & FLAG_POSITION) {
+	if (flags.position) {
 		const latLon = decodeSmsLatLon(payload, cursor)
 		if (!latLon) return null
-		const code = flags >> 3
+		const code = flags.accuracyCode
 		position = {
 			...latLon,
 			accuracyMeters: code === ACCURACY_UNKNOWN ? null : accuracyOfCode(code),
 		}
 		cursor += POSITION_BYTES
-	} else if (flags >> 3 !== 0) {
-		return null
 	}
-	let sosAttemptShortId: Uint8Array | null = null
-	if (flags & FLAG_SOS) {
-		sosAttemptShortId = payload.slice(cursor, cursor + SOS_ATTEMPT_BYTES)
-		cursor += SOS_ATTEMPT_BYTES
+	const take = (length: number) => {
+		cursor += length
+		return payload.slice(cursor - length, cursor)
 	}
+	const statusShortId = flags.status ? take(RECORD_STATUS_ID_BYTES) : null
+	const sosAttemptShortId = flags.sos ? take(SOS_ATTEMPT_BYTES) : null
 	let message: string | null = null
-	if (flags & FLAG_MESSAGE) {
+	if (flags.message) {
 		const text = decodeSmsText(payload, cursor)
 		if (!text || text.text === '') return null
 		message = text.text
@@ -159,6 +161,7 @@ export function readSmsRecordAt(
 		assetShortId: payload.slice(offset + ASSET_OFFSET, offset + TIME_OFFSET),
 		at: decodeSmsTime(payload, offset + TIME_OFFSET),
 		position,
+		statusShortId,
 		sosAttemptShortId,
 		message,
 		signature: payload.slice(cursor, end),

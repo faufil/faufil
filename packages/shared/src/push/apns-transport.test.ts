@@ -108,6 +108,21 @@ describe('buildApnsBody', () => {
 		})
 	})
 
+	// iOS shows the buttons of the category the push names.
+	it('names the buttons of an open Alerte, a Message and a destination, none for an Information', () => {
+		const categoryOf = (p: NotificationPayload) =>
+			(buildApnsBody(p).aps as { category?: string }).category
+		expect(categoryOf({ ...payload, code: 'ALERT_RAISED', level: '5', family: 'sos' })).toBe(
+			'alert',
+		)
+		expect(categoryOf({ ...payload, code: 'MESSAGE_SENT', family: 'message' })).toBe('message')
+		expect(categoryOf({ ...payload, code: 'POI_ASSIGNMENT_CREATED', family: 'destination' })).toBe(
+			'destination',
+		)
+		expect(categoryOf(payload)).toBeUndefined()
+		expect(categoryOf({ ...payload, code: 'ALERT_ACKNOWLEDGED' })).toBeUndefined()
+	})
+
 	// The passage to the next point plays its own short note.
 	it('plays the next point sound for a destination given on leaving a point', () => {
 		const next: NotificationPayload = {

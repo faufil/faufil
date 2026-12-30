@@ -5,3 +5,6 @@
 "NSLocationWhenInUseUsageDescription" = "Faufil needs your location to send it to the Coordination during the operation.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Faufil needs your location in the background to keep sending it to the Coordination when the app is not on screen.";
 "NSMotionUsageDescription" = "Faufil uses your motion to read your location less often when you are not moving, which saves battery during the operation.";
+
+/* Asked only when « Chercher » is pressed, experimental accounts. */
+"NSBluetoothAlwaysUsageDescription" = "Faufil uses Bluetooth to connect to a radio beacon and exchange messages without a network.";

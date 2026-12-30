@@ -39,7 +39,7 @@ Les Opérations dont la personne est membre.
 
 Envoyer un fichier à importer, et lire ce qu'il contient.
 
-Formats : geojson, kml, geopackage, shapefile (un shapefile dans un zip). Au plus 200 Mo. Envoyer ensuite le `stageId` reçu à la route d'écriture.
+Formats : geojson, kml, gpx, geopackage, shapefile (un shapefile dans un zip). Au plus 200 Mo. Envoyer ensuite le `stageId` reçu à la route d'écriture.
 
 - **Permission** : `layers:write`
 - **Paramètres** : `id` (chemin)
@@ -219,3 +219,16 @@ Les Organisations où la personne peut créer une Opération d'entraînement.
 - **Permission** : `training:write`
 - **Réponse** : `organizations` (`id`, `name`, `tag`)
 - **Erreurs** : 401, 403, 429
+
+## Connecteurs {#connecteurs}
+
+### `POST /readings` {#post-readings}
+
+Envoyer les relevés des appareils inscrits dans un Connecteur.
+
+S'authentifier avec la clé du Connecteur : `Authorization: Bearer fck_…`. Chaque relevé porte `deviceId`, `lat`, `lon`, `capturedAt` (ISO 8601), et au choix `deviceName`, `accuracy` (m, 30 sans valeur), `heading` (degrés), `speed` (m/s), `altitude` (m, pas encore gardée), `batteryLevel` (%). Un résultat par relevé, dans l'ordre : `stored`, `duplicate`, `unknown_device`, `not_linked`, `paused`, `operation_not_open`, `operation_closed`, `too_many`, `invalid`. Un relevé refusé n'empêche pas les autres.
+
+- **Permission** : clé de Connecteur (`fck_…`)
+- **Corps** : JSON, `readings`
+- **Réponse** : `results` (`status`)
+- **Erreurs** : 400, 401, 403, 413, 429

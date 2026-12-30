@@ -36,6 +36,9 @@ const fieldLight = {
 	// `destructive`, whose dark value fails 4.5 under its own foreground.
 	dangerFill: red[500],
 	dangerFillEdge: red[700],
+	// The SOS panel's head under white text: red until the server confirmed, then green.
+	sosPanelFill: red[700],
+	successFill: primary[600],
 	// Icon in a neutral tinted square (on `muted`), and a discreet standalone icon.
 	neutralStrong: warm[700],
 	mutedIcon: warm[600],
@@ -68,6 +71,8 @@ const fieldLight = {
 	selfBubbleEdge: primary[200],
 	// Text on a photo's scrim.
 	onScrim: semanticLight.primaryForeground,
+	// Icon on a send channel's own color (design-tokens `sendChannelColors`), both themes.
+	onSendChannel: semanticLight.primaryForeground,
 	// Icon and label of a tool control (attach, jump to latest), and the remove badge
 	// filled with it.
 	strongIcon: warm[800],
@@ -105,6 +110,8 @@ const fieldDark: Record<FieldTokenName, string> = {
 	dangerSurface: 'oklch(0.30 0.07 25)',
 	dangerFill: red[500],
 	dangerFillEdge: red[700],
+	sosPanelFill: red[700],
+	successFill: primary[700],
 	neutralStrong: warm[200],
 	mutedIcon: warm[300],
 	sheetHandle: warm[600],
@@ -123,6 +130,7 @@ const fieldDark: Record<FieldTokenName, string> = {
 	selfBubbleFile: primary[800],
 	selfBubbleEdge: primary[300],
 	onScrim: semanticLight.primaryForeground,
+	onSendChannel: semanticLight.primaryForeground,
 	strongIcon: warm[100],
 	onStrongIcon: warm[900],
 	inputSurface: semanticDark.card,

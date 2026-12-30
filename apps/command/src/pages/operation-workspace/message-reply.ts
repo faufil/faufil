@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 
 import { messagePreviewText } from './message-attachments'
+import { messageAuthorName } from './message-author-name'
 import { type ThreadTarget, isFromField, sameThreadTarget } from './messages-panel-helpers'
 import { isOwnMessage } from './messages-read-helpers'
 import type { MessageRow, ThreadRow } from './messages-row-types'
@@ -31,7 +32,7 @@ export function quoteForReply(
 ): QuotePreview {
 	const assetName =
 		isFromField(message) && message.authorAssetId ? assetNameById.get(message.authorAssetId) : null
-	const person = message.authorName ?? ''
+	const person = (t ? messageAuthorName(message, t) : message.authorName) ?? ''
 	return {
 		id: message.id,
 		author: assetName && person ? `${assetName} · ${person}` : assetName || person,
@@ -50,7 +51,7 @@ export function buildQuotePreview(
 	const quoted = context.messageById.get(message.replyToMessageId)
 	if (!quoted) return null
 	const isMine = isOwnMessage(quoted.authorId, context.currentUserId)
-	const author = isMine ? t('workspace.messages.you') : (quoted.authorName ?? '')
+	const author = isMine ? t('workspace.messages.you') : (messageAuthorName(quoted, t) ?? '')
 	// A quote from another thread says which one.
 	const elsewhere = !sameThreadTarget(quoted, context.target)
 	const threadLabel = resolveThreadLabel(t('workspace.messages.all'), quoted, context.threads)

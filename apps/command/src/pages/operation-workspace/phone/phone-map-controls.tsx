@@ -1,39 +1,47 @@
-import { Layers, LocateFixed, SlidersHorizontal, X } from 'lucide-react'
-import { type ReactNode, type RefObject, useCallback, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { Layers, LocateFixed, Ruler, SlidersHorizontal } from 'lucide-react'
+import { type RefObject, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MapRef } from 'react-map-gl/maplibre'
 import { toast } from 'sonner'
 
 import { cn } from '@/lib/utils'
 
+import type { MapSettingsControlProps } from '../map-display/map-settings-props'
 import { LayersCountBadge, useShownLayerCount } from '../map-layers-count'
 import { MapLayersTreeSection } from '../map-layers-tree-section'
-import { MapSettingsContent, type MapSettingsControlProps } from '../map-settings-content'
-import { useEscapeToDismiss } from '../use-escape-to-dismiss'
-import { persistPhoneShowPoiLabels } from './use-layout-map-display-preferences'
+import { Phone3dButton } from './phone-3d-button'
+import { PHONE_MAP_BUTTON_CLASS as BUTTON_CLASS } from './phone-map-button'
+import { PhoneMapDisplay } from './phone-map-display'
+import { PhoneMapPanel } from './phone-map-panel'
 
-// On a phone, three round buttons on the right of the map, just above the
-// panel: the map's settings, the Calques shown, and one's own position. No + and − : the map
-// zooms with two fingers. Settings and Calques open in a panel from the bottom, not a popover.
+// On a phone, round buttons on the right of the map, just above the panel, from the top:
+// « 3D », « Mesurer » when the map offers it, « Affichage de la carte », the Calques shown, and
+// one's own position. No + and − : the map zooms with two fingers. « Affichage de la carte » and
+// Calques open in a panel from the bottom, not a popover. During a measure they all go: its panel
+// has its own cross. Short of height, the column wraps to the left from the bottom up, so no
+// button goes under the compass or the top of the map.
 
-const BUTTON_CLASS =
-	'relative flex size-12 items-center justify-center rounded-2xl bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 active:bg-accent focus-visible:outline-2 focus-visible:outline-ring'
-// Above the panel, by the same gap as from the screen's edge.
+// Above the panel, by the same gap as from the screen's edge; without a panel, above the
+// attribution line too.
 const GAP_PX = 12
+const ATTRIBUTION_PX = 20
 
 type Panel = 'settings' | 'layers' | null
+
+export type MeasureButton = { available: boolean; active: boolean; toggle: () => void }
 
 export function PhoneMapControls({
 	mapRef,
 	bottomInset,
 	operationId,
 	settings,
+	measure,
 }: {
 	mapRef: RefObject<MapRef | null>
 	bottomInset: number
 	operationId: string
 	settings: MapSettingsControlProps
+	measure?: MeasureButton
 }) {
 	const { t } = useTranslation()
 	const [panel, setPanel] = useState<Panel>(null)
@@ -45,16 +53,21 @@ export function PhoneMapControls({
 		<>
 			<div
 				data-testid="phone-map-controls"
-				className="absolute right-3 z-10 flex flex-col gap-3"
-				style={{ bottom: bottomInset + GAP_PX }}
+				className={cn(
+					'pointer-events-none absolute top-14 right-3 z-10 flex flex-col-reverse flex-wrap-reverse gap-3 *:pointer-events-auto',
+					measure?.active && 'hidden',
+				)}
+				style={{ bottom: Math.max(bottomInset, ATTRIBUTION_PX) + GAP_PX }}
 			>
+				{/* From the bottom up: the order on screen is the reverse. */}
 				<button
 					type="button"
-					aria-label={t('workspace.map.settings')}
-					className={BUTTON_CLASS}
-					onClick={() => setPanel('settings')}
+					aria-label={t('workspace.phone.map.locate')}
+					aria-busy={locate.busy}
+					className={cn(BUTTON_CLASS, locate.busy && 'animate-pulse')}
+					onClick={locate.run}
 				>
-					<SlidersHorizontal className="size-5" aria-hidden="true" />
+					<LocateFixed className="size-5" aria-hidden="true" />
 				</button>
 				<button
 					type="button"
@@ -67,17 +80,29 @@ export function PhoneMapControls({
 				</button>
 				<button
 					type="button"
-					aria-label={t('workspace.phone.map.locate')}
-					aria-busy={locate.busy}
-					className={cn(BUTTON_CLASS, locate.busy && 'animate-pulse')}
-					onClick={locate.run}
+					aria-label={t('workspace.map.display.title')}
+					data-testid="map-settings-trigger"
+					className={BUTTON_CLASS}
+					onClick={() => setPanel('settings')}
 				>
-					<LocateFixed className="size-5" aria-hidden="true" />
+					<SlidersHorizontal className="size-5" aria-hidden="true" />
 				</button>
+				{measure?.available && (
+					<button
+						type="button"
+						aria-label={t('workspace.map.measure.trigger')}
+						data-testid="phone-measure-trigger"
+						className={BUTTON_CLASS}
+						onClick={measure.toggle}
+					>
+						<Ruler className="size-5" aria-hidden="true" />
+					</button>
+				)}
+				<Phone3dButton terrain={settings.terrain} />
 			</div>
 			{panel === 'settings' && (
-				<PhoneMapPanel title={t('workspace.map.settings')} onClose={close}>
-					<MapSettingsContent {...settings} persistPoiLabels={persistPhoneShowPoiLabels} />
+				<PhoneMapPanel title={t('workspace.map.display.title')} onClose={close} dim={false}>
+					<PhoneMapDisplay settings={settings} />
 				</PhoneMapPanel>
 			)}
 			{panel === 'layers' && (
@@ -86,51 +111,6 @@ export function PhoneMapControls({
 				</PhoneMapPanel>
 			)}
 		</>
-	)
-}
-
-/** The panel rising from the bottom, over the tab's own. A touch above it closes it. */
-function PhoneMapPanel({
-	title,
-	onClose,
-	children,
-}: {
-	title: string
-	onClose: () => void
-	children: ReactNode
-}) {
-	const { t } = useTranslation()
-	useEscapeToDismiss(true, onClose)
-	// In <body>: the map's box is its own stacking layer, under the sheet and the tab bar.
-	return createPortal(
-		<>
-			<button
-				type="button"
-				aria-hidden="true"
-				tabIndex={-1}
-				className="fixed inset-0 z-40 cursor-default bg-black/20"
-				onClick={onClose}
-			/>
-			<section
-				aria-label={title}
-				data-testid="phone-map-panel"
-				className="fixed inset-x-0 bottom-0 z-50 flex max-h-[75dvh] flex-col rounded-t-xl bg-background pb-[env(safe-area-inset-bottom)] shadow-lg ring-1 ring-foreground/10"
-			>
-				<header className="flex shrink-0 items-center justify-between border-b py-1 pr-1 pl-4">
-					<h2 className="font-heading font-semibold text-base">{title}</h2>
-					<button
-						type="button"
-						aria-label={t('common.close')}
-						className="flex size-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
-						onClick={onClose}
-					>
-						<X className="size-5" aria-hidden="true" />
-					</button>
-				</header>
-				<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">{children}</div>
-			</section>
-		</>,
-		document.body,
 	)
 }
 

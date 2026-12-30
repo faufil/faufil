@@ -3,8 +3,8 @@
 **Public** documentation for Faufil (the user-facing site), built with
 [Docusaurus](https://docusaurus.io). Bilingual **FR/EN**, **fully offline** search, **static**
 output, deployed at `docs.faufil.org` (`docs.navis.earth` redirects there). The pages
-say Faufil; technical names that haven't been renamed yet (`@faufil/*`, `NAVIS_*`, `deploy/navis`)
-stay as the code spells them.
+say Faufil; technical names stay as the code spells them
+(`@faufil/*`, `FAUFIL_*`, `deploy/faufil`).
 
 This site has its own `docs/` subfolder for its Docusaurus content (see Structure below),
 hence `apps/docs/docs/`. The pages live next to the code so that a change and the text that
@@ -60,7 +60,12 @@ pnpm --filter @faufil/docs serve   # serve the build locally
 - The release notes page (`notes-de-version.md` in `ressources/`) is **generated, not
   committed**: `scripts/generate-release-notes.mjs` writes it from the repo root's
   `docs/changelog/user.md` before every `start`/`build`. Edit that source, never the
-  generated page: it's gitignored and gets overwritten.
+  generated page: it's gitignored and gets overwritten. It has no menu entry: « Nouveautés »
+  links to it.
+- « Nouveautés » (`nouveautes.mdx` in `ressources/`, French and English) is generated the same way
+  by `scripts/generate-whats-new.mjs`, from the short release notes in
+  `packages/i18n/src/release-notes/`. A missing or invalid file stops the build, and the `next`
+  entry is never published.
 - `docs/developpeurs/` — the developer section. `reference.md` (French and English) is **generated
   and committed**: `node scripts/api-reference.ts` (from `apps/docs`) writes both pages from
   `apps/api/openapi.json`, and `tests/api-reference.test.ts` fails when they are behind. The French
@@ -68,13 +73,13 @@ pnpm --filter @faufil/docs serve   # serve the build locally
   needs its translation there. The example page shows `examples/api-client/list-operations.mjs`
   itself: an empty code block with `file=<path from the repo root>` in its meta gets the file's
   content at build time (`src/remark/code-files.ts`); a block that already has text is refused.
+- `docs/auto-hebergement/` — the self-hosting guide, in the « Votre serveur » section of the menu,
+  followed by « Administration d'instance ». Its page order is in `src/self-hosting-guide.ts`.
 - A folder whose name starts with `_` is **hidden from the published site** (Docusaurus
-  ignores it). The self-hosting pillar waits there until it is published; republishing it
-  means dropping the `_`, adding its pages to `sidebars.ts` and restoring its links (bullet in
-  `docs/intro.md` and its EN equivalent, question in `docs/ressources/faq.md`).
+  ignores it). To publish it, drop the `_` and add its pages to the menu.
 - `docusaurus.config.ts` — site configuration (i18n, theme, search)
-- `sidebars.ts` — the menu, written by hand in nine sections (Démarrer, Sécurité, Équipe, Carte,
-  Pilotage, Après l'opération, Administrer, Développeurs, Aide). A new page needs an entry there, or
+- `sidebars.ts` — the menu, written by hand in ten sections (Démarrer, Votre serveur, Sécurité,
+  Équipe, Carte, Pilotage, Après l'opération, Administrer, Développeurs, Aide). A new page needs an entry there, or
   `tests/menu.test.ts` fails. The two app overview pages (`/app-terrain`, `/app-coordination`) have no entry
   and keep the menu through `displayed_sidebar: main`.
 - **Page header:** every visible page has `icon` (a [Lucide](https://lucide.dev) icon name) and
@@ -133,15 +138,38 @@ pnpm --filter @faufil/docs serve   # serve the build locally
     become two tabs; each level-3 heading becomes a card. Write the card's icon at the start of
     the heading, `### :icone[user-plus] Affecter une personne`, then one sentence, at most five
     numbered steps, an image or video link, and a paragraph starting with `**Exemple.**`. The
-    first image of the card sits beside its text. `::groupe[Préparer]` adds a title between
-    cards. `:::details` … `:::` is « Plus de détails », folded; a `####` heading inside keeps an
-    old anchor. « Sans réseau » and « Limites et problèmes fréquents » items that start with bold
-    become folded questions under « En cas de problème ». `tests/gesture-pages.test.ts` fails on
-    a gesture without image or example, or a visible paragraph over 40 words; pages not yet moved
-    to this model are listed there.
+    first image of the card sits beside its text, at the top. `::groupe[Préparer]` adds a title
+    between cards. `:::details` … `:::` is « Plus de détails », folded, with its `####` headings
+    listed under the label; a `####` heading inside keeps an old anchor. A `####` heading outside
+    `:::details` fails the build: make it a `###` gesture with its icon and keep its anchor.
+    « Sans réseau » and « Limites et problèmes fréquents » items that start with bold become
+    folded questions under « En cas de problème »; the first six show, the others wait behind
+    « Voir les N autres ». The page draws its own « Dans cette page »: from 1181 px a fixed list
+    on the right (the gestures of the open tab by group, then « En cas de problème », the current
+    one highlighted), replacing the list of gestures at the top of the tab; under 997 px a bar
+    below the top bar with the current section, which opens the same list. Without JavaScript
+    neither shows and the list of gestures stays (`src/components/gesture-page.tsx`).
+    `tests/gesture-pages.test.ts` fails on a gesture without image or example, or a visible
+    paragraph over 40 words; pages not yet moved to this model are listed there.
+    `tests/gesture-anchors.test.ts` fails when an anchor of a gesture page disappears or moves to
+    another tab or card; a new or deliberately moved anchor goes into
+    `tests/gesture-anchors.json`.
   - The code: `src/remark/` (Markdown to blocks, runs before Docusaurus' own plugins),
     `src/components/` and `src/theme/` (how the blocks look), `src/plugins/page-meta-plugin.ts`
     (header data for every page), `src/css/page.css`.
+- **Cloud or Self-hosted.** A two-way button in the top bar (a menu on a phone) picks which
+  documentation to read. Cloud is the default; the choice is kept in `localStorage` for both
+  languages. A page is for self-hosting only when its front matter has
+  `pastilles: [Auto-hébergement]`: there is no second list. The built HTML holds both versions;
+  a script in `<head>` sets `data-doc-mode` on `<html>` before the page shows (like the dark
+  theme), and `src/css/doc-mode.css` hides what the mode doesn't need, with these classes:
+  `doc-mode-hide-cloud`, `doc-mode-hide-self`, `doc-mode-show-cloud` and `doc-mode-show-none`
+  (shown only without JavaScript). Without JavaScript there is no button and everything shows, with
+  the badges. In Cloud mode, the menu has no « Votre serveur », the home page has two paths, the
+  previous and next pages skip self-hosting pages, and a self-hosting page opened from a link shows
+  a blue banner with « Passer en auto-hébergement » instead of the sentence under its title; the
+  mode never changes without a click. In Self-hosted mode, the home page has a third path and the
+  « Auto-hébergement » badge next to page titles and on cards is hidden. The logic is in `src/doc-mode.ts` (`tests/doc-mode.test.ts`).
 - `src/css/custom.css` — theme: Faufil Coordination colors, Lato for text and Outfit for headings,
   both served from `static/fonts/` (no third-party font service)
 - `src/theme/` — small changes to the Docusaurus theme: icons in the menu, breadcrumb on a second

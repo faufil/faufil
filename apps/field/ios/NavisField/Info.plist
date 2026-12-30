@@ -58,6 +58,8 @@
 	     (quotes become part of the value and invalidate the licence). -->
 	<key>TSLocationManagerLicense</key>
 	<string>$(NAVIS_TRANSISTORSOFT_LICENSE)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Faufil utilise le Bluetooth pour se relier à une balise radio et échanger des messages sans réseau.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Faufil utilise l'appareil photo quand vous joignez une photo à un message ou prenez votre photo de profil.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -80,6 +82,7 @@
 		<string>location</string>
 		<string>remote-notification</string>
 		<string>fetch</string>
+		<string>bluetooth-central</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

@@ -8,13 +8,15 @@ import { toast } from 'sonner'
 import { resolveAssetStatusLabel } from '@/lib/asset-status-label'
 import { authClient } from '@/lib/auth-client'
 import { canManageOperation, canManageOrg, isReadOnlyRole } from '@/lib/authorization'
-import { operationRefetchInterval } from '@/lib/operation-planned-end'
+import { workspaceOperationRefetchInterval } from '@/lib/operation-opening'
 import { getTrpcErrorCode } from '@/lib/query-error-handling'
 import { useTRPC } from '@/lib/trpc'
 
 import type { AssetRow, PoiRow } from './dialogs'
+import { useMapPointPick } from './map-point-pick'
 import { useMessageDrafts } from './message-drafts'
 import type { ThreadTarget } from './messages-panel-helpers'
+import { useMissingPositionFilter } from './missing-position-filter'
 import type { PendingThread } from './pending-thread'
 import { revealingMapLocate, usePhoneWorkspace } from './phone/use-phone-workspace'
 import { selfChangedToast } from './self-changed-toast'
@@ -36,12 +38,10 @@ export function shouldEnterWorkspace(membershipResolved: boolean, isMember: bool
 	return membershipResolved && isMember
 }
 
-// The Operation workspace's tabs are now separate route components,
-// but they still share one pile of mutable UI state (selection, hover, draw
-// mode, the open dialogs) and one set of entity queries with the map. That
-// shared surface lives in this hook and is handed to the panels + map through
-// the context below, so no tab has to re-fetch or re-own it. Time-travel state
-// is deliberately NOT here — it belongs to the map layout that renders the map.
+// The Operation workspace's tabs are separate route components, but they share one pile of
+// mutable UI state (selection, hover, draw mode, the open dialogs) and one set of entity queries
+// with the map. It lives in this hook, handed to the panels and map through the context below,
+// so no tab re-fetches or re-owns it. Time-travel state is NOT here: it belongs to the map layout.
 function useOperationWorkspaceValue() {
 	const { t } = useTranslation()
 	const trpc = useTRPC()
@@ -64,8 +64,8 @@ function useOperationWorkspaceValue() {
 					return code === 'FORBIDDEN' || code === 'NOT_FOUND'
 				},
 				meta: { suppressErrorToast: true },
-				// Read again at the planned end, then every 30 s until it is closed.
-				refetchInterval: (query) => operationRefetchInterval(query.state.data, Date.now()),
+				// Every 30 s in preparation; at the planned end, then every 30 s until it is closed.
+				refetchInterval: (query) => workspaceOperationRefetchInterval(query.state.data, Date.now()),
 			},
 		),
 	)
@@ -142,13 +142,13 @@ function useOperationWorkspaceValue() {
 			}
 		: null
 
-	// A "Message" action outside the Messages panel (Équipes panel, the map's asset
-	// bubble, the Fichiers tab) hands the chosen thread to `OperationMessagesTab` through a
-	// navigate, without reaching into its local state. The panel consumes it once mounted,
-	// then clears it so switching tabs away and back doesn't re-open it.
+	// A "Message" action outside the Messages panel (Équipes, the map's bubble, Fichiers) hands
+	// the thread to `OperationMessagesTab` through a navigate; the panel consumes it once mounted
+	// and clears it, so switching tabs away and back doesn't re-open it.
 	const [pendingMessageThread, setPendingMessageThread] = useState<PendingThread | null>(null)
-	// Drafts live here, above the tab routes, so they outlive the panel.
+	// Drafts and « Choisir sur la carte » live here, above the tab routes: they outlive the panel.
 	const messageDrafts = useMessageDrafts()
+	const mapPointPick = useMapPointPick()
 	function openMessageThread(target: ThreadTarget, focusMessageId?: string) {
 		setPendingMessageThread({ ...target, focusMessageId })
 		navigate({
@@ -233,9 +233,8 @@ function useOperationWorkspaceValue() {
 	const [hoveredAssetId, setHoveredAssetId] = useState<string | null>(null)
 	// Published by the Coordination panel while it is mounted (empty otherwise).
 	const [filteredOutAssetIds, setFilteredOutAssetIds] = useState<ReadonlySet<string>>(new Set())
-	// The map's own viewport bounds, in memory only (a derived value, never
-	// the URL: it would go stale in a differently-sized window). `null` until OperationMap has
-	// reported at least once (fresh mount, or the POI tab reached by URL before the map exists).
+	// The map's viewport bounds, in memory only (in the URL it would go stale in another window
+	// size). `null` until OperationMap reported once (fresh mount, POI tab reached by URL).
 	const [mapBounds, setMapBounds] = useState<MapView | null>(null)
 	// The Lot importé the POI tab asked the map to frame (consumed by the map).
 	const [frameImportBatchId, setFrameImportBatchId] = useState<string | null>(null)
@@ -270,9 +269,7 @@ function useOperationWorkspaceValue() {
 			search: (prev) => prev,
 		})
 	}
-	function cancelPerimeterDraw() {
-		setDrawPerimeterActive(false)
-	}
+	const cancelPerimeterDraw = () => setDrawPerimeterActive(false)
 
 	function handleViewOnMap(assetId: string) {
 		phone.phoneSheet.revealMap()
@@ -326,6 +323,7 @@ function useOperationWorkspaceValue() {
 		myMessageIdentity,
 		pendingMessageThread,
 		messageDrafts,
+		mapPointPick,
 		openMessageThread,
 		clearPendingMessageThread: () => setPendingMessageThread(null),
 		isOperationAdmin,
@@ -378,6 +376,7 @@ function useOperationWorkspaceValue() {
 		importBatches: useImportBatches({ operationId, currentUserId: session?.user.id, ...ready }),
 		frameImportBatchId,
 		setFrameImportBatchId,
+		missingPositionFilter: useMissingPositionFilter(), // « Voir les autres » on the banner
 	}
 }
 

@@ -7,21 +7,19 @@ import {
 	useCurveAxes,
 } from './server-metrics-axes'
 import { CurveCard, gb, mb, percent } from './server-metrics-shared'
+import { highestOf, round } from './server-now-format'
 
 const k = 'instanceAdmin.server.navis'
-const round = (value: number | null, digits = 0, locale?: string) =>
-	value === null ? '–' : value.toLocaleString(locale, { maximumFractionDigits: digits })
 
 interface Figure {
 	id: string
 	pick: (point: ServerMetricsPoint) => number | null
 	format: (value: number | null) => string
-	current?: string
+	peakText?: (peak: string) => string // « 22 sur 100 »
 }
 
-// In cards (mockup admin-11) — « Faufil »: what Faufil itself consumes and
-// suffers (API, database), each figure with its current value and its curve, then the
-// services. It reads the same points as the Machine cards, measured or not.
+// « Faufil »: what Faufil itself consumes and suffers (API, database), each figure with the
+// peak of the period and its curve, then the services. Same points as the Machine cards.
 export function NavisBlock({ data }: { data: ServerMetricsData }) {
 	const { t, i18n } = useTranslation()
 	const axesFor = useCurveAxes(data)
@@ -30,7 +28,6 @@ export function NavisBlock({ data }: { data: ServerMetricsData }) {
 	const num = (v: number | null) => round(v, 0, lng)
 	const ms = (v: number | null) => t(`${k}.axis.ms`, { value: num(v) })
 	const size = (v: number | null) => t('instanceAdmin.server.axis.gb', { value: gb(v, lng) })
-	const dbOpen = last && { open: num(last.dbConnections), max: num(last.dbMaxConnections) }
 	const figures: Figure[] = [
 		{ id: 'requests', pick: (p) => p.requestsPerMin, format: num },
 		{ id: 'errors', pick: (p) => p.errors5xxPerMin, format: (v) => round(v, 1, lng) },
@@ -41,27 +38,30 @@ export function NavisBlock({ data }: { data: ServerMetricsData }) {
 			id: 'dbConnections',
 			pick: (p) => p.dbConnections,
 			format: num,
-			current: dbOpen && t(`${k}.dbConnectionsOf`, dbOpen),
+			peakText: (open) =>
+				t(`${k}.dbConnectionsOf`, { open, max: num(last?.dbMaxConnections ?? null) }),
 		},
 		{ id: 'positions', pick: (p) => p.positionsPerMin, format: num },
 	]
 
 	return (
 		<section className="flex flex-col gap-3" data-testid="server-metrics-navis">
-			<h2 className="text-lg font-semibold">{t(`${k}.title`)}</h2>
+			<h3 className="font-semibold">{t(`${k}.title`)}</h3>
 			{!last ? (
 				<p className="text-sm text-muted-foreground">{t(`${k}.noData`)}</p>
 			) : (
 				<>
 					<div className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-3">
-						{figures.map(({ id, pick, format, current }) => {
+						{figures.map(({ id, pick, format, peakText }) => {
 							const values = data.points.map(pick)
+							const top = highestOf(values)
+							const peak = top === null ? '' : format(top)
 							return (
 								<CurveCard
 									key={id}
 									testId={`server-metrics-navis-${id}`}
 									title={t(`${k}.figures.${id}`)}
-									value={current ?? format(pick(last))}
+									value={peak && t(`${k}.peak`, { value: peakText?.(peak) ?? peak })}
 								>
 									<MetricCurve
 										label={t(`${k}.figures.${id}`)}

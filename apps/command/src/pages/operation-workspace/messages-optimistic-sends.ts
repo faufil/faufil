@@ -1,25 +1,25 @@
+import type { MessageLocation, MessageMention } from '@faufil/domain'
+
 import type { DraftFile } from './message-attachments'
 import type { QuotePreview } from './message-reply'
 import type { ThreadTarget } from './messages-panel-helpers'
 
-// A message the composer just sent, rendered optimistically in its
-// own fil while the mutation is in flight. Deliberately not a queue (the
-// outbox is the field's own, for a phone offline — the PC is always a
-// connected post): lost on reload, never persisted, and this is the type that
-// says so — no `id` until the server assigns one, only a client-local `localId`.
+// A message the composer just sent, shown in its fil while the mutation is in flight. Not a
+// queue (the outbox is the field's own; the PC is always connected): lost on reload, never
+// persisted, and no `id` until the server assigns one, only a client-local `localId`.
 export interface PendingSend {
 	localId: string
 	target: ThreadTarget
 	text: string
 	urgent: boolean
 	quote: QuotePreview | null // Kept so « Réessayer » sends the same reply
-	// The files, and those the server already holds, so « Réessayer » skips them.
-	files: DraftFile[]
+	location?: MessageLocation | null // And the same place
+	mentions?: MessageMention[] // And the same mentions
+	files: DraftFile[] // Those the server holds already are skipped by « Réessayer »
 	uploadedIds: string[]
 	// Share of the files' bytes uploaded, 0 to 1; `null` without files.
 	progress: number | null
-	// The client's own clock, ISO string, enough to place it at the end of the transcript;
-	// never sent to the server, which stamps the real `createdAt`.
+	// The client's clock (ISO), to place it last in the transcript; the server stamps its own.
 	createdAt: string
 	// `uploading` can still be cancelled; once `sending`, the Message itself is on its way.
 	status: 'uploading' | 'sending' | 'failed'

@@ -8,6 +8,8 @@ import type { AssetTypeRow, PoiTypeRow } from '@/components/type-dialogs'
 import type { PoiRow } from './dialogs'
 import { MapBackgroundMenu } from './map-background-menu'
 import { MapContextMenu, MapContextMenuItem } from './map-context-menu'
+import type { MeasureEntries } from './map-measure/measure-entries'
+import { MeasureMenuItems } from './map-measure/measure-menu-items'
 import { MapPoiMenu } from './map-poi-menu'
 import {
 	type MessageIdentity,
@@ -66,49 +68,18 @@ interface MapContextMenusPanelProps {
 	// The map is in 3D: the background menu places nothing (map-background-menu.tsx).
 	shown3d: boolean
 	onSwitchTo2d: () => void
+	measure?: MeasureEntries // « Mesurer »'s entries; absent where the map has none
 }
 
-export function MapContextMenusPanel({
-	menus,
-	mapRef,
-	canManage,
-	operationClosed,
-	isReadOnlyViewer,
-	selectedAssetIds,
-	assetById,
-	trailAssetId,
-	onSetTrailAssetId,
-	myMessageIdentity,
-	organizationId,
-	statuses,
-	assetTypes,
-	poiTypes,
-	closePoiMenu,
-	closeAssetMenu,
-	closeGroupMenu,
-	closeZoneMenu,
-	closeMapMenu,
-	onEditPoi,
-	onDeletePoi,
-	onAssignPoi,
-	assignSelectionToPoi,
-	placeAndDispatchAt,
-	onEditAsset,
-	onDeleteAsset,
-	onDeleteAssets,
-	onAssignPoiToAsset,
-	onAssignPoiToSelection,
-	onOpenMessageThread,
-	onOpenAssetSheet,
-	onDeleteZone,
-	setEditingZoneId,
-	updatePoi,
-	setZoneStatus,
-	createAssetAt,
-	createPoiAt,
-	shown3d,
-	onSwitchTo2d,
-}: MapContextMenusPanelProps) {
+export function MapContextMenusPanel(props: MapContextMenusPanelProps) {
+	const { menus, mapRef, canManage, operationClosed, isReadOnlyViewer, selectedAssetIds } = props
+	const { assetById, trailAssetId, onSetTrailAssetId, myMessageIdentity, organizationId } = props
+	const { statuses, assetTypes, poiTypes, closePoiMenu, closeAssetMenu, closeGroupMenu } = props
+	const { closeZoneMenu, closeMapMenu, onEditPoi, onDeletePoi, onAssignPoi } = props
+	const { assignSelectionToPoi, placeAndDispatchAt, onEditAsset, onDeleteAsset } = props
+	const { onDeleteAssets, onAssignPoiToAsset, onAssignPoiToSelection, onOpenMessageThread } = props
+	const { onOpenAssetSheet, onDeleteZone, setEditingZoneId, updatePoi, setZoneStatus } = props
+	const { createAssetAt, createPoiAt, shown3d, onSwitchTo2d, measure } = props
 	const { t } = useTranslation()
 	const canCreateAsset = !operationClosed && !isReadOnlyViewer && !!organizationId
 
@@ -117,7 +88,7 @@ export function MapContextMenusPanel({
 			{menus.poi && (
 				<MapPoiMenu
 					menu={menus.poi}
-					{...{ mapRef, canManage, selectedAssetIds, poiTypes, closePoiMenu, updatePoi }}
+					{...{ mapRef, canManage, selectedAssetIds, poiTypes, closePoiMenu, updatePoi, measure }}
 					{...{ onEditPoi, onDeletePoi, onAssignPoi, assignSelectionToPoi }}
 				/>
 			)}
@@ -184,6 +155,10 @@ export function MapContextMenusPanel({
 									{t('common.delete')}
 								</MapContextMenuItem>
 							)}
+							<MeasureMenuItems
+								{...{ entries: measure, from: { kind: 'asset', id: assetMenu.asset.id } }}
+								onClose={closeAssetMenu}
+							/>
 						</MapContextMenu>
 					)
 				})()}
@@ -279,7 +254,17 @@ export function MapContextMenusPanel({
 					{...{ shown3d, onSwitchTo2d, selectedAssetIds, placeAndDispatchAt }}
 					{...{ createAssetAt, createPoiAt }}
 					onClose={closeMapMenu}
-				/>
+				>
+					{measure?.available && (
+						<MeasureMenuItems
+							{...{
+								entries: measure,
+								from: { kind: 'map', lat: menus.map.lat, lon: menus.map.lon },
+							}}
+							onClose={closeMapMenu}
+						/>
+					)}
+				</MapBackgroundMenu>
 			)}
 		</>
 	)

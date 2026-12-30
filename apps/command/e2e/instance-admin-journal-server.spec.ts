@@ -1,17 +1,15 @@
-import { execFile } from 'node:child_process'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import AxeBuilder from '@axe-core/playwright'
 import { type Page, expect, test } from '@playwright/test'
 
 import { psql } from './psql'
+import { runPnpm, withinStep } from './step-limits'
 import { createOperationAndGoToMembers, createOrgAndEnter, loginAsNewUser } from './test-helpers'
-
-const execFileAsync = promisify(execFile)
 
 test.use({ locale: 'fr-FR' })
 // The shared dev database holds many rows from past runs: the lists get a long first wait.
-test.setTimeout(300_000)
+// CI starts empty and keeps the suite's limit: only that limit ends a frozen tab.
+test.setTimeout(process.env.CI ? 120_000 : 300_000)
 const SLOW_LIST = { timeout: 120_000 }
 
 // Journal (Retours, Actions, Registre d'instance) and Serveur, Données. The captures
@@ -105,7 +103,7 @@ for (const mode of MODES) {
 		const suffix = crypto.randomUUID().slice(0, 8)
 		await seed(page, `Lou Robert ${suffix}`)
 		insertReport(`La carte reste vide après reconnexion réseau ${suffix}.`)
-		await execFileAsync('pnpm', ['--filter', '@faufil/api', 'seed:e2e-server-metrics'])
+		await runPnpm(['--filter', '@faufil/api', 'seed:e2e-server-metrics'])
 		await page.evaluate(
 			([theme, language]) => {
 				window.localStorage.setItem('faufil-theme', theme)
@@ -140,7 +138,8 @@ async function capture(page: Page, name: string) {
 	await page.waitForTimeout(300)
 	await page.screenshot({ path: path.join(CAPTURE_DIR, `${name}.png`), animations: 'disabled' })
 	// The Acteur select can list every Instance Manager of the shared database.
-	const results = await new AxeBuilder({ page }).exclude('select').analyze()
+	const axe = new AxeBuilder({ page }).exclude('select')
+	const results = await withinStep(`axe on ${name}`, axe.analyze())
 	expect(
 		results.violations.map(
 			(violation) =>

@@ -3,9 +3,8 @@ import type { PushRegistration } from './device-address'
 import type { StartPushDeps } from './push-notifications'
 import type { PushProvider, PushProviderHandlers } from './push-provider'
 
-// A controllable fake provider: `isAvailable`/`channel` fixed, plus a captured handlers
-// object so a test can drive `onAddress`/`onAddressRevoked`/`onMessage` directly — the same
-// "hand-rolled fake, no native module" idiom the old distributor/registrar fakes used.
+// A controllable fake provider: `isAvailable`/`channel` fixed, plus the captured handlers so a
+// test can drive `onAddress`/`onAddressRevoked`/`onMessage` directly, no native module.
 export function fakeProvider(channel: DeviceChannel, available = true) {
 	let handlers: PushProviderHandlers | undefined
 	let startCalls = 0
@@ -16,6 +15,7 @@ export function fakeProvider(channel: DeviceChannel, available = true) {
 			startCalls += 1
 			handlers = h
 		},
+		stop: () => {},
 	}
 	return {
 		provider,
@@ -39,7 +39,7 @@ export function fakeStartPushDeps(overrides: Partial<StartPushDeps> = {}): {
 	const displayed: Array<{ id?: string; title: string; body: string; family: string }> = []
 	const base: StartPushDeps = {
 		providers: [],
-		announcedChannels: [],
+		fetchAnnouncedChannels: async () => [],
 		ensureChannelAndPermission: async () => {},
 		registerAddress: async (registration) => {
 			registered.push(registration)

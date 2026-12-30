@@ -1,6 +1,6 @@
 import type { BasemapId } from './basemap'
 
-// An instance may serve its own style (NAVIS_MAP_STYLE_URL on the
+// An instance may serve its own style (FAUFIL_MAP_STYLE_URL on the
 // server, the profile's `mapStyleUrl` on App Terrain). It only ever replaces « Rues »:
 // every other basemap is still fetched from a third party.
 const INSTANCE_BASEMAP_ID: BasemapId = 'streets'

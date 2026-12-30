@@ -3,7 +3,7 @@ import { Ban, MoreHorizontal, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTable, type DataTableColumn } from '@/components/data-table'
+import { DataTable } from '@/components/data-table'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,7 +14,6 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
 	DropdownMenu,
@@ -23,19 +22,19 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { type RouterOutputs, useTRPC } from '@/lib/trpc'
+import { useTRPC } from '@/lib/trpc'
 
-import { AccessHeader } from './access-header'
-import { GREEN, RED, formatAgo } from './admin-pills'
-import { CreateApiKeyDialog, permissionLabelKey } from './create-api-key-dialog'
+import { AdminPageHeader } from './admin-page-header'
+import { type ApiKey, apiKeyName, useApiKeyColumns } from './api-key-columns'
+import { CreateApiKeyDialog } from './create-api-key-dialog'
+import { EmptyWithAction } from './empty-with-action'
 
-type ApiKey = RouterOutputs['instanceApiKey']['list'][number]
 const key = 'instanceAdmin.apiKeys'
 
 // Instance API keys. A table with ⋯; the clear key exists only in
 // the creation response and shows once, in the creation dialog.
 export function InstanceApiKeysPage() {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
 	const trpc = useTRPC()
 	const queryClient = useQueryClient()
 	const { data: keys, isLoading } = useQuery(trpc.instanceApiKey.list.queryOptions())
@@ -53,72 +52,13 @@ export function InstanceApiKeysPage() {
 		}),
 	)
 
-	const columns: DataTableColumn<ApiKey>[] = [
-		{
-			key: 'name',
-			header: t(`${key}.columns.name`),
-			cell: (row) => (
-				<span className="flex flex-col">
-					<span className="font-medium">{row.name ?? row.id}</span>
-					<span className="text-xs text-muted-foreground">
-						{t(`${key}.createdBy`, {
-							name: row.ownerEmail ?? row.ownerUserId,
-							date: new Date(row.createdAt).toLocaleDateString(i18n.language),
-						})}
-					</span>
-				</span>
-			),
-		},
-		{
-			key: 'start',
-			header: t(`${key}.columns.key`),
-			cell: (row) => (row.start ? <span className="font-mono">{row.start}…</span> : null),
-		},
-		{
-			key: 'permission',
-			header: t(`${key}.permissionLabel`),
-			cell: (row) => row.permissions.map((value) => t(permissionLabelKey(value))).join(', '),
-		},
-		{
-			key: 'expires',
-			header: t(`${key}.expiresColumn`),
-			cell: (row) => (
-				<span className="flex flex-col">
-					<span>
-						{row.expiresAt
-							? t(`${key}.expiresOn`, {
-									date: new Date(row.expiresAt).toLocaleDateString(i18n.language),
-								})
-							: t(`${key}.neverExpires`)}
-					</span>
-					<span className="text-xs text-muted-foreground">
-						{row.rateLimitPerHour === null
-							? t(`${key}.unlimited`)
-							: t(`${key}.perHour`, { count: row.rateLimitPerHour })}
-					</span>
-				</span>
-			),
-		},
-		{
-			key: 'lastUsed',
-			header: t(`${key}.columns.lastUsed`),
-			cell: (row) => formatAgo(t, row.lastUsedAt, `${key}.neverUsed`),
-		},
-		{
-			key: 'state',
-			header: t(`${key}.columns.state`),
-			cell: (row) => (
-				<Badge variant="outline" className={row.revoked ? RED : GREEN}>
-					{t(row.revoked ? `${key}.revokedBadge` : `${key}.activeBadge`)}
-				</Badge>
-			),
-		},
-	]
+	const columns = useApiKeyColumns()
 
 	return (
 		<section className="flex flex-col gap-4">
-			<AccessHeader
-				title={t(`${key}.title`)}
+			<AdminPageHeader
+				title={t('instanceAdmin.nav.apiKeys')}
+				count={keys?.filter((row) => !row.revoked).length}
 				help={`${key}.help`}
 				action={
 					<Button onClick={() => setCreating(true)}>
@@ -134,7 +74,13 @@ export function InstanceApiKeysPage() {
 					columns={columns}
 					rows={keys ?? []}
 					rowKey={(row) => row.id}
-					empty={t(`${key}.empty`)}
+					empty={
+						<EmptyWithAction
+							text={t(`${key}.empty`)}
+							action={t(`${key}.createAction`)}
+							onAction={() => setCreating(true)}
+						/>
+					}
 					actions={(row) =>
 						row.revoked ? null : (
 							<DropdownMenu>
@@ -142,13 +88,13 @@ export function InstanceApiKeysPage() {
 									<Button
 										variant="ghost"
 										size="icon-xs"
-										aria-label={t(`${key}.menuTrigger`, { name: row.name ?? row.id })}
+										aria-label={t(`${key}.menuTrigger`, { name: apiKeyName(t, row) })}
 									>
 										<MoreHorizontal />
 									</Button>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end">
-									<DropdownMenuLabel>{row.name ?? row.id}</DropdownMenuLabel>
+									<DropdownMenuLabel>{apiKeyName(t, row)}</DropdownMenuLabel>
 									<DropdownMenuItem variant="destructive" onSelect={() => setRevoking(row)}>
 										<Ban aria-hidden />
 										{t(`${key}.revokeAction`)}
@@ -171,7 +117,7 @@ export function InstanceApiKeysPage() {
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							{t(`${key}.revokeConfirmTitle`, { name: revoking?.name ?? revoking?.id ?? '' })}
+							{t(`${key}.revokeConfirmTitle`, { name: revoking ? apiKeyName(t, revoking) : '' })}
 						</AlertDialogTitle>
 						<AlertDialogDescription>{t(`${key}.revokeConfirmDescription`)}</AlertDialogDescription>
 					</AlertDialogHeader>

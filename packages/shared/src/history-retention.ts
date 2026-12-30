@@ -21,10 +21,8 @@ import { and, assignments, db, eq, isNotNull, logEntries, operations, positions 
 import { DEFAULT_RETENTION_WINDOW_DAYS } from '@faufil/domain'
 
 import { isPastRetention, loadCandidates } from './history-retention-candidates'
-import {
-	catchUpTemporaryAssetNames,
-	renameOperationTemporaryAssets,
-} from './history-retention-temporary-assets'
+import { type CatchUps, catchUpAnonymized, withPeopleRemoved } from './history-retention-people'
+import { renameOperationTemporaryAssets } from './history-retention-temporary-assets'
 import { removeOperationAttachments } from './routers/message-attachment-removal'
 
 export { DEFAULT_RETENTION_WINDOW_DAYS }
@@ -36,10 +34,9 @@ export function describeRetentionWindow(days: number | null): string {
 	return `${days}j`
 }
 
-export interface SweepOperationHistoryRetentionResult {
+export interface SweepOperationHistoryRetentionResult extends CatchUps {
 	scanned: number
 	anonymized: number
-	caughtUp: number // `catchUpTemporaryAssetNames`
 }
 
 // The anonymization body itself, scoped to one Operation and run inside the caller's
@@ -89,10 +86,10 @@ export async function sweepExpiredOperationHistory(
 	let anonymized = 0
 	for (const candidate of candidates) {
 		if (!isPastRetention(candidate.closedAt, candidate.retentionWindowDays, now)) continue
-		await db.transaction(async (tx) => {
-			await anonymizeOperationHistory(tx, candidate.id, now)
-		})
+		await db.transaction((tx) =>
+			withPeopleRemoved(tx, candidate.id, () => anonymizeOperationHistory(tx, candidate.id, now)),
+		)
 		anonymized++
 	}
-	return { scanned: candidates.length, anonymized, caughtUp: await catchUpTemporaryAssetNames() }
+	return { scanned: candidates.length, anonymized, ...(await catchUpAnonymized()) }
 }

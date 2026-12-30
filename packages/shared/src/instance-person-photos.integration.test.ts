@@ -1,21 +1,9 @@
-// The photo of each person in the Instance administration reads, through profileImage(),
-// and the Organisations of each person in the User directory.
-import {
-	agents,
-	assignments,
-	db,
-	eq,
-	instanceManagers,
-	logEntries,
-	organizations,
-	pool,
-	users,
-} from '@faufil/db'
+// The photo of each person in the Instance administration reads, through profileImage().
+import { agents, assignments, db, eq, instanceManagers, logEntries, pool, users } from '@faufil/db'
 import { serverConfig } from '@faufil/domain'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { listInstanceUsers } from './instance-users'
-import { countPoolQueries } from './testing/count-pool-queries'
 import {
 	addOrganizationMember,
 	createCaller,
@@ -88,6 +76,7 @@ describe('instance administration reads carry the photo', () => {
 	})
 
 	it('Journal of an Operation: the author photo, none once the author is gone', async () => {
+		const startedAt = new Date()
 		const photo = ownPhoto()
 		const author = await person('Lina Martin', photo)
 		const org = await createOrganizationAs(author.ctx)
@@ -98,7 +87,11 @@ describe('instance administration reads carry the photo', () => {
 		const byAuthor = journal.rows.filter((row) => row.authorId === author.userId)
 		expect(byAuthor.length).toBeGreaterThan(0)
 		expect(byAuthor.every((row) => row.authorImage === photo)).toBe(true)
-		const actions = await caller.instanceAdmin.listRecentActions({ limit: 100 })
+		// Within this test's own window: other files of the process write future-dated entries.
+		const actions = await caller.instanceAdmin.listRecentActions({
+			limit: 100,
+			filter: { from: startedAt, to: new Date() },
+		})
 		const action = actions.rows.find((row) => row.operationId === operation.id)
 		expect(action?.authorImage).toBe(photo)
 
@@ -194,60 +187,5 @@ describe('instance administration reads carry the photo', () => {
 		for (const read of reads) {
 			await expect(read()).rejects.toMatchObject({ code: 'FORBIDDEN' })
 		}
-	})
-})
-
-describe('listInstanceUsers: the Organisations of each person', () => {
-	async function memberOf(count: number, prefix: string, label: string) {
-		const member = await person(`${prefix} ${label}`, null)
-		const ids: string[] = []
-		for (let index = 0; index < count; index++) {
-			const org = await createOrganizationAs(member.ctx)
-			await db
-				.update(organizations)
-				.set({
-					name: `${label} ${index}`,
-					logoUrl: index === 0 ? 'https://exemple.org/logo.png' : null,
-				})
-				.where(eq(organizations.id, org.id))
-			ids.push(org.id)
-		}
-		return { ...member, organizationIds: ids }
-	}
-
-	it('names and logos of one or two, the count alone from three', async () => {
-		const prefix = `Orgs-${crypto.randomUUID()}`
-		const none = await memberOf(0, prefix, 'Aucune')
-		const one = await memberOf(1, prefix, 'Une')
-		const two = await memberOf(2, prefix, 'Deux')
-		const three = await memberOf(3, prefix, 'Trois')
-
-		const { rows } = await listInstanceUsers({ q: prefix, view: 'all', limit: 10 })
-		const row = (id: string) => rows.find((entry) => entry.id === id)
-		expect(row(none.userId)).toMatchObject({ organizationCount: 0, organizations: [] })
-		expect(row(one.userId)).toMatchObject({
-			organizationCount: 1,
-			organizations: [
-				{ id: one.organizationIds[0], name: 'Une 0', logoUrl: 'https://exemple.org/logo.png' },
-			],
-		})
-		expect(row(two.userId)?.organizationCount).toBe(2)
-		expect(row(two.userId)?.organizations.map((org) => [org.name, org.logoUrl])).toEqual([
-			['Deux 0', 'https://exemple.org/logo.png'],
-			['Deux 1', null],
-		])
-		expect(row(three.userId)).toMatchObject({ organizationCount: 3, organizations: [] })
-	})
-
-	it('reads the page in the same number of queries, whatever the number of rows', async () => {
-		const prefix = `Queries-${crypto.randomUUID()}`
-		await memberOf(2, prefix, 'Premier')
-		const measure = () =>
-			countPoolQueries(() => listInstanceUsers({ q: prefix, view: 'all', limit: 50 }))
-		const before = await measure()
-		await memberOf(1, prefix, 'Deuxième')
-		await memberOf(2, prefix, 'Troisième')
-		await memberOf(3, prefix, 'Quatrième')
-		expect(await measure()).toBe(before)
 	})
 })

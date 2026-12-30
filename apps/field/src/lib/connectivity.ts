@@ -1,29 +1,29 @@
-import NetInfo from '@react-native-community/netinfo'
+import NetInfo, { type NetInfoState } from '@react-native-community/netinfo'
 
+import { logConnectivity } from './connectivity-log'
 import { type ConnectivityState, toConnectivityState } from './connectivity-state'
 
-// The app's connectivity awareness, which it did not have at all.
-//
-// Nothing in the codebase consulted the network state before this: the only persisted
-// queue (position reports) is driven by the *failure* of a send, never by connectivity
-// coming back. That is the difference the ticket asks for — retrying after a failure only
-// helps someone still holding their phone, whereas a queue that wakes on reconnection
-// gets a responder's points out while they are busy doing something else.
-//
-// A thin seam over the native surface and nothing else, same as device-info.ts: every
-// decision lives in connectivity-state.ts so it can be tested without the native module.
+// A thin seam over NetInfo: every decision lives in connectivity-state.ts, testable without
+// the native module. Every state read here also goes to the diagnostic log when it changes.
+function seen(state: NetInfoState): ConnectivityState {
+	const connectivity = toConnectivityState(state)
+	logConnectivity(connectivity.online, state.type)
+	return connectivity
+}
 
-export async function readConnectivity(): Promise<ConnectivityState> {
+// `refresh`: asks Android again instead of returning the last state NetInfo kept, which can be
+// stale after Android cut then restored the network of an app in the background.
+export async function readConnectivity({ refresh = false } = {}): Promise<ConnectivityState> {
 	try {
-		return toConnectivityState(await NetInfo.fetch())
+		return seen(await (refresh ? NetInfo.refresh() : NetInfo.fetch()))
 	} catch (error) {
 		console.warn('[connectivity] could not read the network state', error)
 		// Optimistic on failure: if we cannot tell, let the attempt itself decide.
-		return { online: true }
+		return { online: true, transport: 'other' }
 	}
 }
 
 // Fires on every change. Returns its own unsubscribe.
 export function onConnectivityChange(listener: (state: ConnectivityState) => void): () => void {
-	return NetInfo.addEventListener((state) => listener(toConnectivityState(state)))
+	return NetInfo.addEventListener((state) => listener(seen(state)))
 }

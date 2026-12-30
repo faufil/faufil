@@ -8,14 +8,15 @@ import { ALARM_CARD_CLASS } from './asset-row-chips'
 import { AlarmCell, StatusCells } from './asset-row-compact-cells'
 import { ALL_COMPACT_COLUMNS, CompactName, MessagesCell } from './asset-row-compact-columns'
 import type { AssetRowItemProps } from './asset-row-item'
+import { NoUserIcon } from './no-user'
 import { gestureOf } from './selection-gestures'
 
 // A Moyen on 24 px: same gestures as its card (click selects,
-// hover shows Localiser and « … »), no crew.
+// hover shows Localiser and « … »), no crew. Nobody assigned: its pictogram after the name.
 export function AssetRowCompact(props: AssetRowItemProps) {
 	const { t } = useTranslation()
-	const { row, statuses, soloOuting, alarm, position, unreadMessages = 0 } = props.asset
-	const { selected, isReadOnlyViewer, attenuated, hovered } = props.presentation
+	const { row, statuses, soloOuting, alarm, position, crew, unreadMessages = 0 } = props.asset
+	const { selected, isReadOnlyViewer, hovered } = props.presentation
 	const columns = props.presentation.compactColumns ?? ALL_COMPACT_COLUMNS
 	const { onToggleSelect, onHover } = props.handlers
 	const status = statuses.find((s) => s.id === row.statusId)
@@ -34,7 +35,7 @@ export function AssetRowCompact(props: AssetRowItemProps) {
 				selected && 'border-primary',
 				hovered && 'bg-accent/30 ring-1 ring-primary/60',
 				'has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring',
-				attenuated ? 'opacity-40' : alarm && ALARM_CARD_CLASS,
+				alarm && ALARM_CARD_CLASS,
 			)}
 		>
 			<input
@@ -60,6 +61,7 @@ export function AssetRowCompact(props: AssetRowItemProps) {
 						aria-label={t('workspace.soloOuting.badge')}
 					/>
 				)}
+				{crew.length === 0 && <NoUserIcon />}
 				{/* Inside the name's box: it covers the name's end and no other column. */}
 				<span
 					className={cn(

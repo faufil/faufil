@@ -1,6 +1,6 @@
 // L'adresse de l'API, le style de carte et le relief se lisent au chargement, pas au
 // build : une même image sert plusieurs instances. Le conteneur écrit `/config.js` depuis les
-// NAVIS_* (docker/40-runtime-config.sh) ; `index.html` le charge avant le bundle. En `pnpm dev`,
+// FAUFIL_* (docker/40-runtime-config.sh) ; `index.html` le charge avant le bundle. En `pnpm dev`,
 // `public/config.js` est vide et les variables `VITE_*` restent la source.
 
 export interface RuntimeConfig {

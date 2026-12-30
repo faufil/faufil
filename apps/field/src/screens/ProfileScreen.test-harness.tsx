@@ -91,10 +91,8 @@ jest.mock('../hooks/useFieldSession', () => ({
 	}),
 }))
 
-// Logout now goes through the useSignOut hook (deregisters the push device
-// first); its logic is covered by sign-out.test.ts, so stub it here. A stable mock
-// (not a fresh jest.fn() per render) so the confirmation-flow tests can assert
-// on it.
+// Logout goes through useSignOut (covered by sign-out.test.ts), stubbed here. A stable
+// mock (not a fresh jest.fn() per render) so the confirmation-flow tests can assert on it.
 export const mockDoSignOut = jest.fn().mockResolvedValue(undefined)
 jest.mock('../hooks/useSignOut', () => ({ useSignOut: () => mockDoSignOut }))
 
@@ -175,15 +173,16 @@ jest.mock('../lib/trpc', () => {
 	}
 	return {
 		useTRPC: () => ({
+			instanceAdmin: {
+				amExperimental: { queryOptions: fakeQuery('amExp', () => ({ experimental: false })) },
+			},
 			operationMember: {
 				listMine: { queryOptions: fakeQuery('listMine', () => [membershipFixture]) },
 			},
 			organization: {
 				get: { queryOptions: fakeQuery('organization', () => organizationFixture) },
 			},
-			// TransmissionDetailSheet's own resume-and-send flow reads these two,
-			// unconditionally (the `enabled: visible` guard only stops the real fetch, not
-			// the hook declaration), same as every other always-mounted sheet in this file.
+			// Read unconditionally by TransmissionDetailSheet's resume-and-send flow.
 			assignment: {
 				myCurrent: { queryOptions: fakeQuery('assignmentMyCurrent', () => assignmentFixture) },
 			},

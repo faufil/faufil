@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { leaves } from './locale-leaves'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
+import { enTexts as en } from './locale-texts'
+import { frTexts as fr } from './locale-texts'
 
 // App text has no em dash ("Plain writing" rule). A value that is the
 // dash alone stands for "nothing" in a table cell and stays.

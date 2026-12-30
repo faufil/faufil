@@ -12,11 +12,8 @@ const execFileAsync = promisify(execFile)
 // machine's default happens to be (English on some CI/sandbox runners).
 test.use({ locale: 'fr-FR' })
 
-// The "À traiter" encart. Screenshot captured here is
-// compared by hand against
-// docs/design-refs/administration-d-instance/renders/01-a-traiter.png before
-// the PR (the mandatory visual comparison against docs/design-refs/) —
-// see the PR body for the side-by-side notes.
+// « À traiter ». The capture is compared by hand with
+// docs/design-refs/2832-administration-instance-v2/renders/01-main.png.
 const CAPTURE_DIR = path.join(
 	__dirname,
 	'..',
@@ -24,7 +21,7 @@ const CAPTURE_DIR = path.join(
 	'..',
 	'docs',
 	'design-refs',
-	'administration-d-instance',
+	'2832-administration-instance-v2',
 	'impl',
 )
 
@@ -69,17 +66,20 @@ test('Administration d’instance : encart « À traiter »', async ({ page }) =
 	// on this test's own seeded data rather than exact counts.
 	await expect(card.getByText(seed.silentOperationName)).toBeVisible()
 	await expect(card.getByRole('link', { name: 'Ouvrir la supervision' }).first()).toBeVisible()
+	const silentRow = card.getByRole('listitem').filter({ hasText: seed.silentOperationName }) // number, then title
+	await expect(silentRow.locator('span').nth(1)).toHaveText(/^\d+$/)
+	await expect(silentRow.getByText(/^Trackers? sans position sur/)).toBeVisible()
 
 	await expect(card.getByText('Émises les', { exact: false })).toBeVisible()
 	const reissueLink = card.getByRole('link', { name: 'Réémettre' }).first()
 	await expect(reissueLink).toBeVisible()
 
-	await expect(card.getByText(/retour(s)? non traité/)).toBeVisible()
+	await expect(card.getByText(/^Retours? non traités?$/)).toBeVisible()
 	await expect(card.getByRole('link', { name: 'Trier les retours' }).first()).toBeVisible()
 
 	await expect(card.getByText(seed.orgWithoutOperationName, { exact: false })).toBeVisible()
 
-	await expect(card.getByText(/utilisateur(s)? sans session/)).toBeVisible()
+	await expect(card.getByText(/^Utilisateurs? sans session/)).toBeVisible()
 	await expect(card.getByRole('link', { name: "Voir l'annuaire" }).first()).toBeVisible()
 
 	// "Réémettre" pre-fills the org-invite creation dialog from the expired
@@ -99,5 +99,5 @@ test('Administration d’instance : encart « À traiter »', async ({ page }) =
 	await page.goto('/instance-admin')
 	await expect(card.getByText(seed.silentOperationName)).toBeVisible()
 	await card.scrollIntoViewIfNeeded()
-	await page.screenshot({ path: path.join(CAPTURE_DIR, '01-a-traiter.png') })
+	await card.screenshot({ path: path.join(CAPTURE_DIR, 'a-traiter.png') })
 })

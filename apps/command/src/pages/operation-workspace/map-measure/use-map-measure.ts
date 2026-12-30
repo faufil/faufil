@@ -26,29 +26,36 @@ type Options = {
 	menuOpen: boolean
 	lookup: MeasureLookup
 	run: RunMeasureRoute
+	// Held by the workspace when there is one (use-phone-sheet.ts), else here.
+	openState?: { open: boolean; setOpen: (open: boolean) => void }
+	onOpen?: () => void
 }
 
-export function useMapMeasureState({
-	available,
-	drawSessionOpen,
-	closeDrawSessions,
-	menuOpen,
-	lookup,
-	run,
-}: Options) {
-	const [open, setOpen] = useState(false)
+export function useMapMeasureState(options: Options) {
+	const { available, drawSessionOpen, closeDrawSessions, menuOpen, lookup, run } = options
+	const { openState, onOpen } = options
+	const [ownOpen, setOwnOpen] = useState(false)
+	const open = openState ? openState.open : ownOpen
+	const setOpen = openState ? openState.setOpen : setOwnOpen
 	const [mode, setMode] = useState<MeasureMode>('crow')
 	const [points, setPoints] = useState<MeasurePoint[]>([])
 
-	const close = useCallback(() => {
-		setOpen(false)
-		setPoints([])
-	}, [])
-	const toggle = useCallback(() => {
-		if (open) return close()
-		closeDrawSessions()
-		setOpen(true)
-	}, [open, close, closeDrawSessions])
+	const close = useCallback(() => setOpen(false), [setOpen])
+	// However it closes (the cross, Escape, a tab of the phone's bar), the points go.
+	useEffect(() => {
+		if (!open) setPoints([])
+	}, [open])
+	// Opens the panel, from the button or a menu: `points` replace the Distance ones.
+	const start = useCallback(
+		(first?: MeasurePoint[]) => {
+			closeDrawSessions()
+			setOpen(true)
+			onOpen?.()
+			if (first) setPoints(first)
+		},
+		[closeDrawSessions, setOpen, onOpen],
+	)
+	const toggle = useCallback(() => (open ? close() : start()), [open, close, start])
 	useEffect(() => {
 		if (open && (drawSessionOpen || !available)) close()
 	}, [open, drawSessionOpen, available, close])
@@ -69,7 +76,7 @@ export function useMapMeasureState({
 		setMode,
 		placed,
 		summary: measureSummary(mode, placed, route),
-		toggle,
+		...{ toggle, start, close, add },
 		pick: active ? add : null,
 		addMapPoint: (event: MapLayerMouseEvent) =>
 			add({ kind: 'map', lat: event.lngLat.lat, lon: event.lngLat.lng }),

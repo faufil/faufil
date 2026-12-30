@@ -28,15 +28,9 @@ export default defineConfig({
 			]
 		: 'list',
 	outputDir: `test-results${RUN_SUFFIX}`,
-	// The default 30s test timeout wraps the WHOLE test, including any explicit,
-	// longer `{ timeout }` passed to a single `expect(...)` call inside it (e.g.
-	// `clickCreatePoiButton`'s wait in test-helpers.ts): a 45s inner wait still gets cut
-	// off at 30s by this outer clock, so raising the inner wait alone did nothing — this
-	// is the actual knob. 60s gives that wait real room (a passing run's slowest spec
-	// today is ~28s) without hiding a genuine hang: these are correctness assertions, not
-	// a retry loop, so a truly broken interaction still fails, just later.
-	// Twice that in CI: on a shared `navis-ci` runner, rendering the map without a
-	// GPU makes the same specs about 2.5 times slower than on a laptop.
+	// This limit wraps the whole test, longer `expect` timeouts inside it included: it is what
+	// gives a slow wait room, while a real hang still fails. Twice that in CI: on a shared
+	// runner the map renders without a GPU, about 2.5 times slower than on a laptop.
 	timeout: process.env.CI ? 120_000 : 60_000,
 	use: {
 		baseURL: WEB_URL,
@@ -45,6 +39,10 @@ export default defineConfig({
 		// A red test leaves what it saw: a screenshot, and in CI the trace too.
 		screenshot: 'only-on-failure',
 		trace: process.env.CI ? 'retain-on-failure' : 'off',
+		// Playwright's default is 0, no limit: a blank page then waited for the test's limit
+		// and the report said only "test timeout". With these it fails on its own line.
+		navigationTimeout: 60_000,
+		actionTimeout: 60_000,
 	},
 	// Start BOTH servers the suite needs, so `pnpm --filter @faufil/command test:e2e`
 	// runs from a clean checkout with only Docker + a migrated Postgres as the documented

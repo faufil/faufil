@@ -12,9 +12,9 @@ import {
 } from '@faufil/db'
 import { STALE_AFTER_MS, generateId } from '@faufil/domain'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	signUpAndAuthenticate,
 	waitFor,
@@ -32,7 +32,7 @@ describe('asset_position_history capturedAt', () => {
 	async function assignedCaller() {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		return { caller, operation, asset, userId }
@@ -159,7 +159,7 @@ describe('position.reportBatch', () => {
 	async function assignedCaller() {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		return { caller, operation, asset, userId }
@@ -265,7 +265,7 @@ describe('position.reportBatch', () => {
 	it('rejects a caller with no active Assignment (BAD_REQUEST), once for the whole lot', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation } = await openedOperationWithAssetAs(ctx, org.id)
 
 		await expect(
 			createCaller(ctx).position.reportBatch({
@@ -299,7 +299,7 @@ describe('position.reportBatch', () => {
 	it('leaves the Tracker path untouched: two tracker readings at the same instant both land', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		const capturedAt = new Date()
@@ -346,7 +346,7 @@ describe('asset_position_history — one row per reading, and no stale contribut
 	async function assignedCaller() {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		return { ctx, org, caller, operation, asset, userId }
@@ -619,7 +619,7 @@ describe('asset_position_history — one row per reading, and no stale contribut
 	it('deletes the current position when the Asset has no contributors at all', async () => {
 		const { ctx: creatorCtx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(creatorCtx)
-		const { operation, asset } = await createOperationWithAssetAs(creatorCtx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(creatorCtx, org.id)
 
 		await db.insert(assetPositions).values({
 			assetId: asset.id,
@@ -669,7 +669,7 @@ describe('Tracker contributor lookback window', () => {
 	it('excludes a Tracker whose last reading is older than the lookback window, even as the sole contributor', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 
 		const now = new Date()
 		const beyondLookback = new Date(now.getTime() - TRACKER_CONTRIBUTOR_LOOKBACK_MS - 60_000)
@@ -692,7 +692,7 @@ describe('Tracker contributor lookback window', () => {
 	it('still considers a Tracker reading that is stale for display but within the lookback window', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 
 		const now = new Date()
 		const staleButWithinLookback = new Date(now.getTime() - STALE_AFTER_MS - 5 * 60_000)

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { and, db, eq, layerLinks, layers } from '@faufil/db'
@@ -16,14 +16,14 @@ import {
 } from '@faufil/domain'
 import { emitLayerChanged, logSystemEvent } from '@faufil/shared'
 
-import { filterToPerimeter } from './analyze'
-import { UPLOAD_EXTENSION } from './gdal-input'
 import { type ImportedObject, insertImportedObjects } from './insert-objects'
 import { inspectAddress, resolveWfsSource } from './inspect'
+import { refetchLinkSource, refreshUploadOf, saveUpload } from './link-source'
 import { createLinkStore } from './link-store'
 import { perimeterOf } from './read-source'
 import { type FetchedSource, MAX_DOWNLOAD_BYTES, fetchUrlSource, urlSourceOptions } from './source'
 import { type SafeFetcher, createSafeFetcher } from './ssrf'
+import { stagedFeatureCollection, stagedObjectsWithin } from './stage-features'
 import { linkNumberSteps, readForLink, readForStage } from './stage-read'
 import {
 	assertImportFits,
@@ -73,16 +73,6 @@ export interface LayerImportServiceOptions {
 	layersDir: string
 	workRoot?: string
 	threshold?: number
-}
-
-async function saveUpload(
-	directory: string,
-	format: LayerImportFormat,
-	data: Uint8Array,
-): Promise<FetchedSource> {
-	const path = join(directory, `upload.${UPLOAD_EXTENSION[format] ?? format}`)
-	await writeFile(path, data)
-	return { path, format, sizeBytes: data.byteLength }
 }
 
 export function createLayerImportService(options: LayerImportServiceOptions) {
@@ -275,18 +265,14 @@ export function createLayerImportService(options: LayerImportServiceOptions) {
 		operationId: string,
 		{ perimeterOnly, copied }: { perimeterOnly: boolean; copied: boolean },
 	) {
-		const perimeter = perimeterOnly ? await perimeterOf(operationId) : null
-		if (perimeterOnly && !perimeter) {
-			throw new LayerImportError('unreadable', 'Cette Opération n’a pas de Périmètre.')
-		}
-		const objects = filterToPerimeter(staged.validObjects, perimeter)
-		if (objects.length === 0 && !copied) {
+		const within = await stagedObjectsWithin(staged.validObjects, operationId, perimeterOnly)
+		if (within.objects.length === 0 && !copied) {
 			throw new LayerImportError('invalid-geometries', 'Aucun objet à importer.', {
 				validCount: 0,
 				invalidCount: staged.invalidCount,
 			})
 		}
-		return { perimeter, objects }
+		return within
 	}
 
 	type CommitInput = {
@@ -502,6 +488,17 @@ export function createLayerImportService(options: LayerImportServiceOptions) {
 		summarizeUrl,
 		inspect: (address: string) => inspectAddress(fetcher, address),
 		commit,
+		// The objects of a reading for the POI and Zones lot wizard; the reading stays.
+		features: (input: {
+			stageId: string
+			operationId: string
+			userId: string
+			perimeterOnly: boolean
+		}) => {
+			const staged = requireStage(input.stageId, input.operationId, input.userId)
+			const reading = { format: staged.fetched.format, objects: staged.validObjects }
+			return stagedFeatureCollection(reading, input.operationId, input.perimeterOnly)
+		},
 		refresh,
 		listLinks: store.listLinks,
 		linkFile: store.linkFile,
@@ -515,50 +512,6 @@ export function createLayerImportService(options: LayerImportServiceOptions) {
 			for (const staged of [...stages.values()]) await removeStage(staged)
 		},
 	}
-}
-
-// The source of a Calque lié, fetched again: the file dropped again, or its address.
-function refetchLinkSource(
-	fetcher: SafeFetcher,
-	link: typeof layerLinks.$inferSelect,
-	upload: { format: LayerImportFormat; data: Uint8Array } | null,
-	directory: string,
-): Promise<FetchedSource> {
-	if (upload) return saveUpload(directory, upload.format, upload.data)
-	const { typeName, query, version, outputFormat, srsName, layer } = link.sourceOptions
-	const source: LayerImportUrlSource = {
-		url: link.sourceUrl ?? '',
-		format: link.sourceFormat as LayerImportUrlSource['format'],
-		version: version as LayerImportUrlSource['version'],
-		typeName,
-		query,
-		outputFormat,
-		srsName,
-		layer,
-	}
-	return fetchUrlSource(fetcher, source, directory)
-}
-
-// The file dropped again to refresh a Calque lié that came from a file.
-function refreshUploadOf(
-	sourceFormat: string,
-	upload: { fileName: string; data: Uint8Array } | undefined,
-): { format: LayerImportFormat; data: Uint8Array } {
-	if (!upload) {
-		throw new LayerImportError(
-			'unsupported-format',
-			'Redéposez le fichier pour actualiser ce Calque.',
-		)
-	}
-	const format = layerImportFormatFromFileName(upload.fileName)
-	if (!format) throw new LayerImportError('unsupported-format', 'Format de fichier non reconnu.')
-	if (format !== sourceFormat) {
-		throw new LayerImportError(
-			'unsupported-format',
-			'Le fichier redéposé doit avoir le même format que la source d’origine.',
-		)
-	}
-	return { format, data: upload.data }
 }
 
 export type LayerImportService = ReturnType<typeof createLayerImportService>

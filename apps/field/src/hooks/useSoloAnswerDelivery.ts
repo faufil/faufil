@@ -3,15 +3,10 @@ import { AppState } from 'react-native'
 
 import { onConnectivityChange } from '../lib/connectivity'
 import { notificationProvider } from '../lib/notifications'
-import { SOLO_CHECK_IN_ACTION_ID } from '../lib/notifications/solo-outing'
 import type { NotificationData } from '../lib/notifications/types'
-import {
-	isSoloAnswerClaimed,
-	keepSoloAnswer,
-	onSoloAnswer,
-	onSoloClaimReleased,
-} from '../lib/solo-answer'
+import { isSoloAnswerClaimed, onSoloAnswer, onSoloClaimReleased } from '../lib/solo-answer'
 import { deliverSoloAnswer } from '../lib/solo-answer-delivery'
+import { keepSoloPress } from '../lib/solo-press'
 import { useTRPCClient } from '../lib/trpc'
 
 // Mounted above the Operation screens (RootNavigator), for the « Tout va bien »
@@ -21,8 +16,8 @@ export function SoloAnswerDelivery(): null {
 
 	useEffect(() => {
 		const onData = (data: NotificationData | undefined) => {
-			if (data?.action !== SOLO_CHECK_IN_ACTION_ID) return
-			if (!isSoloAnswerClaimed(data.operationId)) void keepSoloAnswer(data)
+			// The open Sortie takes its own; a press already seen is not kept a second time.
+			if (!isSoloAnswerClaimed(data?.operationId)) void keepSoloPress(data)
 		}
 		const deliver = () => void deliverSoloAnswer(trpcClient)
 		void notificationProvider.getInitialNotificationData('solo-answer-delivery').then(onData)

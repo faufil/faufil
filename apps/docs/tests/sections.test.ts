@@ -6,9 +6,9 @@ import { frontMatterField, pageFile } from '../src/page-meta'
 import { FEATURE_DIRS } from '../src/page-plans'
 import { SECTIONS as sections } from './menu-items'
 
-// Pages de rubrique. Les cinq rubriques de fonctions ont un bloc par page, écrit à la
-// main ; les trois autres montrent leurs pages en cartes, tirées du menu. Ainsi toute page
-// visible est accessible depuis l'accueil ou une page de rubrique.
+// Pages de rubrique : un bloc par page pour les cinq de fonctions, des cartes pour les autres,
+// sauf « Votre serveur », menant à l'accueil du guide, qui liste ses pages (« Le parcours »).
+const LISTS_PAGES = /<SectionPages \/>|^## (Le parcours|The path)/m
 
 /** L'adresse d'une page : son `slug`, sinon son id. */
 function pathOf(id: string): string {
@@ -21,7 +21,7 @@ const pageSource = (dir: string, id: string) => readFileSync(join(dir, `${id}.md
 
 describe('pages de rubrique', () => {
 	it.each(sections.map((s) => [s.label, s] as const))('%s a sa page', (_label, section) => {
-		expect(section.link?.id).toMatch(/^rubriques\//)
+		expect(section.link?.id).toMatch(/^rubriques\/|^auto-hebergement\/index$/)
 	})
 
 	const features = sections.filter((s) => {
@@ -50,7 +50,7 @@ describe('pages de rubrique', () => {
 		'%s montre ses pages en cartes',
 		(_label, section) => {
 			for (const dir of [FR_DIR, EN_DIR]) {
-				expect(pageSource(dir, section.link?.id ?? '')).toContain('<SectionPages />')
+				expect(pageSource(dir, section.link?.id ?? '')).toMatch(LISTS_PAGES)
 			}
 		},
 	)

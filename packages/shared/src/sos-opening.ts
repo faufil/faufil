@@ -1,5 +1,4 @@
-// Opening a SOS, shared by the crew member's own SOS
-// (`alert.raiseSos`) and the SOS the Coordination confirms from an SMS (`alert.confirmSmsSos`).
+// Opening a SOS: the crew's own (`alert.raiseSos`), the one confirmed from an SMS, the deposited one.
 // One SOS opens one Alerte: an attempt already known returns its Alerte, even closed, and
 // a Moyen with an active SOS returns that one. Two unique indexes hold it under a race.
 import {
@@ -105,6 +104,7 @@ export interface SosToOpen {
 	/** Who opens it: the crew member, or the Admin/Éditeur confirming an SMS. */
 	actorId: string
 	attemptKey: string | null
+	relayedRecordId?: string // A SOS deposited from a record
 	position: Pick<Alert, 'lastLat' | 'lastLon' | 'lastCapturedAt' | 'lastBatteryLevel'>
 	/** Says where the Pause ended, after « fin de la Pause par ». */
 	pauseEndedBy: string
@@ -126,6 +126,7 @@ export async function openSos(sos: SosToOpen): Promise<{ alert: Alert; created: 
 				userId: sos.userId,
 				cause: 'sos',
 				sosAttemptKey: sos.attemptKey,
+				relayedRecordId: sos.relayedRecordId ?? null,
 				...sos.position,
 			})
 			.onConflictDoNothing()
@@ -152,10 +153,12 @@ export async function openSos(sos: SosToOpen): Promise<{ alert: Alert; created: 
 			targetId: ended.asset.id,
 			targetLabel: ended.asset.name,
 			newStatusCode: ended.status.code ?? undefined,
+			relayedRecordId: sos.relayedRecordId,
 		})
 		emitAssetUpdated(ended.asset)
 	}
-	await logAlertEvent(alert, sos.actorId, 'ALERT_RAISED', await sos.describe(alert))
+	const raised = await sos.describe(alert)
+	await logAlertEvent(alert, sos.actorId, 'ALERT_RAISED', raised, sos.relayedRecordId)
 	emitAlertChanged(alert)
 	return { alert, created: true }
 }

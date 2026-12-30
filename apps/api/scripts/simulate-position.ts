@@ -2,7 +2,7 @@
 // standing in for the real App Terrain (not built yet — this session is scoped to
 // App PC + backend only, see the position-tracking plan). Requires
 // an existing user (email/password) who already has an active Assignment on the given
-// Operation, set up beforehand via the App PC UI.
+// Operation, set up and opened beforehand via the App PC UI (in preparation, none is kept).
 //
 // Usage:
 //   pnpm --filter @faufil/api simulate:position -- \
@@ -15,9 +15,9 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client'
 const API_URL = process.env.VITE_API_URL ?? 'http://localhost:3002'
 
 // The sign-in Origin header must be one the server trusts — Better Auth's
-// `trustedOrigins` is `NAVIS_WEB_ORIGIN` split on ',' (packages/db/src/auth.ts). Falls
+// `trustedOrigins` is `FAUFIL_WEB_ORIGIN` split on ',' (packages/db/src/auth.ts). Falls
 // back to the dev origin locally. Same first-entry rule as @faufil/shared's getWebOrigin.
-const WEB_ORIGIN = process.env.NAVIS_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
+const WEB_ORIGIN = process.env.FAUFIL_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
 
 function parseArgs(): Map<string, string> {
 	const args = new Map<string, string>()

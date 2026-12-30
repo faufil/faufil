@@ -1,7 +1,7 @@
 // Better Auth React client — cookie session, no token in JS storage.
 // `credentials: 'include'` is required in dev: the Vite dev server (VITE_API_URL's
 // origin) and apps/api run on different ports, so the session cookie is cross-origin
-// even though same-site (see apps/api's CORS/trustedOrigins config, NAVIS_WEB_ORIGIN).
+// even though same-site (see apps/api's CORS/trustedOrigins config, FAUFIL_WEB_ORIGIN).
 import { magicLinkClient, twoFactorClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 

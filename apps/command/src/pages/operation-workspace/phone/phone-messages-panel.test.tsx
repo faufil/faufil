@@ -186,7 +186,7 @@ describe('PhoneMessagesPanel', () => {
 
 	it('goes to the line on Entrée: only the button sends', async () => {
 		renderAt(`/operations/op-1/messages?fil=asset.${ASSET_ID}`)
-		const field = await screen.findByRole('textbox')
+		const field = await screen.findByRole('combobox')
 		fireEvent.keyDown(field, { key: 'Enter' })
 		expect(send).not.toHaveBeenCalled()
 		fireEvent.click(screen.getByRole('button', { name: /Envoyer/ }))

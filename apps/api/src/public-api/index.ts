@@ -1,9 +1,7 @@
-// `/v1`, the public API, for the Applications a person authorizes.
-//
-// Authenticated by `Authorization: Bearer <Application access token>` only: a cookie, an
-// instance key or a session token opens nothing here, and an Application token opens
-// nothing anywhere else. Errors are `{ code, message }`, never a stack. 120 calls a minute
-// per token. Unrelated to `/api/v1/position`, the location SDK's private contract.
+// `/v1`, the public API, for the Applications a person authorizes, and `/v1/readings`.
+// Authenticated by `Authorization: Bearer <Application access token>` only (a Connector key
+// for `/readings`): a cookie, an instance key or a session token opens nothing here, and an
+// Application token opens nothing anywhere else. Errors are `{ code, message }`, no stack.
 import { hashApplicationToken } from '@faufil/db'
 import { createRateLimiter } from '@faufil/shared'
 import { Hono } from 'hono'
@@ -18,6 +16,7 @@ import { countTrpcServerError, isTrpcServerFault } from '../navis-metrics-collec
 import { applicationOf, presentedToken } from './caller'
 import { publicApiDocument } from './document'
 import { importReason, uploadImport } from './layer-imports'
+import { READINGS_PATH, readingsBodyLimit, sendReadings } from './readings'
 import { publicRouter } from './router'
 
 export const PUBLIC_API_CALLS_PER_MINUTE = 120
@@ -54,10 +53,11 @@ publicApi.get('/openapi.json', (c) => {
 	return c.json(document)
 })
 
+// Before the 120 calls a minute per Application token: it has its own, per Connector key.
+publicApi.post(READINGS_PATH, readingsBodyLimit, sendReadings)
 publicApi.use('*', rateLimit)
 
-// A file, multipart, so outside tRPC. `bodyLimit` also counts a body sent without
-// a Content-Length.
+// A file, multipart, so outside tRPC. `bodyLimit` counts a body without Content-Length.
 publicApi.post(
 	'/operations/:id/layer-imports',
 	bodyLimit({

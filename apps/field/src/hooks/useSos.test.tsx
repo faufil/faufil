@@ -146,7 +146,7 @@ describe('useSos', () => {
 			attempts: 0,
 		} as const
 		await mount(makeOutbox({ entries: [entry] }), jest.fn())
-		expect(sos.view).toEqual({ kind: 'queued' })
+		expect(sos.view).toEqual({ kind: 'queued', attempts: 0 })
 	})
 
 	it('shows the standing SOS the server holds, then lifts it by id', async () => {

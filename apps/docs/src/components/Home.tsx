@@ -63,22 +63,4 @@ export function Shortcut(props: { to: string; icon?: string; children: ReactNode
 	)
 }
 
-/** Les deux parcours de « Pour démarrer », côte à côte. */
-export function Journeys({ children }: { children: ReactNode }): ReactNode {
-	return <div className="home-journeys">{children}</div>
-}
-
-type JourneyProps = { icon: string; title: string; to: string; children: ReactNode }
-
-/** Un parcours : son titre mène à Premiers pas, sa liste numérotée aux pages de chaque étape. */
-export function Journey({ icon, title, to, children }: JourneyProps): ReactNode {
-	return (
-		<section className="home-journey">
-			<h3 className="home-journey__title">
-				<Icon name={icon} />
-				<Link to={to}>{title}</Link>
-			</h3>
-			{children}
-		</section>
-	)
-}
+export { Journey, Journeys } from './Journeys'

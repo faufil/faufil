@@ -42,13 +42,13 @@ import {
 const API_URL = process.env.VITE_API_URL ?? 'http://localhost:3002'
 
 // The sign-in Origin header must be one the server trusts — Better Auth's
-// `trustedOrigins` is `NAVIS_WEB_ORIGIN` split on ',' (packages/db/src/auth.ts).
-// Deployed, this daemon's pod inherits `NAVIS_WEB_ORIGIN` from navis-config, so this
+// `trustedOrigins` is `FAUFIL_WEB_ORIGIN` split on ',' (packages/db/src/auth.ts).
+// Deployed, this daemon's pod inherits `FAUFIL_WEB_ORIGIN` from navis-config, so this
 // resolves to the App PC origin (e.g. https://faufil.app) and sign-in is accepted;
 // locally it falls back to the dev origin. Same first-entry rule as @faufil/shared's
 // getWebOrigin, inlined rather than imported to keep this script decoupled from server
 // code (@faufil/shared is type-only here).
-const WEB_ORIGIN = process.env.NAVIS_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
+const WEB_ORIGIN = process.env.FAUFIL_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
 
 function parseArgs(): Map<string, string> {
 	const args = new Map<string, string>()

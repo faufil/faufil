@@ -2,6 +2,7 @@
 // position acceptée, pour une personne mesurée.
 import { assets, auth, db, eq, phoneMeasures, pool, positions, sessions } from '@faufil/db'
 import { type Context, appRouter, createCallerFactory, mqttClient } from '@faufil/shared'
+import { openOperationAs } from '@faufil/shared/src/testing/opened-operation'
 import type { Session, User } from 'better-auth'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,6 +45,7 @@ async function assignedOperation() {
 		owningOrganizationId: organization.id,
 		type: 'REAL',
 	})
+	await openOperationAs(ctx, operation.id) // an Operation in preparation keeps no position
 	const statuses = await caller.assetStatus.list({ operationId: operation.id })
 	const active = statuses.find((s) => s.code === 'active')
 	const unavailable = statuses.find((s) => s.code === 'unavailable')

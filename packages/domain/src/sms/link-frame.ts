@@ -21,7 +21,7 @@ export type SmsLinkKind = 's' | 'p'
 
 export type SmsLinkError = 'notALink' | 'corrupt' | 'unknownVersion'
 
-const SHORT_ID_BYTES = 4
+const SHORT_ID_BYTES = 4 // A status takes 2 (record-flags.ts): `resolveSmsShortId` reads the length.
 
 /** First bytes (4 by default) of the SHA-256 of an id: a link carries no full id and no name. */
 export function smsShortId(id: string, length = SHORT_ID_BYTES): Uint8Array {
@@ -35,7 +35,9 @@ export function resolveSmsShortId(
 	shortId: Uint8Array,
 	candidateIds: readonly string[],
 ): ShortIdMatch {
-	const matches = [...new Set(candidateIds)].filter((id) => bytesEqual(smsShortId(id), shortId))
+	const matches = [...new Set(candidateIds)].filter((id) =>
+		bytesEqual(smsShortId(id, shortId.length), shortId),
+	)
 	if (matches.length === 1 && matches[0] !== undefined) return { ok: true, id: matches[0] }
 	return { ok: false, reason: matches.length === 0 ? 'unknown' : 'ambiguous' }
 }

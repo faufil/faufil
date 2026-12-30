@@ -1,12 +1,9 @@
-// The wizard's own parsing logic, pure and DOM-free so it's
-// unit-testable here: given an already-parsed GeoJSON FeatureCollection (KML is
-// converted to GeoJSON client-side first, via `@tmcw/togeojson` + the browser's
-// own `DOMParser` — neither available in this package, see
-// apps/command/src/lib/import-file.ts for that glue), split its features by
-// geometry kind, resolve each one's display name, and list the point features'
-// candidate attributes for the wizard's attribute→POI Type mapping step (design
-// 3d). The server never sees the source file — only the result of this pass,
-// already resolved to POI/Zone candidates (see `import-batch.ts`).
+// The lot wizard's own sorting, pure and DOM-free so it's unit-testable here: given
+// the GeoJSON FeatureCollection the server read from a source (WGS84, multi-part
+// geometries already split, `properties.name` set), split its features by geometry
+// kind, resolve each one's display name, and list the point features' candidate
+// attributes for the attribute→POI Type mapping step (design 3d). What leaves for
+// `importBatch.create` is only the resulting POI/Zone candidates (see `import-batch.ts`).
 
 // A minimal GeoJSON shape — just enough of the spec this parsing needs, not a
 // full RFC 7946 type (same "minimal shape check" precedent as

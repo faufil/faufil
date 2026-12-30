@@ -15,8 +15,12 @@
     "message": "Privacy",
     "description": "The label of footer link with label=Confidentialité linking to /ressources/securite-confidentialite"
   },
-  "link.item.label.Notes de version": {
-    "message": "Release notes",
-    "description": "The label of footer link with label=Notes de version linking to /ressources/notes-de-version"
+  "link.item.label.Nouveautés": {
+    "message": "What's new",
+    "description": "The label of footer link with label=Nouveautés linking to /ressources/nouveautes"
+  },
+  "link.item.label.Code source": {
+    "message": "Source code",
+    "description": "The label of footer link with label=Code source linking to https://github.com/faufil/faufil"
   }
 }

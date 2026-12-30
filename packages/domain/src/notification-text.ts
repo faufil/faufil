@@ -1,9 +1,8 @@
 import type { AlertCause } from './alert'
 import { isUrgentMessage } from './notification-keys'
 
-// The text a push is shown with, as a stem: `push.<stem>.title` and
-// `.body`, in the App Terrain's i18n and in the iPhone's Localizable.strings (read by iOS
-// itself when the app is closed). One rule for the server's loc-keys and the phone's own text.
+// The text a push is shown with, as a stem: `push.<stem>.title` and `.body`, in the App
+// Terrain's i18n and the iPhone's Localizable.strings (read by iOS when the app is closed).
 export interface NotificationTextSource {
 	code: string
 	level: string
@@ -25,6 +24,7 @@ const STEM_BY_CODE: Record<string, string> = {
 	ALERT_ESCALATED: 'alert',
 	MESSAGE_SENT: 'message',
 	SOS_LIFTED: 'sosLifted',
+	OPERATION_OPENED: 'operationOpened',
 }
 
 // The end of an Alerte says « SOS » for an SOS, « Alerte » for any other cause.

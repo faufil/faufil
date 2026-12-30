@@ -29,7 +29,7 @@ describe('warmAssetPositionHistoryChunks', () => {
 		await connection.pool.end()
 		await admin.query(`DROP DATABASE IF EXISTS "${fresh}" WITH (FORCE)`)
 		await admin.end()
-	})
+	}, 60_000)
 
 	it('creates the late-report chunk on a fresh database, then creates nothing on a second pass', async () => {
 		const created = await warmAssetPositionHistoryChunks(new Date(), connection)

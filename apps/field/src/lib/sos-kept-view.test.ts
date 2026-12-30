@@ -31,7 +31,7 @@ describe('resolveKeptSosView', () => {
 	})
 
 	it('says queued for a new press still waiting, rather than the kept one', () => {
-		expect(resolveKeptSosView(undefined, [queued], OP, own)).toEqual({ kind: 'queued' })
+		expect(resolveKeptSosView(undefined, [queued], OP, own)).toMatchObject({ kind: 'queued' })
 	})
 
 	it("ignores another Operation's kept SOS, and is none with nothing kept", () => {

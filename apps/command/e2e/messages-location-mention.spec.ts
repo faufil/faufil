@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
+import { openOperation } from './open-operation'
 import {
 	assignCurrentUserToAsset,
 	reportPosition,
@@ -113,6 +114,7 @@ for (const mode of MODES) {
 		const operationId = page.url().match(/operations\/([0-9a-f-]{36})/)?.[1] as string
 		expect(operationId).toBeTruthy()
 		await assignCurrentUserToAsset(page, assetName)
+		openOperation(operationId)
 		await reportPosition(page, operationId, { lat: 48.8566, lon: 2.3522, accuracy: 8 })
 		await seedMessages(page, operationId, assetName, poiName)
 

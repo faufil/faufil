@@ -53,7 +53,7 @@ spec:
                 # UPTIME_PUSH_CPU, UPTIME_PUSH_NETWORK and UPTIME_PUSH_RAID included,
                 # in navis-secrets). navis-raid reads /proc/mdstat, which
                 # the kernel does not namespace: no mount, no privilege (a test checks it),
-                # NAVIS_NETWORK_CAPACITY_MBPS (navis-network, navis-config: unset
+                # FAUFIL_NETWORK_CAPACITY_MBPS (navis-network, navis-config: unset
                 # and the check is skipped, the log says so), FEEDBACK_NOTIFY_EMAIL is in navis-config not here (reused as
                 # the reciprocity alert's operator address, see reciprocity.ts).
                 - secretRef:

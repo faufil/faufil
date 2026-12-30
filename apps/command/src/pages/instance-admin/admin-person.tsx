@@ -1,9 +1,7 @@
-import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AgentAvatar } from '@/components/agent-avatar'
-import { OrganizationAvatar } from '@/components/organization-avatar'
 import { PersonAvatar, type PersonAvatarSize } from '@/components/person-avatar'
 import type { RouterOutputs } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
@@ -115,42 +113,5 @@ export function RegistryActor({
 			image={row.actorImage}
 			isAgent={row.actorIsAgent}
 		/>
-	)
-}
-
-type UserRow = RouterOutputs['instanceAdmin']['listUsers']['rows'][number]
-
-// The « Organisations » column of the Utilisateurs list: each one, with its logo and a link to
-// its fiche, when there are one or two; the count from three.
-export function UserOrganizations({
-	user,
-}: {
-	user: Pick<UserRow, 'organizationCount' | 'organizations'>
-}) {
-	const { t } = useTranslation()
-	if (user.organizationCount === 0) {
-		return <span className="text-muted-foreground">{t('instanceAdmin.users.noOrganization')}</span>
-	}
-	if (user.organizations.length === 0) {
-		return <span className="tabular-nums">{user.organizationCount}</span>
-	}
-	return (
-		<ul className="flex max-w-56 flex-col gap-1">
-			{user.organizations.map((organization) => (
-				<li key={organization.id} className="flex min-w-0 items-center gap-2">
-					<span aria-hidden className="flex shrink-0">
-						<OrganizationAvatar tag={organization.tag} logoUrl={organization.logoUrl} size="sm" />
-					</span>
-					<Link
-						to="/instance-admin/organizations/$organizationId"
-						params={{ organizationId: organization.id }}
-						title={organization.name}
-						className="truncate text-foreground hover:underline"
-					>
-						{organization.name}
-					</Link>
-				</li>
-			))}
-		</ul>
 	)
 }

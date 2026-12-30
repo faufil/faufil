@@ -102,7 +102,8 @@ orgInvite.post('/:id/accept', async (c) => {
 			action: 'organizationProvisioningInvite.consumed',
 			targetType: 'organizationProvisioningInvite',
 			targetId: invite.id,
-			description: `Organisation « ${organizationName} » créée via lien d'invitation (${invite.email}).`,
+			// Sans l'adresse pour un essai : la demande est supprimée à 180 jours, le Registre jamais.
+			description: `Organisation « ${organizationName} » créée via lien d'invitation (${isTrial ? 'Tier TRIAL' : invite.email}).`,
 			// The consent given on the claim page, kept without a new column.
 			metadata: isTrial ? { trialConsent: true } : null,
 		})

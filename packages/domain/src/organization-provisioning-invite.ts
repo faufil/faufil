@@ -5,11 +5,9 @@ import { organizationTierSchema } from './organization'
 
 export { organizationTagBase, organizationTagCandidate } from './organization-tag'
 
-// The self-service replacement for `provision:org`: a single-use,
-// expiring token carrying the Tier. The tester gives their Organization's name,
-// their name and password (the tag is derived), and lands ADMIN of a new
-// Organization, never Instance Manager; the token, not the client, carries the
-// Tier.
+// The self-service replacement for `provision:org`: a single-use, expiring token carrying the
+// Tier. The tester gives their Organization's name, their name and password (the tag is
+// derived), and lands ADMIN of a new Organization, never Instance Manager.
 
 // The four states of the "état calculé (en attente / consommée / expirée /
 // révoquée)" — deliberately NOT a DB column: it's derived from `usedAt`/`revokedAt`/`expiresAt` at
@@ -48,9 +46,10 @@ export const organizationProvisioningInviteSchema = z.object({
 	organizationId: z.string().uuid().nullable(),
 	createdBy: z.string().nullable(),
 	createdByEmail: z.string().nullable(),
-	// « Créée par » and « Organisation : … » in the Invitations list.
-	createdByName: z.string().nullable(),
+	createdByName: z.string().nullable(), // « Envoyée par », and below the Organization created
 	organizationName: z.string().nullable(),
+	organizationTag: z.string().nullable(),
+	organizationLogoUrl: z.string().nullable(),
 	status: organizationProvisioningInviteStatusSchema,
 	createdAt: z.date(),
 	updatedAt: z.date(),

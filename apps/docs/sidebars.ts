@@ -1,9 +1,10 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs'
+import { yourServer } from './src/self-hosting-guide'
 import { page, section } from './src/sidebar-items'
 
-// Menu écrit à la main, en neuf rubriques. Une page visible y figure,
-// sauf les deux présentations (`/app-terrain`, `/app-coordination`), qui gardent le menu par
-// `displayed_sidebar`.
+// Menu écrit à la main, en dix rubriques. Toute page visible y est,
+// sauf `/app-terrain` et `/app-coordination`, qui gardent leur menu par `displayed_sidebar`.
+// « Votre serveur » ne s'affiche qu'en mode Auto-hébergement (src/self-hosting-guide.ts).
 
 const sidebars: SidebarsConfig = {
 	main: [
@@ -16,6 +17,7 @@ const sidebars: SidebarsConfig = {
 			page('app-terrain/suivi-position'),
 			page('app-terrain/utilisation', "Utiliser l'App Terrain"),
 		]),
+		yourServer,
 		section('Sécurité', 'securite', [
 			page('securite/sos'),
 			page('securite/partir-en-solo'),
@@ -48,8 +50,8 @@ const sidebars: SidebarsConfig = {
 		section('Administrer', 'administrer', [
 			page('app-coordination/connexion', "Se connecter à l'App Coordination"),
 			page('app-coordination/administration', 'Organisations et opérations'),
-			page('app-coordination/administration-instance'),
 			page('app-coordination/balises'),
+			page('app-coordination/trackers-compatibles'),
 			page('app-coordination/agents'),
 			page('app-coordination/applications-autorisees'),
 		]),
@@ -68,7 +70,7 @@ const sidebars: SidebarsConfig = {
 			page('ressources/faq', 'Questions fréquentes'),
 			page('concepts/vocabulaire', 'Vocabulaire'),
 			page('ressources/securite-confidentialite'),
-			page('ressources/notes-de-version', 'Notes de version'),
+			page('ressources/nouveautes'),
 		]),
 	],
 }

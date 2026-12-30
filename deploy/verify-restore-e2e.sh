@@ -2,16 +2,16 @@
 # End-to-end check of a restart on a new server, with the real deploy/compose.yml
 # and a local restic repository:
 #   1. an instance with an account and a profile photo;
-#   2. `./deploy/navis backup`: the dump and the uploaded files go to the restic repository;
+#   2. `./deploy/faufil backup`: the dump and the uploaded files go to the restic repository;
 #   3. a cut backup is refused: error, database in service untouched, services back up;
 #   4. every volume of the instance is deleted (database, files, local backups);
-#   5. `./deploy/navis fetch` lists the copies and brings back the latest one;
-#   6. `./deploy/navis restore` puts back the database and the files, and keeps the database
-#      it replaced under the name navis_before_restore;
+#   5. `./deploy/faufil fetch` lists the copies and brings back the latest one;
+#   6. `./deploy/faufil restore` puts back the database and the files, and keeps the database
+#      it replaced under the name faufil_before_restore;
 #   7. the account signs in again and its photo is served, byte for byte; the hypertables
 #      (positions) are the same as before.
 #
-# Isolated like deploy/verify-e2e.sh: `navis-verify-restore` Compose project, temporary
+# Isolated like deploy/verify-e2e.sh: `faufil-verify-restore` Compose project, temporary
 # environment file, ports 18080/18443. The restic repository is a Docker volume outside
 # the project, so that deleting the instance's volumes leaves it, as an external storage
 # would. Cleans up on exit.
@@ -20,14 +20,14 @@
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT="navis-verify-restore"
+PROJECT="faufil-verify-restore"
 RESTIC_VOLUME="$PROJECT-restic"
-HTTP_PORT="${NAVIS_VERIFY_HTTP_PORT:-18080}"
-HTTPS_PORT="${NAVIS_VERIFY_HTTPS_PORT:-18443}"
+HTTP_PORT="${FAUFIL_VERIFY_HTTP_PORT:-18080}"
+HTTPS_PORT="${FAUFIL_VERIFY_HTTPS_PORT:-18443}"
 WORK="$(mktemp -d)"
 
-export NAVIS_PROJECT="$PROJECT" NAVIS_ENV_FILE="$WORK/.env" NAVIS_COMPOSE_OVERRIDE="$WORK/override.yml" NAVIS_YES=1
-navis() { "$DEPLOY_DIR/navis" "$@"; }
+export FAUFIL_PROJECT="$PROJECT" FAUFIL_ENV_FILE="$WORK/.env" FAUFIL_COMPOSE_OVERRIDE="$WORK/override.yml" FAUFIL_YES=1
+faufil() { "$DEPLOY_DIR/faufil" "$@"; }
 compose() {
 	docker compose --project-name "$PROJECT" --env-file "$WORK/.env" \
 		-f "$DEPLOY_DIR/compose.yml" -f "$WORK/override.yml" "$@"
@@ -50,8 +50,8 @@ trap cleanup EXIT
 secret() { openssl rand -hex 16; }
 setup_token="$(secret)"
 cat >"$WORK/.env" <<EOF
-NAVIS_SETUP_TOKEN=$setup_token
-NAVIS_DOMAIN=localhost
+FAUFIL_SETUP_TOKEN=$setup_token
+FAUFIL_DOMAIN=localhost
 ACME_EMAIL=verify@localhost
 SMTP_HOST=localhost
 SMTP_PORT=587
@@ -92,7 +92,7 @@ sign_in() {
 		-d "{\"email\":\"$email\",\"password\":\"$password\"}" "$api/api/auth/sign-in/email"
 }
 photo_sum() { curl_app api -f -b "$WORK/cookies" "$api$1" | shasum -a 256 | cut -d' ' -f1; }
-sql() { compose exec -T postgres psql -U navis -d "${2:-navis}" -tAX -v ON_ERROR_STOP=1 -c "$1"; }
+sql() { compose exec -T postgres psql -U faufil -d "${2:-faufil}" -tAX -v ON_ERROR_STOP=1 -c "$1"; }
 # Hypertables with their row count: restored without timescaledb_pre_restore(), they would
 # come back as plain tables.
 hypertables() {
@@ -120,20 +120,20 @@ echo "photo $path, sha256 $before"
 echo "==> 2. Sauvegarde, copie externe comprise"
 tables_before="$(hypertables)"
 case "$tables_before" in *positions*) ;; *) echo "Pas d'hypertable positions : $tables_before" >&2; exit 1 ;; esac
-navis backup
+faufil backup
 
 echo "==> 3. Sauvegarde coupée en route : refusée, la base en service ne change pas"
-listed="$(navis backup --list)"
+listed="$(faufil backup --list)"
 dump="$(head -1 <<<"$listed" | cut -d' ' -f1)"
-cut_name="navis-20000101T000000Z.dump"
+cut_name="faufil-20000101T000000Z.dump"
 compose run --rm -T --no-deps --entrypoint sh backup -c \
 	"head -c \$((\$(wc -c </backups/$dump) / 2)) /backups/$dump >/backups/$cut_name"
-if navis restore "$cut_name"; then echo "Une sauvegarde coupée a été restaurée." >&2; exit 1; fi
+if faufil restore "$cut_name"; then echo "Une sauvegarde coupée a été restaurée." >&2; exit 1; fi
 compose run --rm -T --no-deps --entrypoint rm backup -f "/backups/$cut_name"
 running="$(compose ps --status running --services)"
 grep -qx api <<<"$running" || { echo "L'API n'a pas été relancée après l'échec : $running" >&2; exit 1; }
-[ -z "$(sql "SELECT 1 FROM pg_database WHERE datname = 'navis_restore';")" ] \
-	|| { echo "La base navis_restore est restée après l'échec." >&2; exit 1; }
+[ -z "$(sql "SELECT 1 FROM pg_database WHERE datname = 'faufil_restore';")" ] \
+	|| { echo "La base faufil_restore est restée après l'échec." >&2; exit 1; }
 up
 sign_in
 [ "$(photo_sum "$path")" = "$before" ] || { echo "La photo a changé après l'échec." >&2; exit 1; }
@@ -146,19 +146,19 @@ if docker volume ls --format '{{.Name}}' | grep -q "^${PROJECT}_"; then
 fi
 
 echo "==> 5. Copies externes, puis rapatriement de la dernière"
-navis fetch
-navis fetch latest
-listed="$(navis backup --list)"
+faufil fetch
+faufil fetch latest
+listed="$(faufil backup --list)"
 echo "$listed"
 name="$(grep '  avec fichiers$' <<<"$listed" | head -1 | cut -d' ' -f1)"
 [ -n "$name" ] || { echo "Aucune sauvegarde rapatriée avec ses fichiers." >&2; exit 1; }
 
 echo "==> 6. Restauration de $name, base et fichiers"
-navis restore "$name"
+faufil restore "$name"
 up
 # The database created empty on the new server is the one replaced: it stays, by its new name.
-[ "$(sql "SELECT 1 FROM pg_database WHERE datname = 'navis_before_restore';")" = 1 ] \
-	|| { echo "La base remplacée n'a pas été gardée sous le nom navis_before_restore." >&2; exit 1; }
+[ "$(sql "SELECT 1 FROM pg_database WHERE datname = 'faufil_before_restore';")" = 1 ] \
+	|| { echo "La base remplacée n'a pas été gardée sous le nom faufil_before_restore." >&2; exit 1; }
 tables_after="$(hypertables)"
 [ "$tables_before" = "$tables_after" ] \
 	|| { echo "Hypertables différentes : $tables_before puis $tables_after" >&2; exit 1; }

@@ -10,6 +10,7 @@ import { iosBadgeAttachment } from './ios-badge-attachment'
 import type { MissionNotificationPayload, MissionNotificationView } from './mission-notification'
 import { MISSION_NOTIFICATION_ID, shouldRedisplayMissionNotification } from './mission-notification'
 import { type BadgeHint, badgeFor } from './notification-badge'
+import type { NotificationButton } from './notification-buttons'
 import { NOTIFICATION_EXPIRY_MS, expiresOnItsOwn } from './notification-expiry'
 import { notifyKitProvider } from './notify-kit-provider'
 import type {
@@ -98,6 +99,7 @@ export async function ensureFamilyNotificationChannels(t: Translate): Promise<vo
 		...NEXT_POINT_CHANNEL,
 		name: t('field.notifications.channels.nextPoint'),
 	})
+	await notificationProvider.registerCategories(t)
 	await notificationProvider.ensureCriticalChannels({
 		sos: channelName(t, 'sos'),
 		urgent: channelName(t, 'urgent'),
@@ -129,6 +131,9 @@ export interface FamilyNotification {
 	nextPoint?: boolean
 	// The late text of a notification already shown: replaces it without ringing.
 	silentUpdate?: boolean
+	// The buttons (Android) and the category that shows them (iPhone). None on an Information.
+	buttons?: readonly NotificationButton[]
+	category?: string
 }
 
 // A notification on its family's channel, with its badge. SOS and Urgent ring through
@@ -150,6 +155,8 @@ export async function displayFamilyNotification(notification: FamilyNotification
 		...(expiresOnItsOwn(data) ? { timeoutAfterMs: NOTIFICATION_EXPIRY_MS } : {}),
 		...(nextPoint ? { iosSound: NEXT_POINT_SOUND_FILE } : {}),
 		silentUpdate: notification.silentUpdate,
+		buttons: notification.buttons,
+		category: notification.buttons?.length ? notification.category : undefined,
 	})
 }
 
@@ -178,6 +185,12 @@ export async function updateMissionNotification(
 	view: MissionNotificationView,
 	t: Translate,
 	language: string,
+	// On the way, the buttons of the trip and the Operation they act in.
+	extra: {
+		buttons?: readonly NotificationButton[]
+		category?: string
+		data?: NotificationData
+	} = {},
 ): Promise<void> {
 	// No active Assignment — nothing to show. The single place this teardown
 	// decision lives (both call sites just render whatever the pure builder
@@ -266,13 +279,15 @@ export async function updateMissionNotification(
 		progress:
 			payload.progressPercent !== null ? { max: 100, current: payload.progressPercent } : undefined,
 		timestampMs: payload.lastReportedAtMs ?? undefined,
-		data: { target: payload.target },
+		data: { ...extra.data, target: payload.target },
+		buttons: extra.buttons,
+		category: extra.category,
 	})
 }
 
-export async function cancelMissionNotification(): Promise<void> {
+export async function cancelMissionNotification(): Promise<boolean> {
 	// Forget what was on screen, so the notification is rebuilt from scratch the
 	// next time tracking starts rather than being skipped as "already displayed".
 	lastDisplayedPayload = null
-	await notificationProvider.cancelNotification(MISSION_NOTIFICATION_ID)
+	return notificationProvider.cancelNotification(MISSION_NOTIFICATION_ID)
 }

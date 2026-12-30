@@ -5,6 +5,7 @@
 export const GDAL_INPUT_DRIVER: Record<string, string> = {
 	geojson: 'GeoJSON',
 	kml: 'KML',
+	gpx: 'GPX',
 	geopackage: 'GPKG',
 	shapefile: 'ESRI Shapefile',
 	overpass: 'OSM',
@@ -25,4 +26,11 @@ export function inputArgs(format: string, path: string): string[] {
 	const source = format === 'shapefile' ? `/vsizip/${path}` : path
 	const options = format === 'gml' ? ['-oo', 'DOWNLOAD_SCHEMA=NO'] : []
 	return driver ? ['-if', driver, ...options, source] : [...options, source]
+}
+
+// The attributes a conversion keeps, when not all of them. A GPX keeps the name and the
+// description of each object: its times of passage tell when someone went out, and the
+// Calque is seen by the whole Operation.
+export function selectArgs(format: string): string[] {
+	return format === 'gpx' ? ['-select', 'name,desc'] : []
 }

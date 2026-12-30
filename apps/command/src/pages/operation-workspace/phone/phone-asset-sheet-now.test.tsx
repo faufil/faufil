@@ -173,7 +173,7 @@ describe('« Maintenant » on a phone (maquette 2557 capture 03)', () => {
 			{ crew: [] },
 			{ actions: { assignPerson: (trigger) => <div data-testid="picker">{trigger}</div> } },
 		)
-		expect(screen.getByText('Personne à bord')).toBeTruthy()
+		expect(screen.getByText('Sans utilisateur')).toBeTruthy()
 		const picker = screen.getByTestId('picker')
 		expect(within(picker).getByRole('button', { name: 'Affecter une personne' })).toBeTruthy()
 	})

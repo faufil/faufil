@@ -1,6 +1,6 @@
 // The first-run `/setup` wizard is public, so on a fresh self-hosted instance the
 // first visitor would become Admin and Instance Manager. The wizard now asks for a token
-// that only someone with access to the server knows: `NAVIS_SETUP_TOKEN`, or, when that is
+// that only someone with access to the server knows: `FAUFIL_SETUP_TOKEN`, or, when that is
 // empty, a random token generated once per API process and printed in its log.
 //
 // One API process holds one generated token. Several replicas would each print their own,

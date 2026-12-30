@@ -1,10 +1,10 @@
 import type { IconNode } from './lucide'
-import { PILOTAGE_ICONS } from './lucide-pilotage'
+import { MEASURE_MENU_ICONS } from './lucide-mesurer-menus'
 
 // Icônes de la page Mesurer, copiées de Lucide 1.95.0, réunies dans `ICONS` (`lucide.ts`)
 // par `lucide-pages.ts`.
 export const MEASURE_ICONS: Record<string, IconNode> = {
-	...PILOTAGE_ICONS,
+	...MEASURE_MENU_ICONS,
 	table: [
 		['path', { d: 'M12 3v18' }],
 		['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],

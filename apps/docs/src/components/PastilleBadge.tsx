@@ -27,6 +27,7 @@ export function PastilleBadge({ value, className, hidden }: BadgeProps): ReactNo
 	return (
 		<span
 			className={clsx('doc-pastille', `doc-pastille--${pastille.tone}`, className)}
+			data-pastille={pastille.id}
 			aria-hidden={hidden || undefined}
 		>
 			<Icon name={pastille.icon} />
@@ -66,7 +67,7 @@ export function PastilleNotes({ values }: { values: string[] }): ReactNode {
 		.map((value) => {
 			const pastille = PASTILLES[value]
 			return (
-				<p key={value} className="doc-pastille-note">
+				<p key={value} className="doc-pastille-note" data-pastille={pastille.id}>
 					{translate({ id: `faufil.pastille.${pastille.id}.note`, message: pastille.note ?? '' })}
 				</p>
 			)

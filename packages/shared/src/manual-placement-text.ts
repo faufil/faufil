@@ -16,6 +16,7 @@ export interface ManualPlacement {
 	capturedAt: Date
 	/** False when the point was older than the Moyen's and moved nothing. */
 	current: boolean
+	received?: string // « reçue par balise », for a deposited record
 }
 
 export function describeManualPlacement(assetName: string, placement: ManualPlacement): string {
@@ -26,5 +27,5 @@ export function describeManualPlacement(assetName: string, placement: ManualPlac
 	const history = placement.current
 		? ''
 		: ", plus ancienne que sa position actuelle : ajoutée à l'historique seulement"
-	return `${assetName} : position ${SOURCE_TEXT[placement.source]}, relevée à ${time}${history}.`
+	return `${assetName} : position ${placement.received ?? SOURCE_TEXT[placement.source]}, relevée à ${time}${history}.`
 }

@@ -20,6 +20,7 @@ import {
 } from '@faufil/db'
 import { INSTANTANEOUS_FRAME_MAX_LAG_SECONDS } from '@faufil/domain'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	addOrganizationMember,
 	createCaller,
@@ -146,10 +147,8 @@ describe('instanceAdmin.listTrackerFreshness (cross-Operation Tracker freshness)
 		orgId: string,
 		opts: { activate?: boolean; receivedOffsetSeconds?: number | null; endAssignment?: boolean },
 	) {
-		const { operation, asset } = await createOperationWithAssetAs(ctx, orgId)
-		if (opts.activate !== false) {
-			await createCaller(ctx).operation.update({ id: operation.id, status: 'ACTIVE' })
-		}
+		const create = opts.activate === false ? createOperationWithAssetAs : openedOperationWithAssetAs
+		const { operation, asset } = await create(ctx, orgId)
 		const assignment = await createCaller(ctx).assignment.assign({
 			operationId: operation.id,
 			userId,
@@ -271,7 +270,7 @@ describe('instanceAdmin.listTrackerFreshness (cross-Operation Tracker freshness)
 	// this pins down that a frame older than that window reads exactly like "never
 	// reported" (both are `silent`), rather than silently reappearing once bounded.
 	it('a frame older than the freshness lookback window reads as silent, same as never having reported', async () => {
-		vi.stubEnv('NAVIS_TRACKER_FRESHNESS_LOOKBACK_SECONDS', '5')
+		vi.stubEnv('FAUFIL_TRACKER_FRESHNESS_LOOKBACK_SECONDS', '5')
 		try {
 			const { userId, ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
@@ -497,7 +496,7 @@ describe('instanceAdmin.listTrackerFrames (raw frame drill-down + audit)', () =>
 		frames: { capturedOffsetSeconds: number; lagSeconds?: number }[],
 		opts: { activate?: boolean } = {},
 	) {
-		const { operation, asset } = await createOperationWithAssetAs(ctx, orgId)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, orgId)
 		if (opts.activate) {
 			await createCaller(ctx).operation.update({ id: operation.id, status: 'ACTIVE' })
 		}
@@ -941,7 +940,7 @@ describe('instanceAdmin.purgeAllPositionHistory (manual, instance-wide purge)', 
 	async function seedPositionHistory() {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 		await insertAndPublishPosition({
@@ -1199,7 +1198,7 @@ describe('instanceAdmin.getUser (the detail record, audited once per opening)', 
 		// operation.create/organization.create both make their caller ADMIN of
 		// what they just created (existing precedent throughout this suite).
 		const ownOrg = await createOrganizationAs(targetCtx)
-		const { operation } = await createOperationWithAssetAs(targetCtx, ownOrg.id)
+		const { operation } = await openedOperationWithAssetAs(targetCtx, ownOrg.id)
 
 		const { ctx: otherCreatorCtx } = await signUpAndAuthenticate()
 		const otherOrg = await createOrganizationAs(otherCreatorCtx)
@@ -1320,7 +1319,7 @@ describe('instanceAdmin.getOperation (Operation detail record, structural, unaud
 		const { ctx: strangerCtx } = await signUpAndAuthenticate()
 		const { ctx: creatorCtx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(creatorCtx)
-		const { operation } = await createOperationWithAssetAs(creatorCtx, org.id)
+		const { operation } = await openedOperationWithAssetAs(creatorCtx, org.id)
 
 		await expect(
 			createCaller(strangerCtx).instanceAdmin.getOperation({ operationId: operation.id }),
@@ -1332,7 +1331,7 @@ describe('instanceAdmin.getOperation (Operation detail record, structural, unaud
 		await db.insert(instanceManagers).values({ userId: managerId })
 		const { ctx: creatorCtx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(creatorCtx)
-		const { operation } = await createOperationWithAssetAs(creatorCtx, org.id)
+		const { operation } = await openedOperationWithAssetAs(creatorCtx, org.id)
 
 		await createCaller(managerCtx).instanceAdmin.getOperation({ operationId: operation.id })
 

@@ -16,9 +16,9 @@ export function resolveKeptSosView(
 ): SosView {
 	const view = resolveSosView(activeAlerts, entries, operationId)
 	if (activeAlerts || view.kind === 'queued' || own?.operationId !== operationId) return view
-	return own.acknowledged
-		? { kind: 'acknowledged', alertId: own.alertId, unconfirmed: true }
-		: { kind: 'sent', alertId: own.alertId, unconfirmed: true }
+	const { alertId, receivedAt, by } = own
+	const receipt = { alertId, unconfirmed: true as const, receivedAt, by }
+	return own.acknowledged ? { kind: 'acknowledged', ...receipt } : { kind: 'sent', ...receipt }
 }
 
 // What the banner adds under the state: the lift that failed, else that the SOS shown was

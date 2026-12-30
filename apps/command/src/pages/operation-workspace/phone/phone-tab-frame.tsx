@@ -38,6 +38,8 @@ export function PhoneTabFrame({
 			ref={frameRef}
 			className={tabFrameClass(layout, segment)}
 			style={isSheet ? { height: SHEET_CSS_HEIGHT[sheetHeight] } : undefined}
+			// « Mesurer »'s panel covers it (phone-measure-sheet.tsx): the tab stays mounted, out of reach.
+			inert={isSheet && sheet.measureOpen}
 			{...(isSheet ? drag : {})}
 		>
 			{isSheet && (
@@ -48,7 +50,7 @@ export function PhoneTabFrame({
 	)
 }
 
-function SheetHandle({ height, onClick }: { height: SheetHeight; onClick: () => void }) {
+export function SheetHandle({ height, onClick }: { height: SheetHeight; onClick: () => void }) {
 	const { t } = useTranslation()
 	return (
 		<div data-sheet-handle className="flex-none!">

@@ -90,7 +90,7 @@ export function PhoneReplay({ person, phoneTitle, device, interval }: Props) {
 			</nav>
 			<header className="flex flex-wrap items-end justify-between gap-3">
 				<div className="flex flex-col gap-1">
-					<h2 className="text-2xl font-semibold">{t(`${key}.title`, { day })}</h2>
+					<h1 className="font-heading text-2xl font-semibold">{t(`${key}.title`, { day })}</h1>
 					<p className="text-sm text-muted-foreground">
 						{[timesLine(t, i18n.language, points), device].filter(Boolean).join(' · ')}
 					</p>

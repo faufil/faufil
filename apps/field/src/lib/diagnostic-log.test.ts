@@ -25,6 +25,7 @@ const mockedStorage = AsyncStorage as unknown as {
 }
 
 import {
+	MAX_DIAGNOSTIC_LOG_ENTRIES,
 	__resetDiagnosticLogForTests,
 	createDiagnosticLoggingFetch,
 	flushDiagnosticLogPersistence,
@@ -70,14 +71,14 @@ describe('logDiagnosticEvent / getDiagnosticLogEntries', () => {
 		jest.spyOn(Date, 'now').mockRestore()
 	})
 
-	it('caps the buffer at 500 entries, dropping the oldest first', () => {
-		for (let i = 0; i < 510; i++) {
+	it('caps the buffer, dropping the oldest first', () => {
+		for (let i = 0; i < MAX_DIAGNOSTIC_LOG_ENTRIES + 10; i++) {
 			logDiagnosticEvent('info', `event ${i}`)
 		}
 		const entries = getDiagnosticLogEntries(24 * 365)
-		expect(entries).toHaveLength(500)
+		expect(entries).toHaveLength(MAX_DIAGNOSTIC_LOG_ENTRIES)
 		expect(entries[0]?.message).toBe('event 10')
-		expect(entries[499]?.message).toBe('event 509')
+		expect(entries.at(-1)?.message).toBe(`event ${MAX_DIAGNOSTIC_LOG_ENTRIES + 9}`)
 	})
 })
 
@@ -168,8 +169,7 @@ describe('sequence numbering and incremental reads', () => {
 		logDiagnosticEvent('info', 'same-ms B')
 		jest.spyOn(Date, 'now').mockRestore()
 
-		// Wide window: the read is about sequence, not recency, and the frozen
-		// log timestamps sit outside a 24 h window relative to the real clock.
+		// Wide window: the read is about sequence; the frozen timestamps predate 24 h.
 		const [a, b] = getDiagnosticLogEntries(24 * 365)
 		expect(a?.timestamp).toBe(b?.timestamp)
 		expect(a?.seq).not.toBe(b?.seq)

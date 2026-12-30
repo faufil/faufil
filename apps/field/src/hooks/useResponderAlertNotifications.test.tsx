@@ -96,7 +96,13 @@ describe('useResponderAlertNotifications', () => {
 		expect(mockDisplayAlert).toHaveBeenCalledTimes(1)
 		expect(mockDisplayAlert).toHaveBeenCalledWith({
 			id: 'alert-a1',
-			data: { target: 'Alerts' },
+			// The buttons, with what they act on.
+			data: { target: 'Alerts', operationId: expect.any(String), alertId: 'a1' },
+			category: 'alert',
+			buttons: [
+				{ id: 'acknowledge', title: 'field.notifications.actions.acknowledge' },
+				{ id: 'map', title: 'field.notifications.actions.map' },
+			],
 			title: 'field.alerts.causeSos · Camille',
 			body: 'Binôme Laval',
 			family: 'sos',

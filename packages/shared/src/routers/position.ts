@@ -15,9 +15,11 @@ import {
 	lt,
 	lte,
 	positions,
+	teams,
 	users,
 } from '@faufil/db'
 import {
+	assetStatusCodeSchema,
 	currentAssetPositionSchema,
 	iconNameSchema,
 	isTrailFetchTruncated,
@@ -36,11 +38,8 @@ import { buildNextCursor, keysetPage } from '../db-helpers'
 import { logManualPlacement } from '../manual-placement-journal'
 import { writeManualPosition } from '../manual-position'
 import { afterManualPositionMoved } from '../manual-position-effects'
-import {
-	assertNotCapturedAfterClosure,
-	insertAndPublishPosition,
-	insertAndPublishPositions,
-} from '../position-ingest'
+import { assertNotCapturedAfterClosure } from '../operation-ingest-window'
+import { insertAndPublishPosition, insertAndPublishPositions } from '../position-ingest'
 import {
 	assertReportTargetResolved,
 	resolveOwnOrganizationId,
@@ -211,19 +210,9 @@ export const positionRouter = router({
 			return rows.filter((row) => row.userId !== ctx.session.user.id)
 		}),
 
-	// App Terrain's map — Moyen (Asset) markers, the per-Asset companion to
-	// `listMyOrganizationCurrent` above. Same Organization scoping (a field user
-	// must never see another Organization's Asset positions, the boundary
-	// `listMyOrganizationCurrent`/`assignment.listMyOrganizationRoster` already
-	// draw), but keyed per-Asset rather than per-User: one marker per Moyen with
-	// its Type's `icon` and its Status `color`, instead of a dot per crew member
-	// (two crew sharing a boat used to render two overlapping user dots). Unlike
-	// the per-User query, this deliberately does NOT exclude the caller's own
-	// Asset — the self marker (the caller's own raw GPS fix) is a distinct
-	// concern from "which Moyens are where", and a crew member wants to see their
-	// own Moyen on the map too. `assetPositions` is already the per-Asset
-	// accuracy-weighted projection (one row per Asset), so no client-side dedup
-	// is needed.
+	// App Terrain's map: one marker per Moyen, per-Asset companion to `listMyOrganizationCurrent`
+	// with the same Organization scoping. Unlike it, this keeps the caller's own Asset: a crew
+	// member wants to see their own Moyen too. `assetPositions` holds one row per Asset.
 	listMyOrganizationCurrentAssets: protectedProcedure
 		.input(z.object({ operationId: z.string().uuid() }))
 		.output(
@@ -235,9 +224,11 @@ export const positionRouter = router({
 					color: z.string(),
 					lat: z.number(),
 					lon: z.number(),
-					// Powers the "dernier envoi" line of the Moyen detail sheet;
-					// already the projection's own freshness mark, just surfaced now.
+					// The "dernier envoi" line of the Moyen detail sheet.
 					lastCapturedAt: z.date(),
+					// `unavailable`: in Pause, so a message cannot carry it as a place.
+					statusCode: assetStatusCodeSchema.nullable(),
+					teamName: z.string().nullable(), // Beside the name in the `@` list
 				}),
 			),
 		)
@@ -253,20 +244,21 @@ export const positionRouter = router({
 				.select({
 					assetId: assetPositions.assetId,
 					assetName: assets.name,
-					// The icon lives on the Asset's Type (assetTypes.icon), its color on
-					// the Asset's Status (assetStatusDefinitions.color) — unlike a POI
-					// Type, which carries both. Resolved server-side here so the field
-					// client needs neither `assetType.list` nor an asset-status list.
+					// Icon from the Asset's Type, color from its Status, resolved here so the
+					// field client needs neither `assetType.list` nor an asset-status list.
 					icon: assetTypes.icon,
 					color: assetStatusDefinitions.color,
 					lat: assetPositions.lat,
 					lon: assetPositions.lon,
 					lastCapturedAt: assetPositions.lastCapturedAt,
+					statusCode: assetStatusDefinitions.code,
+					teamName: teams.name,
 				})
 				.from(assetPositions)
 				.innerJoin(assets, eq(assets.id, assetPositions.assetId))
 				.innerJoin(assetTypes, eq(assetTypes.id, assets.assetTypeId))
 				.innerJoin(assetStatusDefinitions, eq(assetStatusDefinitions.id, assets.statusId))
+				.leftJoin(teams, eq(teams.id, assets.teamId))
 				.where(
 					and(
 						eq(assetPositions.operationId, input.operationId),

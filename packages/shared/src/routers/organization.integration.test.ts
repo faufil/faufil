@@ -26,14 +26,14 @@ async function createOrganizationAs(ctx: Context) {
 
 describe('organization router — create (self-service creation is self-hosted-only)', () => {
 	it('succeeds on a self-hosted instance', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', undefined) // default self-hosted
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', undefined) // default self-hosted
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
 		expect(org.name).toBe('App Lock Test Org')
 	})
 
 	it('is FORBIDDEN in cloud mode — creation there is provision:org CLI-only', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', 'cloud')
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', 'cloud')
 		const { ctx } = await signUpAndAuthenticate()
 		await expect(createOrganizationAs(ctx)).rejects.toThrowError(/not available/i)
 	})

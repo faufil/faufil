@@ -23,5 +23,6 @@ export function systemEventValues(
 		level: input.level ?? LOG_EVENT_CODE_LEVEL[input.code],
 		newStatusCode: input.newStatusCode ?? null,
 		occurredAt: input.occurredAt ?? null,
+		relayedRecordId: input.relayedRecordId ?? null,
 	}
 }

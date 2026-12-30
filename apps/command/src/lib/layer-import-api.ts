@@ -1,11 +1,13 @@
 // The App PC side of apps/api's `/api/layer-import` routes.
 // Plain fetches, not tRPC: a file is binary and the answers carry typed
 // failures. The codes mirror `LayerImportErrorCode` in packages/domain.
-import type {
-	LayerImportErrorCode,
-	LayerImportInspection,
-	LayerImportSummary,
-	LayerImportUrlSource,
+import {
+	type GeoJsonFeatureCollection,
+	type LayerImportErrorCode,
+	type LayerImportInspection,
+	type LayerImportSummary,
+	type LayerImportUrlSource,
+	layerImportErrorCodeSchema,
 } from '@faufil/domain'
 
 import { API_URL } from './runtime-config'
@@ -30,22 +32,7 @@ export class LayerImportApiError extends Error {
 	}
 }
 
-const KNOWN_CODES: readonly LayerImportErrorCode[] = [
-	'unreadable',
-	'unknown-projection',
-	'invalid-geometries',
-	'timeout',
-	'address-refused',
-	'too-large',
-	'stage-expired',
-	'busy',
-	'unsupported-format',
-	'unreachable',
-	'unknown-layer',
-	'unsupported-output',
-	'empty-response',
-	'storage-limit',
-]
+const KNOWN_CODES = layerImportErrorCodeSchema.options
 
 export interface LayerImportStage extends LayerImportSummary {
 	stageId: string
@@ -136,6 +123,15 @@ export function commitImport(input: {
 	parentLayerId: string | null
 }): Promise<LayerImportCommitResult> {
 	return send('/commit', json(input))
+}
+
+// The objects of a reading in WGS84, for a POI and Zones lot; the reading stays.
+export function stageFeatures(input: {
+	operationId: string
+	stageId: string
+	perimeterOnly: boolean
+}): Promise<GeoJsonFeatureCollection> {
+	return send('/features', json(input))
 }
 
 // Runs the conversion of a Calque lié again, from its address, or from a file

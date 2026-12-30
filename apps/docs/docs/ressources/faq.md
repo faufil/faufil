@@ -32,7 +32,7 @@ détail est dans [Télécharger mes données](/app-coordination/connexion#télé
 ### Comment supprimer mon compte ?
 
 Directement dans l'app, **App Terrain comme App Coordination**, depuis les réglages de compte.
-Pas besoin de passer par l'équipe Faufil.
+Pas besoin d'écrire à l'équipe Faufil.
 
 Un écran d'avertissement rappelle que l'action est **immédiate et irréversible**, puis vous
 confirmez.
@@ -49,3 +49,35 @@ confirmez.
 - **Cas particulier** : la suppression est refusée si vous êtes le **dernier Admin d'une
   organisation** qui compte d'autres membres. Nommez d'abord un autre Admin.
 - Si vous **ne pouvez plus vous connecter**, une page web de demande manuelle reste disponible.
+
+## Logiciel libre
+
+### Le code est-il public ?
+
+Oui, sur [GitHub](https://github.com/faufil/faufil), sous licence GNU AGPL. Vous pouvez l'utiliser, le modifier et le
+redistribuer. Si vous proposez une version modifiée à d'autres personnes par le réseau, vous devez
+leur donner accès à son code.
+
+L'App Terrain utilise un module de localisation propriétaire, que cette licence ne couvre pas. Le
+détail est dans [LICENSING.md](https://github.com/faufil/faufil/blob/main/LICENSING.md), en anglais.
+
+### Puis-je installer Faufil sur mon serveur ?
+
+Oui, gratuitement. Il faut un serveur Linux avec Docker, un nom de domaine et un compte d'envoi
+d'e-mails. Voir [Héberger votre propre instance](/auto-hebergement), et
+[ce qui diffère](/auto-hebergement#ce-qui-diffère-de-linstance-du-projet) de l'instance du projet.
+
+### Comment signaler un défaut ou proposer une idée ?
+
+Dans l'app : **Envoyer un retour** dans l'App Coordination, **Plus › Signaler un problème** dans
+l'App Terrain. Ou ouvrez un [ticket sur GitHub](https://github.com/faufil/faufil/issues). Il est public : n'y mettez ni nom, ni
+position, ni capture d'une Opération réelle.
+
+Pour une faille de sécurité, n'ouvrez pas de ticket. Écrivez à
+[hello@faufil.org](mailto:hello@faufil.org) ou faites un
+[signalement privé sur GitHub](https://github.com/faufil/faufil/security/advisories/new).
+
+### Puis-je proposer du code ?
+
+Pas encore : aucune contribution de code extérieure n'est intégrée pour l'instant. Les raisons et
+la marche à suivre sont dans [CONTRIBUTING.md](https://github.com/faufil/faufil/blob/main/CONTRIBUTING.md), en anglais.

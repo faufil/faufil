@@ -26,6 +26,7 @@ import type {
 	Asset,
 	AssetCrewPlace,
 	AssetPosition,
+	DataOrigin,
 	LogEntry,
 	Message,
 	MessageTargetType,
@@ -50,20 +51,17 @@ export interface MessageThreadRef {
 export type MessageReadEvent = { type: 'message.read'; operationId: string } & MessageThreadRef
 
 type AttachmentRemoval = Record<'operationId' | 'messageId' | 'attachmentId', string>
-// POI/Zone join the channel without ever having had a dedicated
-// subscription of their own — before this, an App PC mutation only invalidated
-// the acting session's local cache and App Terrain polled `poi.list` every 15s.
-// created/updated carry the full row so a client can update its cache in place;
-// deleted carries only `id` + `operationId` (all that survives a hard delete).
-// A Zone status change (actif ⇄ levé) is emitted as `zone.updated`,
-// not a distinct variant — the row already carries the new `status`, so a client
-// re-render is all a raised Zone disappearing needs, same code path as any
-// other Zone edit.
+// POI/Zone join the channel without ever having had a dedicated subscription of their own:
+// before this, an App PC mutation only invalidated the acting session's local cache and App
+// Terrain polled `poi.list` every 15s. created/updated carry the full row so a client can update
+// its cache in place; deleted carries only `id` + `operationId` (all that survives a hard
+// delete). A Zone status change (actif ⇄ levé) is emitted as `zone.updated`, not a distinct
+// variant: the row already carries the new `status`, so a client re-render is all a raised Zone
+// disappearing needs, same code path as any other Zone edit.
 //
-// POI spreads its row at the top level like every domain above; Zone can't — its
-// own `type` column (interdite/information) would collide with this union's `type`
-// discriminant — so it nests the row under `zone` and lifts `operationId` up to
-// satisfy `routers/realtime.ts`'s generic top-level `operationId` filter.
+// POI spreads its row at the top level like every domain above; Zone can't: its own `type`
+// column (interdite/information) would collide with this union's `type` discriminant, so it nests
+// the row under `zone` and lifts `operationId` up for `routers/realtime.ts`'s top-level filter.
 export type RealtimeEvent =
 	// `places`: each person's place while the crew is dispersed, empty
 	// otherwise. App Coordination only: `subscribeField` drops it.
@@ -84,7 +82,11 @@ export type RealtimeEvent =
 	// via this shared channel for the same reason Message isn't (below) —
 	// visibility is a real per-row authorization boundary re-resolved against
 	// `list`'s own conditions, not a plain operationId filter.
-	| ({ type: 'logEntry.created' } & LogEntry & { authorName: string; authorImage: string | null })
+	| ({ type: 'logEntry.created' } & LogEntry & {
+				authorName: string
+				authorImage: string | null
+				origin: DataOrigin
+			})
 	| ({ type: 'poi.created' } & Poi)
 	| ({ type: 'poi.updated' } & Poi)
 	| { type: 'poi.deleted'; id: string; operationId: string }
@@ -98,20 +100,19 @@ export type RealtimeEvent =
 	// de calque, Source raster). Payload-free like the batch variants: a client
 	// refetches `layer.tree` on the event, whatever moved.
 	| { type: 'layer.changed'; operationId: string }
-	// A Tournée changed (stop added/removed/moved/pinned, deleted, or the
-	// head advanced). Payload-free: App PC and App Terrain refetch `tour.list`.
+	// A Tournée changed (stop added/removed/moved/pinned, deleted, or the head advanced).
+	// Payload-free: App PC and App Terrain refetch `tour.list`.
 	| { type: 'tour.changed'; operationId: string }
-	// Asset / Team / Assignment roster changes (incl. Asset Status, which is
-	// just `asset.statusId` on an `asset.updated`, not its own variant — see
-	// CONTEXT.md). Unlike Broadcast/Upstream Message these carry no authorization
-	// boundary: the roster (`asset.list`/`team.list`/`assignment.listActive`) is
-	// already open-read to any Operation member, so they ride the raw
-	// `realtime.subscribe` channel like Position/Message rather than needing a
-	// server-scoped procedure. `created`/`updated` carry the full row; `deleted`
-	// carries only its id + `operationId` (the row is gone by emit time, and a client
-	// just drops/refetches it). `assignment.changed` is one variant for assign /
-	// reassign / unassign — a client re-fetches the affected roster query regardless
-	// of which; `assetId` is the Asset now (or formerly, on unassign) involved.
+	// Asset / Team / Assignment roster changes (incl. Asset Status, which is just
+	// `asset.statusId` on an `asset.updated`, not its own variant, see CONTEXT.md). Unlike
+	// Broadcast/Upstream Message these carry no authorization boundary: the roster
+	// (`asset.list`/`team.list`/`assignment.listActive`) is already open-read to any Operation
+	// member, so they ride the raw `realtime.subscribe` channel like Position/Message rather than
+	// needing a server-scoped procedure. `created`/`updated` carry the full row; `deleted` carries
+	// only its id + `operationId` (the row is gone by emit time, and a client just
+	// drops/refetches it). `assignment.changed` is one variant for assign / reassign / unassign:
+	// a client re-fetches the affected roster query regardless of which; `assetId` is the Asset
+	// now (or formerly, on unassign) involved.
 	| ({ type: 'asset.created' } & Asset)
 	| ({ type: 'asset.updated' } & Asset)
 	| { type: 'asset.deleted'; operationId: string; id: string }
@@ -170,6 +171,7 @@ export type RealtimeEvent =
 	// with `type`, but the nesting keeps `operationId` lifted explicitly for the
 	// channel's generic filter, like `zone.*`.
 	| { type: 'alert.changed'; operationId: string; alert: Alert }
+	| { type: 'meshcore.replies'; operationId: string } // Radio replies to fetch again, no payload
 
 // On the bus only, a position carries its Moyen's Organization, read once by the
 // emitter, so `subscribeField` filters without a query per phone. `toClientEvent` drops it.
@@ -250,6 +252,9 @@ export function emitTourChanged(operationId: string): void {
 }
 export function emitLayerChanged(operationId: string): void {
 	realtimeEventBus.emit('event', { type: 'layer.changed', operationId })
+}
+export function emitMeshcoreRepliesChanged(operationId: string): void {
+	realtimeEventBus.emit('event', { type: 'meshcore.replies', operationId })
 }
 
 // Asset / Team / Assignment roster events. `asset.setMyStatus` and `asset.update`

@@ -1,14 +1,14 @@
-import { type LucideIcon, Ruler, Waypoints } from 'lucide-react'
+import { type LucideIcon, Ruler, Timer, Waypoints } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
 import type { MeasureTab, MeasureTabs } from './measure-tab'
 
-// The tabs at the top of the « Mesurer » panel.
 const TABS: { tab: MeasureTab; key: string; Icon: LucideIcon }[] = [
 	{ tab: 'distance', key: 'tabDistance', Icon: Ruler },
 	{ tab: 'between', key: 'tabBetween', Icon: Waypoints },
+	{ tab: 'access', key: 'tabAccess', Icon: Timer },
 ]
 
 export function TabList({ tabs }: { tabs: MeasureTabs | undefined }) {

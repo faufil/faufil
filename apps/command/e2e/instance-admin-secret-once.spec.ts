@@ -51,7 +51,7 @@ function expectSameSpot(actual: Box[], expected: Box[]) {
 async function openConnectDialog(page: Page, orgName: string) {
 	await page.goto('/instance-admin/access/agents')
 	const name = `Agent large ${Date.now()}`
-	await page.getByRole('button', { name: 'Créer un agent' }).click()
+	await page.getByRole('button', { name: 'Créer un agent' }).first().click()
 	const create = page.getByRole('dialog')
 	await create.getByLabel('Nom').fill(name)
 	await create.getByLabel(orgName).check()
@@ -109,7 +109,7 @@ test('« Créer une clé » : la clé affichée reste dans la fenêtre', async (
 	await loginAsNewUser(page)
 	await expect(page).toHaveURL('/')
 	await page.goto('/instance-admin/access/api-keys')
-	await page.getByRole('button', { name: 'Créer une clé' }).click()
+	await page.getByRole('button', { name: 'Créer une clé' }).first().click()
 	const create = page.getByRole('dialog')
 	await create.getByLabel('Nom de la clé').fill(`Clé large ${Date.now()}`)
 	await create.getByRole('button', { name: 'Créer', exact: true }).click()

@@ -16,10 +16,10 @@ import {
 	trackers,
 } from '@faufil/db'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import { insertRawPosition } from '../testing/raw-position'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	defaultPoiTypeId,
 	nextEventOfType,
@@ -47,7 +47,7 @@ describe('poiAssignment router', () => {
 		it('is captured at assign time when the Asset position is already known, even if the route is unavailable', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const poi = await caller.poi.create({
 				operationId: operation.id,
@@ -79,7 +79,7 @@ describe('poiAssignment router', () => {
 		it('stays null when the position is unknown at assign time, then is captured on the first recalculation once a position exists — and never overwritten after', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const poi = await caller.poi.create({
 				operationId: operation.id,
@@ -139,7 +139,7 @@ describe('poiAssignment router', () => {
 	it('recalculateRoute inserts a new row without touching previous ones', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const poi = await caller.poi.create({
 			operationId: operation.id,
@@ -171,7 +171,7 @@ describe('poiAssignment router', () => {
 	it('rejects recalculateRoute from a Member (Operation-Role gate, not Org-Role)', async () => {
 		const { ctx: adminCtx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(adminCtx)
-		const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 		const adminCaller = createCaller(adminCtx)
 		const poi = await adminCaller.poi.create({
 			operationId: operation.id,
@@ -204,7 +204,7 @@ describe('poiAssignment router', () => {
 	it("allows recalculateRoute from the dispatched Asset's own crew, even at Member Operation Role", async () => {
 		const { ctx: adminCtx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(adminCtx)
-		const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 		const adminCaller = createCaller(adminCtx)
 		const poi = await adminCaller.poi.create({
 			operationId: operation.id,
@@ -245,7 +245,7 @@ describe('poiAssignment router', () => {
 	it('listRoutes returns only the most recent route per active dispatch, in the Operation', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const poi = await caller.poi.create({
 			operationId: operation.id,
@@ -274,7 +274,7 @@ describe('poiAssignment router', () => {
 	it('listRoutes omits routes for an ended (unassigned) dispatch', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const poi = await caller.poi.create({
 			operationId: operation.id,
@@ -302,7 +302,7 @@ describe('poiAssignment router', () => {
 	it('assign resolves the destination from a target Asset (not a POI)', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset: dispatchedAsset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset: dispatchedAsset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const targetAsset = await caller.asset.create({
 			name: 'Target Asset',
@@ -348,7 +348,7 @@ describe('poiAssignment router', () => {
 	it('assign rejects an Asset dispatched to itself as a target', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		await expect(
@@ -361,7 +361,7 @@ describe('poiAssignment router', () => {
 	it('recheckPoiAssignmentsForMovedTarget recomputes only once the target deviates >250m', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset: dispatchedAsset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset: dispatchedAsset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const targetAsset = await caller.asset.create({
 			name: 'Target Asset',
@@ -527,7 +527,7 @@ describe('poiAssignment router', () => {
 		it('poi.update recomputes every active dispatch to it, but only when lat/lon actually changed — not on a name/dangerous-only edit', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const poi = await caller.poi.create({
 				operationId: operation.id,
@@ -587,7 +587,7 @@ describe('poiAssignment router', () => {
 		it('position.setManualPosition recomputes every active targetAssetId dispatch pointed at it, even for a tiny move well under the GPS-pipeline 250m threshold', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset: dispatchedAsset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset: dispatchedAsset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const targetAsset = await caller.asset.create({
 				name: 'Target Asset',
@@ -651,7 +651,7 @@ describe('poiAssignment router', () => {
 		it('position.setManualPosition recomputes the dispatched Asset’s own route when it is manually moved, unconditionally', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const poi = await caller.poi.create({
 				operationId: operation.id,
@@ -711,7 +711,7 @@ describe('poiAssignment router', () => {
 		it('position.setManualPosition recomputes both the moved Asset’s own route and any dispatch targeting it', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset: middleAsset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset: middleAsset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			// A chaser dispatched *at* middleAsset (middleAsset is its target), and
 			// middleAsset itself dispatched to a POI.
@@ -793,7 +793,7 @@ describe('poiAssignment router', () => {
 	it('recheckPoiAssignmentForDispatchedAssetDeviation recomputes past 75m, does not under it, and is cooldown-gated', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const poi = await caller.poi.create({
 			operationId: operation.id,
@@ -872,7 +872,7 @@ describe('poiAssignment router', () => {
 			const { ctx: adminCtx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(adminCtx)
 			const adminCaller = createCaller(adminCtx)
-			const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 			const poi = await adminCaller.poi.create({
 				operationId: operation.id,
 				name: 'Poste',
@@ -1055,7 +1055,7 @@ describe('poiAssignment router', () => {
 			const { ctx: adminCtx, userId: adminUserId } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(adminCtx)
 			const adminCaller = createCaller(adminCtx)
-			const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 			const poi = await adminCaller.poi.create({
 				operationId: operation.id,
 				name: 'Poste',
@@ -1078,7 +1078,7 @@ describe('poiAssignment router', () => {
 			const { ctx: adminCtx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(adminCtx)
 			const adminCaller = createCaller(adminCtx)
-			const { operation, asset } = await createOperationWithAssetAs(adminCtx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(adminCtx, org.id)
 			const poi = await adminCaller.poi.create({
 				operationId: operation.id,
 				name: 'Poste',
@@ -1114,13 +1114,13 @@ describe('poiAssignment router', () => {
 			ctx: Context,
 			userId: string,
 		): Promise<{
-			operation: Awaited<ReturnType<typeof createOperationWithAssetAs>>['operation']
-			asset: Awaited<ReturnType<typeof createOperationWithAssetAs>>['asset']
+			operation: Awaited<ReturnType<typeof openedOperationWithAssetAs>>['operation']
+			asset: Awaited<ReturnType<typeof openedOperationWithAssetAs>>['asset']
 			caller: ReturnType<typeof createCaller>
 			dispatch: Awaited<ReturnType<ReturnType<typeof createCaller>['poiAssignment']['assign']>>
 		}> {
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 			const poi = await caller.poi.create({
@@ -1261,7 +1261,7 @@ describe('poiAssignment router', () => {
 		it('attributes the arrival to a null author when the triggering reading is a Tracker/beacon, not a crew member', async () => {
 			const { ctx } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			const poi = await caller.poi.create({
 				operationId: operation.id,
@@ -1307,7 +1307,7 @@ describe('poiAssignment router', () => {
 		it('detects arrival at a moving targetAssetId destination, not just a fixed POI', async () => {
 			const { ctx, userId } = await signUpAndAuthenticate()
 			const org = await createOrganizationAs(ctx)
-			const { operation, asset: dispatchedAsset } = await createOperationWithAssetAs(ctx, org.id)
+			const { operation, asset: dispatchedAsset } = await openedOperationWithAssetAs(ctx, org.id)
 			const caller = createCaller(ctx)
 			await caller.assignment.assign({
 				operationId: operation.id,

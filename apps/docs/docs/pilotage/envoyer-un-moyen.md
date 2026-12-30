@@ -226,8 +226,15 @@ avec la distance et le temps restant. Les deux se lisent sur l'itinéraire, ici 
 
 :::details
 
-**Rien à accepter** : la coordination voit que vous avez pris connaissance de la destination dès
-qu'elle s'affiche sur la **Carte** ou dans **Moi**, app ouverte.
+**Prise de connaissance** : la coordination voit que vous avez pris connaissance de la destination
+dès qu'elle s'affiche sur la **Carte** ou dans **Moi**, app ouverte, ou quand vous touchez
+**Accepter** sur la notification « Nouvelle destination », sans ouvrir l'app. Sans réseau,
+**Accepter** part au retour du réseau. **Itinéraire** ouvre la **Carte** sur le trajet.
+
+En route, la notification de suivi porte **Je suis arrivé** et **Itinéraire**. **Je suis
+arrivé** ouvre l'app, après le déverrouillage du téléphone, et enregistre l'arrivée. Si la
+destination a changé entre-temps, l'app le dit et n'enregistre rien
+([Les boutons des notifications](/app-terrain/notifications#boutons-des-notifications)).
 
 La destination s'affiche aussi dans l'onglet **Moi**, qui donne **Voir le trajet**. Sans
 itinéraire calculé, seule la distance s'affiche, à vol d'oiseau. Sur la carte, l'itinéraire est

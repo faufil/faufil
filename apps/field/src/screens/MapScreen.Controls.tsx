@@ -51,9 +51,9 @@ export function MapControls({
 			>
 				<Layers size={18} color={colors.foreground} />
 			</TouchableOpacity>
-			{/* Over the markers and under the sheets, only while « Ajouter un
-			    POI » is open: above the sheet, where the POI will be created. */}
-			{canCreatePoi && reticle && <MapReticle point={reticle} />}
+			{/* Over the markers and under the sheets, only while « Ajouter un POI » or
+			    « Choisir sur la carte » is open: above the sheet, at the point aimed. */}
+			{reticle && <MapReticle point={reticle} />}
 			{/* bottom-left, opens « Ajouter un POI » (planche 2).
 			   Hidden entirely rather than shown-disabled when `canCreatePoi` is false: a
 			   control that would 403 on submit is not shown. */}

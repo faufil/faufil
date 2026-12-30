@@ -12,7 +12,7 @@ import { type ApnsRegistrar, nativeApnsRegistrar } from './apns-native'
 import type { PushProvider } from './push-provider'
 
 export function createApnsProvider(registrar: () => ApnsRegistrar | null): PushProvider {
-	// A second `start` (usePushNotifications' effect re-running) replaces the first one's listeners.
+	// A second `start` (a retry, the hook's effect re-running) replaces the first one's listeners.
 	let stopPrevious = () => {}
 	return {
 		channel: 'apns',
@@ -37,10 +37,9 @@ export function createApnsProvider(registrar: () => ApnsRegistrar | null): PushP
 			native
 				.requestToken()
 				.then(take)
-				.catch((error: unknown) => {
-					console.warn('[push] apnsProvider requestToken failed', error)
-				})
+				.catch((error: unknown) => handlers.onError(error)) // retried by startPush
 		},
+		stop: () => stopPrevious(),
 	}
 }
 

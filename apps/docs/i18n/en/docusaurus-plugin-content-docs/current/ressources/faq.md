@@ -48,3 +48,34 @@ confirm.
 - **Special case**: deletion is refused if you are the **last Admin of an Organization** that
   has other members. Name another Admin first.
 - If you **can no longer sign in**, a web page for a manual request is still available.
+
+## Free software {#logiciel-libre}
+
+### Is the code public? {#le-code-est-il-public-}
+
+Yes, on [GitHub](https://github.com/faufil/faufil), under the GNU AGPL. You can use it, modify it and redistribute it. If you
+offer a modified version to other people over a network, you must give them access to its code.
+
+The Field App uses a proprietary location module that this licence does not cover. The details are in
+[LICENSING.md](https://github.com/faufil/faufil/blob/main/LICENSING.md).
+
+### Can I install Faufil on my own server? {#puis-je-installer-faufil-sur-mon-serveur-}
+
+Yes, at no cost. You need a Linux server with Docker, a domain name and an email sending account.
+See [Host your own instance](/auto-hebergement), and [how it
+differs](/auto-hebergement#ce-qui-diffère-de-linstance-du-projet) from the project's instance.
+
+### How do I report a bug or suggest an idea? {#comment-signaler-un-défaut-ou-proposer-une-idée-}
+
+In the app: **Send feedback** in Faufil Coordination, **More › Report a problem** in the Field App.
+Or open an [issue on GitHub](https://github.com/faufil/faufil/issues). It is public: do not include names, positions or
+screenshots of a real Operation.
+
+For a security vulnerability, do not open an issue. Write to
+[hello@faufil.org](mailto:hello@faufil.org) or send a
+[private report on GitHub](https://github.com/faufil/faufil/security/advisories/new).
+
+### Can I contribute code? {#puis-je-proposer-du-code-}
+
+Not yet: no outside code contribution is taken in for now. The reasons and the process are in
+[CONTRIBUTING.md](https://github.com/faufil/faufil/blob/main/CONTRIBUTING.md).

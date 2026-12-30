@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { LayerImportError } from '@faufil/domain'
 
-import { inputArgs } from './gdal-input'
+import { inputArgs, selectArgs } from './gdal-input'
 
 // /§3 — GDAL as sub-processes (`ogrinfo`, `ogr2ogr`). Arguments
 // go as an array, not through a shell, and every call has a hard
@@ -176,6 +176,7 @@ export async function convertLayerToGeoJson(
 			destination,
 			...inputArgs(format, path),
 			layerName,
+			...selectArgs(format),
 			'-t_srs',
 			'EPSG:4326',
 			'-dim',
@@ -214,6 +215,7 @@ export async function convertToPmtiles(
 			destination,
 			...inputArgs(format, path),
 			...layerNames,
+			...selectArgs(format),
 			'-dim',
 			'XY',
 			'-skipfailures',

@@ -1,7 +1,12 @@
 import { toQueuedTimelineItem, toSentTimelineItem } from './message-timeline-items'
 import type { MessageSendEntry } from './poi-outbox'
 
-const LABELS = { self: 'Vous', pc: 'Coordinateur', deletedAuthor: 'Compte supprimé' }
+const LABELS = {
+	self: 'Vous',
+	pc: 'Coordinateur',
+	deletedAuthor: 'Compte supprimé',
+	nameRemoved: 'Nom retiré',
+}
 
 function message(overrides: Partial<Parameters<typeof toSentTimelineItem>[0]> = {}) {
 	return {

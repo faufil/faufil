@@ -81,3 +81,36 @@ jest.mock('react-native/Libraries/Modal/Modal', () => {
 	}
 	return { __esModule: true, default: Modal }
 })
+// The MeshCore beacon trial's Bluetooth module. Nothing resolves on its own: a test
+// that needs a beacon drives these mocks itself.
+jest.mock('react-native-ble-manager', () => {
+	const subscription = () => ({ remove: jest.fn() })
+	return {
+		__esModule: true,
+		BleState: {
+			Unknown: 'unknown',
+			Unsupported: 'unsupported',
+			Unauthorized: 'unauthorized',
+			On: 'on',
+			Off: 'off',
+			TurningOff: 'turning_off',
+		},
+		default: {
+			start: jest.fn(async () => undefined),
+			checkState: jest.fn(async () => 'on'),
+			scan: jest.fn(async () => undefined),
+			connect: jest.fn(async () => undefined),
+			disconnect: jest.fn(async () => undefined),
+			retrieveServices: jest.fn(async () => ({})),
+			requestMTU: jest.fn(async () => 185),
+			startNotification: jest.fn(async () => undefined),
+			write: jest.fn(async () => undefined),
+			enableBluetooth: jest.fn(async () => undefined),
+			onDiscoverPeripheral: jest.fn(subscription),
+			onStopScan: jest.fn(subscription),
+			onDisconnectPeripheral: jest.fn(subscription),
+			onDidUpdateState: jest.fn(subscription),
+			onDidUpdateValueForCharacteristic: jest.fn(subscription),
+		},
+	}
+})

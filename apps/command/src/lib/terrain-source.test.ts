@@ -4,7 +4,7 @@ import { MAPTERHORN_TILES_URL, terrainTilesUrl } from './terrain-source'
 
 const INSTANCE_TILES = 'http://192.168.1.50:8084/data/relief/{z}/{x}/{y}.webp'
 
-describe('terrainTilesUrl (NAVIS_TERRAIN_URL)', () => {
+describe('terrainTilesUrl (FAUFIL_TERRAIN_URL)', () => {
 	it('uses Mapterhorn when empty', () => {
 		expect(terrainTilesUrl(undefined, undefined)).toBe(MAPTERHORN_TILES_URL)
 		expect(terrainTilesUrl({ terrainUrl: '  ' }, '')).toBe(MAPTERHORN_TILES_URL)

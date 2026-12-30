@@ -92,6 +92,17 @@ In an Operation shared with other Organizations:
 
 Its acronym becomes free for a new Organization.
 
+### What's new {#nouveautés}
+
+When the app changes, a "What's new" card appears at the bottom of the Organization menu,
+with the first change of the week. **See all …** opens the list, week by week, and a link to
+the full release notes. The cross closes the card. It comes back when a new week brings
+changes, and does not show inside an Operation.
+
+The **What's new** entry of your account menu reopens the list at any time. A green dot on
+your avatar marks a note you have not seen yet. On a self-hosted instance, the list matches
+the installed version.
+
 ## Operations {#opérations}
 
 The **Operations** page sorts them into three tabs: **Open**, **In preparation** and **Closed**.

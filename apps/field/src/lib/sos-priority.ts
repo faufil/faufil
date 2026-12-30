@@ -10,8 +10,12 @@ import type { OutboxEntry } from './poi-outbox'
 // still waiting from before it is dropped. A Pause made after the SOS is that new
 // gesture and goes out as usual.
 
+// A teammate's SOS received by this phone, waiting to be deposited, goes first too.
+const isSos = (entry: OutboxEntry) =>
+	entry.kind === 'sos-raise' || (entry.kind === 'records-deposit' && entry.sos)
+
 export function isWaitingSos(entry: OutboxEntry): boolean {
-	return entry.kind === 'sos-raise' && entry.status !== 'failed'
+	return isSos(entry) && entry.status !== 'failed'
 }
 
 // Whether an SOS is still on its way out (waiting or in flight). The retry scheduler
@@ -24,7 +28,7 @@ export function hasWaitingSos(entries: readonly OutboxEntry[]): boolean {
 // filtered out: the oldest pending SOS, else the oldest pending entry.
 export function pickNext(pending: readonly OutboxEntry[]): OutboxEntry | null {
 	const byAge = [...pending].sort((a, b) => a.createdAt - b.createdAt)
-	return byAge.find((entry) => entry.kind === 'sos-raise') ?? byAge[0] ?? null
+	return byAge.find(isSos) ?? byAge[0] ?? null
 }
 
 // `markSent`, plus: when the entry that reached the server is an SOS, the Pauses still

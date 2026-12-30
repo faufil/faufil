@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { generatedUrls } from './generated-urls'
 
 export const DOCS_ROOT = join(__dirname, '..')
 
@@ -38,5 +39,5 @@ function pageUrls(): string[] {
 
 /** Every address the site serves, French side (the English side mirrors it, locale-parity.test.ts). */
 export function servedUrls(): string[] {
-	return [...docUrls(), ...pageUrls()]
+	return [...new Set([...docUrls(), ...pageUrls(), ...generatedUrls()])]
 }

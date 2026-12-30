@@ -20,7 +20,7 @@
 //   navis-capacity  — node memory usage via metrics-server + allocatable via the core API
 //   navis-pods      — CrashLoopBackOff / Failed / stuck-not-Ready in the navis namespace
 //   navis-cpu       — CPU mean of the last 10 minutes, from the minute points
-//   navis-network   — busiest direction's mean against NAVIS_NETWORK_CAPACITY_MBPS
+//   navis-network   — busiest direction's mean against FAUFIL_NETWORK_CAPACITY_MBPS
 //   navis-raid      — every mdadm mirror complete, read off /proc/mdstat
 //   reciprocity     — is Uptime Kuma itself reachable; alerts by SMTP if not
 //
@@ -222,7 +222,7 @@ async function main(): Promise<void> {
 		networkCapacityMbps === undefined
 			? Promise.resolve(
 					console.log(
-						'[supervision:heartbeat] navis-network: NAVIS_NETWORK_CAPACITY_MBPS not set, skipping',
+						'[supervision:heartbeat] navis-network: FAUFIL_NETWORK_CAPACITY_MBPS not set, skipping',
 					),
 				)
 			: runCheck('navis-network', pushUrls.network, async () => {

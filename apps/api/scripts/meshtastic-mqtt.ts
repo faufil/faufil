@@ -27,7 +27,7 @@ import {
 } from './meshtastic-mqtt-driver'
 
 const API_URL = process.env.VITE_API_URL ?? 'http://localhost:3002'
-const WEB_ORIGIN = process.env.NAVIS_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
+const WEB_ORIGIN = process.env.FAUFIL_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
 const DEFAULT_BROKER_URL = 'mqtt://mqtt.meshtastic.org'
 const DEFAULT_REDISCOVER_MS = 60_000
 

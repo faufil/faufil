@@ -2,36 +2,26 @@ import type { RefObject } from 'react'
 import type { MapRef } from 'react-map-gl/maplibre'
 import { vi } from 'vitest'
 
-// A MapLibre map reduced to what the terrain hook drives: sources, terrain, pitch.
-export function fakeMap() {
-	const sources = new Map<string, { tiles?: string[] }>()
-	const layers = new Set<string>()
+import { fakeTerrainMap } from '@/lib/map-terrain.test-kit'
+
+// A MapLibre map reduced to what the terrain hook drives: terrain, zoom, pitch and events.
+export function fakeMap(zoom = 13) {
+	const base = fakeTerrainMap([], zoom)
 	const listeners = new Map<string, Set<(event?: unknown) => void>>()
-	let terrain: { source: string; exaggeration?: number } | null = null
 	let pitch = 0
-	const map = {
-		getSource: (id: string) => sources.get(id),
-		addSource: vi.fn((id: string, source: { tiles?: string[] }) => sources.set(id, source)),
-		removeSource: (id: string) => sources.delete(id),
-		getLayer: (id: string) => (layers.has(id) ? { id } : undefined),
-		addLayer: (layer: { id: string }) => layers.add(layer.id),
-		removeLayer: (id: string) => layers.delete(id),
-		getTerrain: () => terrain,
-		setTerrain: (next: typeof terrain) => {
-			terrain = next
-		},
-		getStyle: () => ({ layers: [] }),
+	const tilt = ({ pitch: next }: { pitch: number }) => {
+		pitch = next
+	}
+	const on = (type: string, listener: (event?: unknown) => void) => {
+		if (!listeners.has(type)) listeners.set(type, new Set())
+		listeners.get(type)?.add(listener)
+	}
+	const map = Object.assign(base.map, {
+		addSource: vi.fn(base.map.addSource),
 		getPitch: () => pitch,
-		jumpTo: vi.fn(({ pitch: next }: { pitch: number }) => {
-			pitch = next
-		}),
-		easeTo: vi.fn(({ pitch: next }: { pitch: number }) => {
-			pitch = next
-		}),
-		on: (type: string, listener: (event?: unknown) => void) => {
-			if (!listeners.has(type)) listeners.set(type, new Set())
-			listeners.get(type)?.add(listener)
-		},
+		jumpTo: vi.fn(tilt),
+		easeTo: vi.fn(tilt),
+		on,
 		off: (type: string, listener: (event?: unknown) => void) =>
 			listeners.get(type)?.delete(listener),
 		once: (type: string, listener: () => void) => {
@@ -39,12 +29,12 @@ export function fakeMap() {
 				listeners.get(type)?.delete(wrapped)
 				listener()
 			}
-			map.on(type, wrapped)
+			on(type, wrapped)
 		},
-	}
+	})
 	const fire = (type: string, event?: unknown) => {
 		for (const listener of [...(listeners.get(type) ?? [])]) listener(event)
 	}
 	const mapRef = { current: { getMap: () => map } } as unknown as RefObject<MapRef | null>
-	return { map, mapRef, sources, fire, terrain: () => terrain, pitch: () => pitch }
+	return { map, mapRef, sources: base.sources, fire, terrain: base.terrain, pitch: () => pitch }
 }

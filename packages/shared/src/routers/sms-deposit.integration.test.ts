@@ -20,81 +20,13 @@ import {
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { smsRecordKey } from '../sms-record-key'
+import { setUpRelay, signedRecord } from '../testing/relay-fixture'
 import { createCaller, signUpAndAuthenticate, waitFor } from '../testing/router-harness'
-import {
-	addOperationMember,
-	minutesAgo,
-	pauseMoyen,
-	setUpSmsOperation,
-} from '../testing/sms-fixture'
+import { addOperationMember, minutesAgo, pauseMoyen } from '../testing/sms-fixture'
 
 afterAll(async () => {
 	await pool.end()
 })
-
-// Three crew members, each on a Moyen of their own; A's Moyen is in an Équipe. Records are
-// signed as the App Terrain does, with the key its owner gets in her mission context.
-type Caller = ReturnType<typeof createCaller>
-type SmsOperation = Awaited<ReturnType<typeof setUpSmsOperation>>
-interface Crew {
-	userId: string
-	asset: SmsOperation['asset']
-	caller: Caller
-}
-
-async function setUpRelay(): Promise<
-	SmsOperation & { team: { id: string }; a: Crew; b: Crew; c: Crew }
-> {
-	const base = await setUpSmsOperation()
-	const { admin, operation, org } = base
-	const team = await admin.team.create({
-		name: 'Nord',
-		operationId: operation.id,
-		organizationId: org.id,
-	})
-	await admin.asset.update({ id: base.asset.id, teamId: team.id })
-	const statusId = base.asset.statusId
-
-	const addCrew = async (assetName: string): Promise<Crew> => {
-		const { userId, ctx } = await signUpAndAuthenticate()
-		const asset = await admin.asset.create({
-			name: assetName,
-			assetTypeId: base.asset.assetTypeId,
-			organizationId: org.id,
-			operationId: operation.id,
-			statusId,
-		})
-		await addOperationMember(operation.id, userId, org.id, 'MEMBER')
-		await admin.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
-		return { userId, asset, caller: createCaller(ctx) }
-	}
-	const b = await addCrew('VPS 2')
-	const c = await addCrew('VPS 3')
-	// The records are dated a few minutes back: everyone was already on their Moyen then.
-	await db
-		.update(assignments)
-		.set({ startedAt: new Date(Date.now() - 3_600_000) })
-		.where(eq(assignments.operationId, operation.id))
-	return {
-		...base,
-		team,
-		a: { userId: base.userId, asset: base.asset, caller: base.crew },
-		b,
-		c,
-	}
-}
-
-type RecordFields = Partial<SmsRecordInput> & Pick<SmsRecordInput, 'userId' | 'assetId'>
-
-/** A record signed by `signerId` (its author by default), base64url as the phone deposits it. */
-function signedRecord(operationId: string, fields: RecordFields, signerId = fields.userId) {
-	const bytes = encodeSmsRecord(
-		{ at: minutesAgo(2), ...fields },
-		operationId,
-		smsRecordKey(operationId, signerId),
-	)
-	return base64UrlEncode(bytes)
-}
 
 /** The same record with one byte changed at `offset`, as a relay that edits it would. */
 function tampered(encoded: string, offset: number) {

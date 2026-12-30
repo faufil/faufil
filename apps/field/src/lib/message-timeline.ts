@@ -34,6 +34,7 @@ export interface TimelineMessage extends TimelineItemBase {
 	quote?: MessageQuoteView | null // The message this one answers
 	attachments?: MessageAttachment[] // Its images and PDF
 	writtenAt?: Date | null // Null from an older instance
+	received?: { channel: 'sms' | 'beacon'; unverified: boolean } // A teammate's record
 }
 
 export interface TimelineQueued extends TimelineItemBase {

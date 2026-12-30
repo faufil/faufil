@@ -8,6 +8,7 @@ import { isLowBattery } from '@/lib/moyen-secondary-line'
 import { formatClockTime } from '@/lib/operation-planned-end'
 import { cn } from '@/lib/utils'
 
+import { NoUserLabel } from '../no-user'
 import { SheetSection } from './asset-sheet-parts'
 import type { AssetSheetNowActions, AssetSheetNowData } from './asset-sheet-types'
 
@@ -21,34 +22,22 @@ export function AssetSheetCrew({
 	actions: Pick<AssetSheetNowActions, 'assignPerson' | 'onOpenPerson'>
 }) {
 	const { t, i18n } = useTranslation()
-	const title = t('workspace.assetSheet.crew')
-	if (crew.length === 0) {
-		return (
-			<SheetSection title={title}>
-				<p className="text-sm text-muted-foreground">{t('workspace.assetSheet.nobodyAboard')}</p>
-				{assignPerson?.(
-					<Button variant="outline" size="sm" className="mt-2">
-						<UserPlus />
-						{t('workspace.equipes.assignPerson')}
-					</Button>,
-				)}
-			</SheetSection>
-		)
-	}
-	return (
-		<SheetSection
-			title={title}
-			trailing={assignPerson?.(
-				<Button
-					variant="ghost"
-					size="icon-xs"
-					aria-label={t('workspace.equipes.assignPerson')}
-					title={t('workspace.equipes.assignPerson')}
-				>
-					<UserPlus />
-				</Button>,
-			)}
+	// « Affecter une personne » sits to the right of the title, crew or not.
+	const trailing = assignPerson?.(
+		<Button
+			variant="ghost"
+			size="icon-xs"
+			aria-label={t('workspace.equipes.assignPerson')}
+			title={t('workspace.equipes.assignPerson')}
 		>
+			<UserPlus />
+		</Button>,
+	)
+	return (
+		<SheetSection title={t('workspace.assetSheet.crew')} trailing={trailing}>
+			{crew.length === 0 && (
+				<NoUserLabel className="gap-2 text-sm text-muted-foreground" testId="asset-sheet-no-user" />
+			)}
 			<ul className="space-y-2">
 				{crew.map((member) => (
 					<li key={member.userId} className="flex items-center gap-3 text-sm">

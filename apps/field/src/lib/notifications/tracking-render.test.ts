@@ -14,8 +14,8 @@ const mockLoadSoloOuting = jest.fn(async (..._args: unknown[]): Promise<unknown>
 jest.mock('../solo-outing-store', () => ({
 	loadSoloOuting: (...args: unknown[]) => mockLoadSoloOuting(...args),
 }))
-const mockDisplay = jest.fn(async (..._args: unknown[]) => {})
-const mockCancel = jest.fn(async (..._args: unknown[]) => {})
+const mockDisplay = jest.fn(async (..._args: unknown[]) => true)
+const mockCancel = jest.fn(async (..._args: unknown[]) => true)
 const mockUpdateMission = jest.fn(async (..._args: unknown[]) => {})
 jest.mock('./index', () => ({
 	MISSION_NOTIFICATION_CHANNEL_ID: 'mission',
@@ -101,7 +101,12 @@ describe('renderTrackingNotifications on Android', () => {
 			channelId: 'mission',
 			progress: { max: 100, current: 65 },
 			largeIcon: 'notification_badge_destination',
-			data: { target: 'Map' },
+			data: { operationId: 'op-1', target: 'Map' },
+			buttons: [
+				{ id: 'arrived', title: 'Je suis arrivé' },
+				{ id: 'route', title: 'Itinéraire' },
+			],
+			category: 'en-route',
 		})
 	})
 
@@ -113,23 +118,23 @@ describe('renderTrackingNotifications on Android', () => {
 		expect(mockApplyServiceNotification).toHaveBeenCalledTimes(2)
 	})
 
-	it('without network: keeps the time it first saw the network gone', async () => {
+	it('without network for 15 s or more: keeps the time it first saw the network gone', async () => {
 		const { renderTrackingNotifications } = load()
 		mockReadConnectivity.mockResolvedValue({ online: false })
-		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { now: at(14, 12) })
-		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { now: at(14, 20) })
+		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { now: at(14, 40) })
+		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { now: at(14, 48) })
 
 		expect(mockDisplay).toHaveBeenCalledTimes(1)
 		expect(mockDisplay).toHaveBeenCalledWith(
 			expect.objectContaining({
-				body: 'Sans réseau depuis 14:12. Vos positions partiront au retour du réseau.',
+				body: 'Sans réseau depuis 14:40. Vos positions partiront au retour du réseau.',
 				largeIcon: 'notification_badge_offline',
 			}),
 		)
 
-		// Back online: our notification goes.
-		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { online: true, now: at(14, 25) })
-		expect(mockCancel).toHaveBeenCalledTimes(1)
+		// Back online: our notification goes (the first render, still waiting, removed it too).
+		await renderTrackingNotifications(REST, 'op-1', t, 'fr', { online: true, now: at(14, 50) })
+		expect(mockCancel).toHaveBeenCalledTimes(2)
 	})
 
 	it('Sortie en solo: the next Check-in from the copy the phone keeps', async () => {
@@ -173,7 +178,8 @@ describe('renderTrackingNotifications on iPhone', () => {
 		const { renderTrackingNotifications } = load()
 		await renderTrackingNotifications(REST, 'op-1', t, 'fr')
 
-		expect(mockUpdateMission).toHaveBeenCalledWith(REST, t, 'fr')
+		// At rest, no button.
+		expect(mockUpdateMission).toHaveBeenCalledWith(REST, t, 'fr', { data: {} })
 		expect(mockApplyServiceNotification).not.toHaveBeenCalled()
 		expect(mockDisplay).not.toHaveBeenCalled()
 	})

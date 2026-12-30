@@ -1,7 +1,9 @@
+import { restoredMentions } from '@faufil/domain'
 import { addDraftFiles } from './message-attachments'
 import type { MessageDraft } from './message-drafts'
 
-// A draft's files and refusal lines, kept per fil like its text.
+export type SentDraft = Pick<MessageDraft, 'text' | 'urgent' | 'replyTo' | 'files'> &
+	Partial<Pick<MessageDraft, 'location' | 'mentions'>>
 
 export const EMPTY_DRAFT: MessageDraft = {
 	text: '',
@@ -9,14 +11,15 @@ export const EMPTY_DRAFT: MessageDraft = {
 	replyTo: null,
 	files: [],
 	refused: [],
+	location: null,
+	mentions: [],
 }
 
 export function isDraftEmpty(draft: MessageDraft): boolean {
-	const { text, urgent, replyTo, files, refused } = draft
-	return text === '' && !urgent && !replyTo && files.length === 0 && refused.length === 0
+	const { text, urgent, replyTo, files, refused, location } = draft // A mention needs a text
+	return text === '' && !urgent && !replyTo && !location && files.length + refused.length === 0
 }
 
-// The paperclip, a drop and a paste all call `addFiles`.
 export function draftFileSetters(draft: MessageDraft, write: (next: MessageDraft) => void) {
 	return {
 		addFiles: (files: File[]) => write({ ...draft, ...addDraftFiles(draft, files) }),
@@ -26,18 +29,16 @@ export function draftFileSetters(draft: MessageDraft, write: (next: MessageDraft
 	}
 }
 
-// « Annuler » on a send puts its text and files back in the fil it was meant for, ahead of
-// whatever was typed there since.
-export function restoreIntoDraft(
-	current: MessageDraft,
-	sent: Pick<MessageDraft, 'text' | 'urgent' | 'replyTo' | 'files'>,
-): MessageDraft {
+// « Annuler » puts a send back in its fil, ahead of what was typed (or chosen) there since.
+export function restoreIntoDraft(current: MessageDraft, sent: SentDraft): MessageDraft {
 	const later = current.files.filter((file) => !sent.files.some((s) => s.id === file.id))
 	return {
 		...current,
 		text: current.text ? `${sent.text}\n${current.text}` : sent.text,
+		mentions: restoredMentions(current, sent),
 		urgent: current.urgent || sent.urgent,
 		replyTo: current.replyTo ?? sent.replyTo,
 		files: [...sent.files, ...later],
+		location: current.location ?? sent.location ?? null,
 	}
 }

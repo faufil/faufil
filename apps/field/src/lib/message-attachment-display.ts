@@ -1,5 +1,6 @@
 import { type MessageAttachment, isImageAttachmentType } from '@faufil/domain'
 
+import type { AuthorLabels } from './message-author-label'
 import { type MessageQuoteView, resolveMessageQuote } from './message-quote'
 
 // How a received Message's files show in its bubble, its notification and a
@@ -73,7 +74,7 @@ export function resolveQuoteWithFiles(
 	context: {
 		channelMessages: ReadonlyArray<QuotableWithFiles>
 		selfId: string | undefined
-		labels: { self: string; pc: string; deletedAuthor: string }
+		labels: { self: string; pc: string } & AuthorLabels
 		describeFiles?: (attachments: MessageAttachment[]) => string
 	},
 ): MessageQuoteView | null {

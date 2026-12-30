@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { lotProvenance } from '@/lib/import-lot-source'
 import type { SuggestionPerimeter } from '@/lib/layer-catalog/search'
 import {
 	LayerImportApiError,
@@ -19,7 +20,7 @@ import { LAYER_PALETTE } from '@/lib/layer-tree/palette'
 import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 
-import { ImportWizardDialog } from '../../import-wizard-dialog'
+import { ImportWizardDialog, type LotSource } from '../../import-wizard-dialog'
 import { useLayerMutations } from '../use-layer-mutations'
 import {
 	type ImportDestination,
@@ -55,14 +56,6 @@ function defaultTargetName(origin: Origin, stage: LayerImportStage): string {
 
 function stageOf(wizard: Wizard): LayerImportStage | null {
 	return wizard.step === 'summary' || wizard.step === 'destination' ? wizard.stage : null
-}
-
-function planInputOf(origin: Origin, perimeterOnly: boolean) {
-	return {
-		perimeterOnly,
-		isFile: origin.file !== null,
-		fileName: origin.file?.name ?? '',
-	}
 }
 
 function stepIndexOf(step: Wizard['step']): number {
@@ -195,7 +188,7 @@ export function LayerImportWizard({
 		parentLayerId: null,
 		color: LAYER_PALETTE[2].value,
 	})
-	const [handoffFile, setHandoffFile] = useState<File | null>(null)
+	const [handoff, setHandoff] = useState<LotSource | null>(null)
 
 	// Bumped on close: an answer that arrives afterwards belongs to nobody.
 	const session = useRef(0)
@@ -214,6 +207,7 @@ export function LayerImportWizard({
 		setPerimeterOnly(false)
 		setDestination('layer')
 		setTarget({ name: '', parentLayerId: null, color: LAYER_PALETTE[2].value })
+		setHandoff(null)
 	}
 
 	function close() {
@@ -295,25 +289,23 @@ export function LayerImportWizard({
 
 	const sourceName = origin.file?.name ?? origin.address?.url ?? ''
 	const stage = stageOf(wizard)
-	const plan = stage ? planImport(stage, planInputOf(origin, perimeterOnly)) : null
+	const plan = stage ? planImport(stage, { perimeterOnly }) : null
 	const stepIndex = stepIndexOf(wizard.step)
 	const prefix = 'workspace.layersPanel.importWizard'
 
-	// POI and Zones: the lot wizard takes over with the file already dropped.
-	if (handoffFile) {
+	// POI and Zones: the lot wizard takes over with the reading the server holds.
+	if (handoff) {
 		return (
 			<ImportWizardDialog
 				open={open}
-				onOpenChange={(next) => {
-					if (!next) {
-						setHandoffFile(null)
-						close()
-					}
+				onOpenChange={(next) => !next && close()}
+				{...{ operationId, poiTypes, zoneTypes }}
+				source={handoff}
+				onBack={() => setHandoff(null)}
+				onError={(error) => {
+					setHandoff(null)
+					setWizard({ step: 'error', error })
 				}}
-				operationId={operationId}
-				poiTypes={poiTypes}
-				zoneTypes={zoneTypes}
-				initialFile={handoffFile}
 			/>
 		)
 	}
@@ -378,8 +370,8 @@ export function LayerImportWizard({
 					<ImportDestinationStep
 						count={plan.objectCount}
 						linked={plan.linked}
-						poiAndZonesAvailable={plan.poiAndZonesAvailable}
-						destination={plan.linked ? 'layer' : destination}
+						poiZonesRefusal={plan.poiZonesRefusal}
+						destination={plan.poiZonesRefusal ? 'layer' : destination}
 						onDestinationChange={setDestination}
 						target={target}
 						onTargetChange={setTarget}
@@ -398,12 +390,19 @@ export function LayerImportWizard({
 						primary={primaryAction({
 							step: wizard.step,
 							linked: plan.linked,
-							toPoiZones: destination === 'poi-zones' && origin.file !== null,
+							toPoiZones: destination === 'poi-zones' && plan.poiZonesRefusal === null,
 							disabled: busy || target.name.trim() === '',
 							label: importLabelKey(plan.linked, stage.invalidCount),
 						})}
 						onContinue={() => setWizard({ step: 'destination', stage })}
-						onHandoff={() => setHandoffFile(origin.file)}
+						onHandoff={() =>
+							setHandoff({
+								stageId: stage.stageId,
+								perimeterOnly,
+								lotName: target.name.trim(),
+								...lotProvenance(origin.file, origin.address?.url ?? null),
+							})
+						}
 						onImport={() => void runImport(stage)}
 						count={plan.objectCount}
 					/>

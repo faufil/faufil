@@ -59,6 +59,12 @@
 	"faufil.gestures.trouble": {
 		"message": "En cas de problème"
 	},
+	"faufil.gestures.help": {
+		"message": "Aide"
+	},
+	"faufil.gestures.more": {
+		"message": "Voir les {count} autres"
+	},
 	"faufil.media.play": {
 		"message": "Lire la vidéo : {label}"
 	},
@@ -130,5 +136,32 @@
 	},
 	"faufil.footer.licence": {
 		"message": "Licence CC BY-SA 4.0"
+	},
+	"faufil.docMode.label": {
+		"message": "Documentation pour"
+	},
+	"faufil.docMode.cloud": {
+		"message": "Cloud"
+	},
+	"faufil.docMode.self": {
+		"message": "Auto-hébergement"
+	},
+	"faufil.docMode.cloudHint": {
+		"message": "Vous utilisez faufil.app"
+	},
+	"faufil.docMode.selfHint": {
+		"message": "Faufil tourne sur votre serveur"
+	},
+	"faufil.docMode.guide": {
+		"message": "Héberger son instance"
+	},
+	"faufil.docMode.banner": {
+		"message": "Cette page concerne l'auto-hébergement."
+	},
+	"faufil.docMode.bannerCloud": {
+		"message": "Vous lisez la documentation Cloud."
+	},
+	"faufil.docMode.switchToSelf": {
+		"message": "Passer en auto-hébergement"
 	}
 }

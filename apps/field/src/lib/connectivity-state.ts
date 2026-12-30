@@ -7,7 +7,11 @@ export interface ConnectivityState {
 	// captive-portal wifi is "connected" and can reach nothing — draining the outbox there
 	// would burn attempts against a network that refuses every one.
 	online: boolean
+	// What carries it, for the map's send pill: Wi-Fi, mobile data, or anything else.
+	transport?: InternetTransport
 }
+
+export type InternetTransport = 'wifi' | 'cellular' | 'other'
 
 // The transition that matters is offline → online. Reacting to every state change would
 // also fire on "online → online" chatter (a wifi handover, a signal strength change),
@@ -27,6 +31,8 @@ export function becameOnline(previous: ConnectivityState | null, next: Connectiv
 export function toConnectivityState(state: {
 	isConnected: boolean | null
 	isInternetReachable: boolean | null
+	type?: string
 }): ConnectivityState {
-	return { online: Boolean(state.isConnected) && (state.isInternetReachable ?? true) }
+	const transport = state.type === 'wifi' || state.type === 'cellular' ? state.type : 'other'
+	return { online: Boolean(state.isConnected) && (state.isInternetReachable ?? true), transport }
 }

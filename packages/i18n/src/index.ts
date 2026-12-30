@@ -1,8 +1,5 @@
-// Configuration i18next partagée (français et anglais dès le départ,
-// même bibliothèque pour App PC et App Terrain).
-//
-// Volontairement minimal : pas de clé de traduction encore définie, elles arrivent au
-// fil des features via /to-spec → /to-tickets → /implement, pas d'un bloc.
+// Configuration i18next partagée par les deux apps, en français et en anglais, et notes de
+// version courtes.
 
 import i18next from 'i18next'
 import type { i18n } from 'i18next'
@@ -10,6 +7,7 @@ import en from './locales/en.json'
 import fr from './locales/fr.json'
 
 export * from './duration-label'
+export * from './release-notes'
 export * from './resolve-locale'
 
 export const defaultNamespace = 'translation'

@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { DataTable, type DataTableColumn } from '@/components/data-table'
+import { DataTable } from '@/components/data-table'
 import { FilterBar } from '@/components/filter-bar'
 import {
 	AlertDialog,
@@ -26,13 +26,13 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { type RouterOutputs, useTRPC } from '@/lib/trpc'
+import { useTRPC } from '@/lib/trpc'
 import { useShowMore } from '@/lib/use-show-more'
 
-import { InviteStatusBadge, TierBadge } from './admin-pills'
+import { AdminPageHeader } from './admin-page-header'
+import { InviteOrganizationAction } from './invite-organization-action'
+import { type Invite, useInviteColumns } from './org-invite-columns'
 import { OrgInviteDialog } from './org-invite-dialog'
-
-type Invite = RouterOutputs['organizationProvisioningInvite']['list'][number]
 
 const routeApi = getRouteApi('/app-layout/instance-admin/organizations/invitations')
 const STATUSES = [
@@ -50,53 +50,6 @@ function errorMessageKey(error: unknown): string {
 	return 'common.mutationError'
 }
 
-function useColumns(): DataTableColumn<Invite>[] {
-	const { t, i18n } = useTranslation()
-	return [
-		{
-			key: 'email',
-			header: t(`${key}.columns.email`),
-			cell: (invite) => (
-				<span className="flex flex-col">
-					<span className="font-medium">{invite.email}</span>
-					{invite.organizationName && (
-						<span className="text-xs text-muted-foreground">
-							{t(`${key}.organizationLine`, { name: invite.organizationName })}
-						</span>
-					)}
-				</span>
-			),
-		},
-		{
-			key: 'tier',
-			header: t(`${key}.columns.tier`),
-			cell: (invite) => <TierBadge tier={invite.tier} />,
-		},
-		{
-			key: 'status',
-			header: t(`${key}.columns.status`),
-			cell: (invite) => <InviteStatusBadge status={invite.status} />,
-		},
-		{
-			key: 'expiresAt',
-			header: t(`${key}.columns.expiresAt`),
-			kind: 'number',
-			cell: (invite) =>
-				invite.status === 'pending' || invite.status === 'expired'
-					? new Date(invite.expiresAt).toLocaleDateString(i18n.language, {
-							day: '2-digit',
-							month: '2-digit',
-						})
-					: '—',
-		},
-		{
-			key: 'createdBy',
-			header: t(`${key}.columns.createdBy`),
-			cell: (invite) => invite.createdByName ?? invite.createdByEmail ?? '—',
-		},
-	]
-}
-
 // (mockup admin-04) — the provisioning invitations, list first: one chip per
 // state with its count, and « Inviter une Organisation » opens its window
 // (`?create=true`, from the header button or the « À traiter » card).
@@ -106,7 +59,7 @@ export function OrgInvitesPage() {
 	const navigate = useNavigate()
 	const { create, email, tier } = routeApi.useSearch()
 	const [status, setStatus] = useState<OrganizationProvisioningInviteStatus | null>(null)
-	const columns = useColumns()
+	const columns = useInviteColumns()
 	const { data: invites, isLoading } = useQuery(
 		trpc.organizationProvisioningInvite.list.queryOptions(),
 	)
@@ -119,6 +72,10 @@ export function OrgInvitesPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader
+				title={t('instanceAdmin.nav.invitations')}
+				action={<InviteOrganizationAction />}
+			/>
 			<FilterBar
 				chipsLabel={t(`${key}.statusFilterLabel`)}
 				chips={[

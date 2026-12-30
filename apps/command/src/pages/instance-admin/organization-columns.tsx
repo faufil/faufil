@@ -1,15 +1,18 @@
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import type { DataTableColumn } from '@/components/data-table'
-import { cn } from '@/lib/utils'
 
 import { TierBadge, formatAgo } from './admin-pills'
-import { type AdoptionOrganization, HEALTH_DOT_CLASS } from './organization-adoption-row'
+import {
+	OrganizationMembersCell,
+	OrganizationNameCell,
+	OrganizationState,
+} from './organization-cells'
+import type { AdoptionOrganization } from './organization-menu'
 import { OrganizationStorageCell } from './organization-storage-cell'
 
-// (mockup admin-02) — the columns of the Organisations list: health dot, name (a
-// link to the fiche) and tag, Palier, members, Operations, space, last activity.
+// The columns of the Organisations list: logo, name (a link to the fiche) and tag, state,
+// Palier, members, Operations, space, last activity.
 export function useOrganizationColumns(): DataTableColumn<AdoptionOrganization>[] {
 	const { t } = useTranslation()
 	const key = 'instanceAdmin.organizations.adoption'
@@ -17,28 +20,12 @@ export function useOrganizationColumns(): DataTableColumn<AdoptionOrganization>[
 		{
 			key: 'organization',
 			header: t(`${key}.columns.organization`),
-			cell: (organization) => (
-				<span className="flex items-center gap-2.5">
-					<span
-						className={cn('size-2 shrink-0 rounded-full', HEALTH_DOT_CLASS[organization.health])}
-						title={t(`${key}.health.${organization.state}`)}
-						aria-hidden
-					/>
-					<span className="flex min-w-0 flex-col">
-						<Link
-							to="/instance-admin/organizations/$organizationId"
-							params={{ organizationId: organization.id }}
-							className="truncate font-medium text-foreground hover:underline"
-						>
-							{organization.name}
-						</Link>
-						<span className="truncate text-xs text-muted-foreground">
-							{t('instanceAdmin.organizations.tagLine', { tag: organization.tag })}
-						</span>
-						<span className="sr-only">{t(`${key}.health.${organization.state}`)}</span>
-					</span>
-				</span>
-			),
+			cell: (organization) => <OrganizationNameCell organization={organization} />,
+		},
+		{
+			key: 'state',
+			header: t(`${key}.columns.state`),
+			cell: (organization) => <OrganizationState {...organization} />,
 		},
 		{
 			key: 'tier',
@@ -48,8 +35,7 @@ export function useOrganizationColumns(): DataTableColumn<AdoptionOrganization>[
 		{
 			key: 'members',
 			header: t(`${key}.columns.members`),
-			kind: 'number',
-			cell: (organization) => organization.memberCount,
+			cell: (organization) => <OrganizationMembersCell organization={organization} />,
 		},
 		{
 			key: 'operations',

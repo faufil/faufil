@@ -129,27 +129,27 @@ describe('instanceAdmin.serverMetrics', () => {
 		expect(result.diskDaysUntilFull['/']).toBeCloseTo(6, 1)
 	})
 
-	it('reports collection as not configured without NAVIS_NODE_EXPORTER_URL', async () => {
-		const previous = process.env.NAVIS_NODE_EXPORTER_URL
-		process.env.NAVIS_NODE_EXPORTER_URL = ''
+	it('reports collection as not configured without FAUFIL_NODE_EXPORTER_URL', async () => {
+		const previous = process.env.FAUFIL_NODE_EXPORTER_URL
+		process.env.FAUFIL_NODE_EXPORTER_URL = ''
 		try {
 			expect((await getServerMetrics('1h')).configured).toBe(false)
 		} finally {
-			if (previous === undefined) Reflect.deleteProperty(process.env, 'NAVIS_NODE_EXPORTER_URL')
-			else process.env.NAVIS_NODE_EXPORTER_URL = previous
+			if (previous === undefined) Reflect.deleteProperty(process.env, 'FAUFIL_NODE_EXPORTER_URL')
+			else process.env.FAUFIL_NODE_EXPORTER_URL = previous
 		}
 	})
 
-	it('shows the capacity only when NAVIS_NETWORK_CAPACITY_MBPS is set', async () => {
-		const previous = process.env.NAVIS_NETWORK_CAPACITY_MBPS
+	it('shows the capacity only when FAUFIL_NETWORK_CAPACITY_MBPS is set', async () => {
+		const previous = process.env.FAUFIL_NETWORK_CAPACITY_MBPS
 		try {
-			process.env.NAVIS_NETWORK_CAPACITY_MBPS = ''
+			process.env.FAUFIL_NETWORK_CAPACITY_MBPS = ''
 			expect((await getServerMetrics('1h')).networkCapacityMbps).toBeNull()
-			process.env.NAVIS_NETWORK_CAPACITY_MBPS = '1000'
+			process.env.FAUFIL_NETWORK_CAPACITY_MBPS = '1000'
 			expect((await getServerMetrics('1h')).networkCapacityMbps).toBe(1000)
 		} finally {
-			if (previous === undefined) Reflect.deleteProperty(process.env, 'NAVIS_NETWORK_CAPACITY_MBPS')
-			else process.env.NAVIS_NETWORK_CAPACITY_MBPS = previous
+			if (previous === undefined) Reflect.deleteProperty(process.env, 'FAUFIL_NETWORK_CAPACITY_MBPS')
+			else process.env.FAUFIL_NETWORK_CAPACITY_MBPS = previous
 		}
 	})
 

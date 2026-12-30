@@ -1,10 +1,10 @@
-// A push carries no name and no text. On receipt the phone asks the server,
-// with the person's session, what the notification should say. The ring does not wait for it:
-// after CONTENT_WAIT_MS the categorical text goes out, and a late answer replaces it in place,
-// without ringing again. Never logs the answer: names and messages stay out of diagnostics.
-import type { NotificationContent } from '@faufil/domain'
+// A push carries no name and no text: on receipt the phone asks the server what it should say.
+// The ring does not wait: after CONTENT_WAIT_MS the categorical text goes out, and a late answer
+// replaces it without ringing again. Never logs the answer: names stay out of diagnostics.
+import { type NotificationContent, OPERATION_OPENED_CODE } from '@faufil/domain'
 
 import type { FamilyNotification } from '.'
+import { buttonsOf } from './notification-buttons'
 import { notificationText } from './notification-text'
 
 export const CONTENT_WAIT_MS = 3000
@@ -40,13 +40,14 @@ export async function displayWrittenPush(
 	if (late) await deps.displayPush({ ...late, id, silentUpdate: true }).catch(deps.onError)
 }
 
-// No server text for a lifted SOS: its push goes to the person, not to an audience.
+// No server text for a lifted SOS (its push goes to the person) nor for an opening (no name).
 function writtenNotification(
 	push: { logEntryId: string; code: string },
 	generic: Notification,
 	deps: WrittenContentDeps,
 ): Promise<Notification | null> | null {
-	if (!deps.fetchContent || push.code === 'SOS_LIFTED') return null
+	const categorical = push.code === 'SOS_LIFTED' || push.code === OPERATION_OPENED_CODE
+	if (!deps.fetchContent || categorical) return null
 	return deps.fetchContent(push.logEntryId).then(
 		(content) => {
 			const text = notificationText(content, deps.translate, deps.language ?? 'fr', generic.title)
@@ -56,10 +57,28 @@ function writtenNotification(
 				title: text.title || generic.title,
 				body: text.body || generic.body,
 				...(authorName ? { badge: { authorName } } : {}),
+				...writtenButtons(content, generic, deps.translate),
 			}
 		},
 		() => null,
 	)
+}
+
+// The state now decides: an Alerte taken in charge or closed has no button left; « Répondre »
+// shows when the server gave the fil to write into, which a button press reads back.
+function writtenButtons(
+	content: NotificationContent,
+	generic: Notification,
+	t: WrittenContentDeps['translate'],
+): Partial<Notification> {
+	if (content.kind === 'alert' && content.state !== 'open')
+		return { buttons: [], category: undefined }
+	if (content.kind !== 'message' || !generic.category) return {}
+	if (!content.reply) return { buttons: [], category: undefined }
+	return {
+		buttons: buttonsOf('message', t),
+		data: { ...generic.data, reply: content.reply },
+	}
 }
 
 const WAITED = Symbol('waited')

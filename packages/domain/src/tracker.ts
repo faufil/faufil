@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { reportIntervalSecondsSchema } from './connectors'
 import { operationStatusSchema } from './operation'
 import {
 	accuracyMetersSchema,
@@ -10,6 +11,7 @@ import {
 	positionReportInputSchema,
 	speedMetersPerSecondSchema,
 } from './position'
+export * from './connectors'
 
 // The nature of a Tracker (a non-User position source). Mirrors the DB
 // `tracker_kind` enum (packages/db/src/schema.ts); kept in sync by hand, same
@@ -66,18 +68,14 @@ export const fakeTrackerSchema = z.object({
 })
 export type FakeTracker = z.infer<typeof fakeTrackerSchema>
 
-// `tracker.report` input: the same position payload as a User's own
-// `position.report`, minus `operationId` (and there is no `assetId` on either) —
-// both are derived server-side from the authenticated Tracker, never trusted from
-// the caller. A device authenticates as itself and only reports where it is.
+// `tracker.report` input: a User's `position.report` payload minus `operationId`;
+// Operation and Moyen are derived server-side from the authenticated Tracker, never trusted.
 export const trackerReportInputSchema = positionReportInputSchema.omit({ operationId: true })
 export type TrackerReportInput = z.infer<typeof trackerReportInputSchema>
 
-// Reception mode of an Organization Tracker. Mirrors the DB
-// `organization_tracker_mode` enum (kept in sync by hand, same precedent as
-// `trackerKindSchema`). `private` = Operation-specific encrypted channel, received via
-// an App PC serial bridge; `public` = open channel, unencrypted, received via a public
-// MQTT daemon (surfaced with a loud "unencrypted" UI badge).
+// Reception mode, mirrors the DB `organization_tracker_mode` enum by hand.
+// `private` = Operation's encrypted channel via an App PC serial bridge; `public` = open
+// unencrypted channel via a public MQTT daemon (loud "unencrypted" UI badge).
 export const organizationTrackerModeSchema = z.enum(['private', 'public'])
 export type OrganizationTrackerMode = z.infer<typeof organizationTrackerModeSchema>
 
@@ -89,7 +87,10 @@ export const organizationTrackerSchema = z.object({
 	id: z.string().uuid(),
 	organizationId: z.string().uuid(),
 	kind: trackerKindSchema,
-	mode: organizationTrackerModeSchema,
+	// `mode` is Meshtastic only; a Connector's device has `connectorId`.
+	mode: organizationTrackerModeSchema.nullable(),
+	connectorId: z.string().uuid().nullable(),
+	reportIntervalSeconds: z.number().int().nullable(),
 	nodeId: z.string().min(1),
 	label: z.string().min(1),
 	lastBatteryLevel: z.number().int().nullable(),
@@ -98,9 +99,8 @@ export const organizationTrackerSchema = z.object({
 	createdAt: z.date(),
 })
 
-// The server-resolved display status of an Organization Tracker (freshness
-// tiers on `lastSeenAt` + a battery threshold). The client receives this
-// resolved value, never the raw thresholds.
+// server-resolved display status (freshness on `lastSeenAt` + battery). The
+// client receives this value, never the raw thresholds.
 export const organizationTrackerStatusSchema = z.enum(['active', 'warning', 'lost', 'low_battery'])
 export type OrganizationTrackerStatusValue = z.infer<typeof organizationTrackerStatusSchema>
 
@@ -112,31 +112,31 @@ export const organizationTrackerWithStatusSchema = organizationTrackerSchema.ext
 export type OrganizationTrackerWithStatus = z.infer<typeof organizationTrackerWithStatusSchema>
 export type OrganizationTracker = z.infer<typeof organizationTrackerSchema>
 
-// The "Mes balises" registry editor. `kind` is fixed to `meshtastic`
-// server-side (the only provisioned kind), so it isn't an input. `mode='public'` is
-// the unencrypted public-reception device, flagged in the UI.
+// The "Mes balises" registry editor. With `connectorId`: a
+// Connector's device (`external_api`), interval prefilled by its type. Without: Meshtastic,
+// `mode` required (router check); `mode='public'` is the unencrypted device, flagged in the UI.
 export const createOrganizationTrackerInputSchema = z.object({
 	organizationId: z.string().uuid(),
 	nodeId: z.string().min(1),
-	mode: organizationTrackerModeSchema,
+	mode: organizationTrackerModeSchema.optional(),
 	label: z.string().min(1),
+	connectorId: z.string().uuid().optional(),
+	reportIntervalSeconds: reportIntervalSecondsSchema.optional(),
 })
 export type CreateOrganizationTrackerInput = z.infer<typeof createOrganizationTrackerInputSchema>
 
-// Relabel/re-mode/re-node an existing registry device. `nodeId` is editable (a device
-// may be re-flashed onto a new node id); its uniqueness within the Organization is
-// re-enforced by the router.
+// Relabel/re-mode/re-node a device (re-flashed onto a new node id); uniqueness re-checked.
 export const updateOrganizationTrackerInputSchema = z.object({
 	id: z.string().uuid(),
 	nodeId: z.string().min(1),
-	mode: organizationTrackerModeSchema,
+	mode: organizationTrackerModeSchema.optional(),
 	label: z.string().min(1),
+	reportIntervalSeconds: reportIntervalSecondsSchema.optional(),
 })
 export type UpdateOrganizationTrackerInput = z.infer<typeof updateOrganizationTrackerInputSchema>
 
-// Bind a registry device to a Moyen for one Operation (a `trackers`
-// row). `reportByNode` resolves the active binding server-side; this is the
-// write side.
+// Bind a registry device to a Moyen for one Operation (a `trackers` row);
+// `reportByNode` resolves the active binding server-side.
 export const bindOrganizationTrackerInputSchema = z.object({
 	organizationTrackerId: z.string().uuid(),
 	operationId: z.string().uuid(),

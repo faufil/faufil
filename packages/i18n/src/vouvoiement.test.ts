@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { leaves } from './locale-leaves'
-import fr from './locales/fr.json'
+import { frTexts as fr } from './locale-texts'
 
 // The apps say « vous », never « tu ». No `i` flag: an acronym in
 // capitals (TA, TE) is not a pronoun.

@@ -1,17 +1,14 @@
 import { formatAgeSince } from '@faufil/i18n'
 import { Users } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
 
 import { useRelativeTimeLabel } from '../hooks/useRelativeTimeLabel'
 import { resolveAssetStatusLabel } from '../lib/asset-status-label'
 import { resolveIconColor } from '../lib/contrast-color'
 import { formatDistanceMeters, haversineDistanceMeters } from '../lib/geo'
-import { themedStyles } from '../theme'
-import { Avatar } from './Avatar'
+import { AssetDetailCrew } from './AssetDetailCrew'
 import { MapSheet } from './MapSheet'
 import { SheetHeader } from './MapSheetParts'
-import { Text } from './Text'
 
 export interface AssetDetail {
 	name: string
@@ -30,9 +27,8 @@ interface Props {
 }
 
 // A Moyen tapped on the map (planche 23): its Status and how far it is, when
-// its position was last sent, then its crew.
+// its position was last sent, then its crew or « Sans utilisateur ».
 export function AssetDetailSheet({ visible, asset, selfReading, onClose }: Props) {
-	const styles = useStyles()
 	const { t, i18n } = useTranslation()
 	// Keeps « il y a 2 min » current while the sheet stays open.
 	useRelativeTimeLabel(asset?.lastCapturedAt ?? null)
@@ -63,20 +59,7 @@ export function AssetDetailSheet({ visible, asset, selfReading, onClose }: Props
 				/>
 			}
 		>
-			{asset.crew.map((member, index) => (
-				<View key={`${member.userName}-${index}`} style={styles.crewRow}>
-					{/* The photo, initials without one (maquette 06). */}
-					<Avatar name={member.userName} imageUrl={member.userImage} size={40} decorative />
-					<Text style={styles.crewName} numberOfLines={1}>
-						{member.userName}
-					</Text>
-				</View>
-			))}
+			<AssetDetailCrew crew={asset.crew} />
 		</MapSheet>
 	)
 }
-
-const useStyles = themedStyles((colors) => ({
-	crewRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-	crewName: { flex: 1, fontSize: 16, color: colors.foreground },
-}))

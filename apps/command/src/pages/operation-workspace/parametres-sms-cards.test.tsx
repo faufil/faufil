@@ -1,23 +1,12 @@
-import type { TeamSmsSettings } from '@faufil/domain'
 import { createI18nInstance } from '@faufil/i18n'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-let settings: TeamSmsSettings
-const mutateAsync = vi.fn((input: Partial<TeamSmsSettings>) =>
-	Promise.resolve({ ...settings, ...input }),
-)
-vi.mock('@tanstack/react-query', () => ({
-	useQuery: () => ({ data: settings }),
-	useMutation: () => ({ mutateAsync, isPending: false }),
-	useQueryClient: () => ({ setQueryData: vi.fn() }),
-}))
-function makeAutoTrpc(): unknown {
-	const callable = () => ({})
-	return new Proxy(callable, { get: () => makeAutoTrpc() })
-}
-vi.mock('@/lib/trpc', () => ({ useTRPC: () => makeAutoTrpc() }))
+import { mutateAsync, resetSettings, setSettings } from './team-sms-cards-fake'
+
+vi.mock('@tanstack/react-query', () => import('./team-sms-cards-fake'))
+vi.mock('@/lib/trpc', () => import('./team-sms-cards-fake'))
 
 const { I18nextProvider } = await import('react-i18next')
 const { TeamSmsCards } = await import('./parametres-sms-cards')
@@ -30,7 +19,7 @@ beforeAll(async () => {
 })
 beforeEach(() => {
 	mutateAsync.mockClear()
-	settings = { number: null, name: null, enabled: false, teammatesEnabled: false }
+	resetSettings()
 })
 
 function renderCards(disabled = false) {
@@ -41,17 +30,11 @@ function renderCards(disabled = false) {
 	)
 }
 
-// The team's number and « SMS entre équipiers », both off by default.
+// The team's number and « SMS entre équipiers », both off by default. Which card shows:
+// parametres-sms-cards-visibility.test.tsx.
 describe('TeamSmsCards', () => {
-	it('shows the number fields only once the setting is on', () => {
-		renderCards()
-		expect(screen.getByText("Numéro pour les SMS de l'équipe")).toBeTruthy()
-		expect(screen.getByText('SMS entre équipiers')).toBeTruthy()
-		expect(screen.queryByLabelText('Nom affiché')).toBeNull()
-	})
-
 	it('saves each change on its own', async () => {
-		settings = { ...settings, enabled: true }
+		setSettings({ enabled: true, teammatesEnabled: true })
 		renderCards()
 		await userEvent.type(screen.getByLabelText('Numéro'), '06 39 98 12 34')
 		await userEvent.tab()
@@ -65,12 +48,12 @@ describe('TeamSmsCards', () => {
 		await userEvent.click(teammates as HTMLElement)
 		expect(mutateAsync).toHaveBeenLastCalledWith({
 			operationId: 'operation',
-			teammatesEnabled: true,
+			teammatesEnabled: false,
 		})
 	})
 
 	it('saves an emptied name as no name', async () => {
-		settings = { ...settings, enabled: true, name: 'Permanence' }
+		setSettings({ enabled: true, name: 'Permanence' })
 		renderCards()
 		await userEvent.clear(screen.getByLabelText('Nom affiché'))
 		await userEvent.tab()
@@ -78,7 +61,7 @@ describe('TeamSmsCards', () => {
 	})
 
 	it('is read-only when disabled', () => {
-		settings = { ...settings, enabled: true, number: '+33639981234' }
+		setSettings({ enabled: true, teammatesEnabled: true, number: '+33639981234' })
 		renderCards(true)
 		for (const control of screen.getAllByRole('switch')) {
 			expect((control as HTMLButtonElement).disabled).toBe(true)

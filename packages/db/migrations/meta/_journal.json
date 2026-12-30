@@ -918,6 +918,55 @@
       "when": 1798454668853,
       "tag": "0130_message_location_mentions",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1798508294279,
+      "tag": "0131_message_author_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1798540260634,
+      "tag": "0132_tracker_positions_dedupe",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1798552302080,
+      "tag": "0133_connectors",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1798564648711,
+      "tag": "0134_meshcore",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1798564954434,
+      "tag": "0135_linked_beacons",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1798578375064,
+      "tag": "0136_data_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1798594824236,
+      "tag": "0137_meshcore_replies",
+      "breakpoints": true
     }
   ]
 }

@@ -25,9 +25,7 @@ import { OrganizationPageHead } from './organization-page-head'
 
 type TrackerRow = RouterOutputs['organizationTracker']['list'][number]
 
-// The device's server-resolved status (freshness on lastSeenAt + battery
-// thresholds). Active is a subtle outline; the problem states use the warning
-// variant with a distinguishing glyph, since the Badge palette has no destructive tone.
+// server-resolved status; problem states use the warning variant + a glyph.
 const STATUS_BADGE: Record<
 	TrackerRow['status'],
 	{ variant: 'outline' | 'warning'; icon: string; key: string }
@@ -48,10 +46,8 @@ function TrackerStatusBadge({ status }: { status: TrackerRow['status'] }) {
 	)
 }
 
-// "Mes balises": the Organization's registry of physical Meshtastic
-// devices, with per-device affectation (binding to a Moyen for an Operation) + health
-// mirror. `mode='public'` devices broadcast on an UNENCRYPTED public channel, flagged
-// prominently. Gated to canManage (Org Admin/Éditeur), like the other Org catalogs.
+// "Mes balises": the Organization's Meshtastic devices, their bindings to a
+// Moyen and health. `mode='public'` (UNENCRYPTED) is flagged; gated to canManage.
 export function TrackersPanel({
 	organizationId,
 	canManage,
@@ -215,7 +211,12 @@ function EditTrackerDialog({
 	const { register, errors, isSubmitting, onSubmit } = useEditEntityDialog({
 		schema: updateOrganizationTrackerInputSchema,
 		values: tracker
-			? { id: tracker.id, nodeId: tracker.nodeId, mode: tracker.mode, label: tracker.label }
+			? {
+					id: tracker.id,
+					nodeId: tracker.nodeId,
+					mode: tracker.mode ?? undefined,
+					label: tracker.label,
+				}
 			: undefined,
 		onClose: () => onOpenChange(false),
 		mutation: updateTracker,
@@ -281,8 +282,7 @@ function DeleteTrackerDialog({
 	)
 }
 
-// Per-device affectations: the binding history (most recent first) with an unbind on a
-// live binding, and a bind form (pick an Operation of this Org, then one of its Moyens).
+// Per-device bindings (most recent first, unbind on a live one) and a bind form (Operation, then Moyen).
 function AffectationsDialog({
 	tracker,
 	organizationId,

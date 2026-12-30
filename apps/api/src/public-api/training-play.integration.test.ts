@@ -117,9 +117,17 @@ const reading = (minutesAgo: number, lat: number) => ({
 })
 
 describe('/v1 training characters', () => {
-	it('moves the asset, and positions dated 10 minutes back enter its trail', async () => {
+	// The Operation opens at its creation: a position dated before is ignored, as for any source.
+	it('moves the asset, and positions dated back enter its trail from the opening on', async () => {
 		const { ctx, operationId, assetId, act } = await training()
-		const sent = await act({ type: 'positions', readings: [reading(10, 44.7), reading(0, 44.71)] })
+		await db
+			.update(operations)
+			.set({ activatedAt: new Date(Date.now() - 20 * 60_000) })
+			.where(eq(operations.id, operationId))
+		const sent = await act({
+			type: 'positions',
+			readings: [reading(30, 44.69), reading(10, 44.7), reading(0, 44.71)],
+		})
 		expect(sent.status).toBe(200)
 		expect(sent.body).toEqual({ id: null })
 

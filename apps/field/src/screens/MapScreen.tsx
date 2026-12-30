@@ -11,6 +11,7 @@ import { View } from 'react-native'
 
 import { DestinationCard } from '../components/DestinationCard'
 import { ScreenTouchRoot } from '../components/HelpTip'
+import type { MapSos } from '../components/MapSos'
 import { RestoredCacheNotice } from '../components/RestoredCacheNotice'
 import { TargetAssetDestinationCard } from '../components/TargetAssetDestination'
 import { useCameraFollowGesture } from '../hooks/useCameraFollowGesture'
@@ -49,6 +50,7 @@ import { MapScreenMessagePlace, useMessagePlaceTarget } from './MapScreen.Messag
 import { useOfflineZoneMode } from './MapScreen.OfflineZone'
 import { MapScreenOverlays } from './MapScreen.Overlays'
 import { MapScreenPoiCreation, usePoiAim } from './MapScreen.PoiCreation'
+import { useMapPointPick } from './MapScreen.PointPick'
 import { MapScreenRouteLayers } from './MapScreen.RouteLayers'
 import { MapScreenSearchPlaceLayer } from './MapScreen.SearchPlaceLayer'
 import { MapScreenSelfMarkerLayers } from './MapScreen.SelfMarkerLayers'
@@ -86,8 +88,7 @@ interface Props {
 	// loop; the POI-create flow here is the only direct user of `enqueue`/`cancel`/`dismiss`.
 	outbox: FieldOutboxApi
 	soloSlot?: React.ReactNode
-	// The SOS, at its fixed place in the map's top row (MainTabs owns it).
-	sosSlot?: React.ReactNode
+	sos?: MapSos // The SOS in the map's top row, owned by MainTabs
 }
 
 // The screen wires the map's hooks together; each concern lives in its own
@@ -100,7 +101,7 @@ export function MapScreen({
 	locatedPoi,
 	outbox,
 	soloSlot,
-	sosSlot,
+	sos,
 }: Props) {
 	// Frozen in the background; MainTabs' own hooks keep the live reading.
 	const lastReading = useForegroundValue(liveReading)
@@ -177,8 +178,7 @@ export function MapScreen({
 		toasts,
 		setToasts,
 	} = sheets
-	// in-Operation Liaison verdict (MapScreen only ever mounts inside one),
-	// same call as ChangeAssetSheet's own `useLiaisonState(true)`.
+	// in-Operation Liaison verdict, same call as ChangeAssetSheet's `useLiaisonState(true)`.
 	const offline = useLiaisonState(true).status === 'lost'
 	const poiDeletion = usePoiDeletion({
 		poiQueryKey: data.poiQueryKey,
@@ -186,8 +186,7 @@ export function MapScreen({
 		deletingPoiId: sheets.deletingPoiId,
 		setDeletingPoiId: sheets.setDeletingPoiId,
 	})
-	// The `poi.create` mutation and the provisional-marker/toast/outbox wiring around
-	// one submission attempt (see usePoiCreationSubmission).
+	// `poi.create` and its provisional-marker/toast/outbox wiring (usePoiCreationSubmission).
 	const { createPoiIsPending, submitPoiCreation, handleToastAction } = usePoiCreationSubmission({
 		operationId,
 		outbox,
@@ -279,11 +278,8 @@ export function MapScreen({
 	// paint constants (see `markerPulsePhase` in the layers below). Label collision is
 	// handled natively (`textOptional`, `symbolSortKey` — see marker-feature.ts).
 	const draft = useMemo(() => draftMarker(poiFlow), [poiFlow])
-	const poiAim = usePoiAim({
-		mapRef,
-		aimedCenterRef,
-		visibleTop: controlsTop,
-	})
+	const poiAim = usePoiAim({ mapRef, aimedCenterRef, visibleTop: controlsTop })
+	const pick = useMapPointPick({ ...poiAim, lastReading }) // « Choisir sur la carte »
 	// « Voir la zone », the Pack's limit offline: layers, sheet, camera.
 	const zone = useOfflineZoneMode({
 		...{ ...zoneDisplay, cameraRef, mapRef, safeTop, position: lastReading, viewport },
@@ -444,8 +440,8 @@ export function MapScreen({
 					testID="map-libre-map"
 					style={styles.map}
 					{...basemapProps}
-					onRegionIsChanging={handleRegionIsChanging}
-					onRegionDidChange={handleRegionDidChange}
+					onRegionIsChanging={pick.track(handleRegionIsChanging)}
+					onRegionDidChange={pick.track(handleRegionDidChange)}
 					// The map only rotates in Navigation mode, where MapLibre's compass would
 					// crowd the navigation toggle's corner and add nothing to a heading-up map.
 					compass={false}
@@ -488,8 +484,7 @@ export function MapScreen({
 						labelInk={labelInk}
 					/>
 					{zone.layers}
-					{/* Moyen+POI markers (MapScreen.MarkerLayers.tsx): after the Zones, before the
-					self-marker's source, this screen's second z-order tier. */}
+					{/* Moyen+POI markers: after the Zones, before the self-marker, the second tier. */}
 					<MapScreenMarkerLayers
 						markerSourceRef={markerSourceRef}
 						markerGeoJSON={tour.map.markers(markerGeoJSON)}
@@ -519,7 +514,7 @@ export function MapScreen({
 					onOpenSearch={search.onOpen}
 					onOpenMapDisplay={handleOpenMapDisplay}
 					mapDisplay={mapDisplaySheet}
-					reticle={isAiming(poiFlow) ? poiAim.reticle : null}
+					reticle={pick.reticle(isAiming(poiFlow))}
 					onAddPoi={() => setPoiFlow(openAddSheet())}
 					showCenterOnMeFab={lastReading != null}
 					onCenterOnMe={handleCenterOnMe}
@@ -531,8 +526,10 @@ export function MapScreen({
 				/>
 				<MapScreenTopChrome
 					safeTop={safeTop}
+					operationId={operationId}
 					operationName={operation?.name ?? ''}
-					sosSlot={sosSlot}
+					outboxEntries={outbox.entries}
+					sos={sos}
 					onCardsHeight={setCardsHeight}
 					search={search}
 				>
@@ -614,6 +611,7 @@ export function MapScreen({
 			/>
 			{tour.sheet}
 			{zone.sheet}
+			{pick.sheet}
 		</ScreenTouchRoot>
 	)
 }

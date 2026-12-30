@@ -2,7 +2,7 @@
 // paradoxe de bootstrap : sur une instance vierge, personne n'est Instance
 // Manager, donc personne ne peut en désigner un via l'UI. Au démarrage de
 // l'API, si la table `instance_managers` est encore vide et que
-// `NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL` désigne un compte existant, on promeut
+// `FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL` désigne un compte existant, on promeut
 // ce compte — une seule fois, jamais ensuite.
 //
 // Décisions actées :
@@ -40,7 +40,7 @@ export async function bootstrapInstanceManager(
 		.where(eq(users.email, trimmed.toLowerCase()))
 	if (!user) {
 		console.warn(
-			`[bootstrap] NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL="${trimmed}" ne correspond à aucun compte — aucun Instance Manager créé (un compte existant est requis).`,
+			`[bootstrap] FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL="${trimmed}" ne correspond à aucun compte — aucun Instance Manager créé (un compte existant est requis).`,
 		)
 		return
 	}

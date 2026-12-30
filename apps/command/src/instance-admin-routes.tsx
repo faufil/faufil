@@ -37,7 +37,7 @@ import {
 } from '@faufil/domain'
 
 // "Administration d'instance": the section shell and its client-side Instance
-// Manager guard. Eight sections, see lib/instance-admin-nav.ts.
+// Manager guard. The menu is in lib/instance-admin-nav.ts.
 const instanceAdminRoute = createRoute({
 	getParentRoute: () => appLayoutRoute,
 	path: '/instance-admin',
@@ -113,7 +113,7 @@ const operationsListRoute = createRoute({
 	path: '/',
 	validateSearch: z.object({
 		organizationId: z.string().optional(),
-		status: operationStatusSchema.optional(),
+		status: operationStatusSchema.or(z.literal('ALL')).optional(), // none = the open ones
 	}),
 	component: InstanceOperationsPage,
 })

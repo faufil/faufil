@@ -1,43 +1,8 @@
-import { db, eq, operations, positions } from '@faufil/db'
+import { db, positions } from '@faufil/db'
 import { generateId } from '@faufil/domain'
-import { TRPCError } from '@trpc/server'
 
+import { outsideIngestWindow, resolveOperationIngestWindow } from './operation-ingest-window'
 import { mqttClient } from './realtime'
-
-// A closed Operation stops ingesting live positions. The instant that matters is
-// the reading's own `capturedAt`, not its arrival time: a batch captured before `closedAt`
-// and caught up afterwards (offline backlog) is still genuine history and stays accepted,
-// the same capture-time logic as the Pause intervals. Reopening (status leaves
-// CLOSED, `closedAt` reset) lifts the rule with no other gesture.
-//
-// Returns `null` while the Operation is not CLOSED. A CLOSED row with no `closedAt` (it
-// predates the column) falls back to `updatedAt`, so such an Operation still stops.
-export async function resolveOperationClosedAt(operationId: string): Promise<Date | null> {
-	const [operation] = await db
-		.select({
-			status: operations.status,
-			closedAt: operations.closedAt,
-			updatedAt: operations.updatedAt,
-		})
-		.from(operations)
-		.where(eq(operations.id, operationId))
-	if (!operation || operation.status !== 'CLOSED') return null
-	return operation.closedAt ?? operation.updatedAt
-}
-
-export function wasCapturedAfterClosure(closedAt: Date | null, capturedAt: Date): boolean {
-	return closedAt !== null && capturedAt > closedAt
-}
-
-// Distinct from `no-active-assignment` (a BAD_REQUEST client bug) so the App
-// Terrain can tell "this Operation is over" and stop tracking instead of retrying.
-// Refuses only when EVERY reading is post-closure: a mixed batch keeps its backlog, and
-// the backstop in `insertAndPublishPositions` drops the rest.
-export function assertNotCapturedAfterClosure(closedAt: Date | null, capturedAts: Date[]): void {
-	if (capturedAts.length > 0 && capturedAts.every((at) => wasCapturedAfterClosure(closedAt, at))) {
-		throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'OPERATION_CLOSED' })
-	}
-}
 
 // A single raw position reading, as persisted to the `positions` history table and
 // fanned out on MQTT. Shared shape for every ingestion path (human + trackers).
@@ -52,14 +17,11 @@ export interface PositionReading {
 }
 
 // Single source of truth for "persist a raw reading (History, §2.7), then publish it on
-// MQTT to trigger the asset_positions recompute" (apps/api's realtime.ts). Shared by the
-// human report (`position.report`) and both tracker paths (`tracker.report`, meshtastic
-// `applyNodeReport`), which each hand-wrote the identical insert + topic + payload.
+// MQTT to trigger the asset_positions recompute" (apps/api's realtime.ts), for every path:
+// phone, `tracker.report`, Meshtastic `applyNodeReport` and `POST /v1/readings`.
 //
-// Now a thin wrapper over the grouped form below, so the single- and multi-reading
-// paths cannot drift on the two rules that matter (conflict handling, conditional
-// publish). Returns whether a row was actually inserted: `false` means the reading was a
-// duplicate under `positions_user_captured_at_uniq` and nothing was broadcast.
+// A thin wrapper over the grouped form below, so the paths cannot drift on conflict handling
+// and conditional publish. `false` means a duplicate: nothing inserted, nothing broadcast.
 //
 // The recompute consumer keys on `operationId` (topic) + `assetId` (payload) only;
 // `topicSegment` is the opaque last topic segment — the reporting user id for the human
@@ -98,35 +60,41 @@ export async function insertAndPublishPosition(params: {
 //
 // Returns how many rows were actually inserted (i.e. were not duplicates).
 //
-// `ON CONFLICT DO NOTHING` leans on `positions_user_captured_at_uniq` (migration 0061):
+// `ON CONFLICT DO NOTHING` leans on the unique indexes on (user or tracker, captured_at):
 // re-sending a reading — which a timeout-and-retry client now does by construction —
 // inserts nothing and, crucially, publishes nothing. Without the conditional publish, a
 // re-send would produce a duplicate realtime broadcast even with no duplicate row.
 // Verified against Postgres: DO NOTHING also collapses duplicates *within* a single
 // statement (unlike DO UPDATE, which errors), so a lot that repeats a reading is safe.
-export async function insertAndPublishPositions(params: {
-	operationId: string
-	assetId: string
-	userId: string | null
-	trackerId: string | null
-	topicSegment: string
+type PositionsInsert = Omit<Parameters<typeof insertAndPublishPosition>[0], 'reading'> & {
 	readings: PositionReading[]
-}): Promise<number> {
+}
+
+export async function insertAndPublishPositions(params: PositionsInsert): Promise<number> {
+	return (await insertAndPublishPositionReadings(params)).size
+}
+
+// The same, returning the readings actually inserted (the others were duplicates or outside
+// the Operation's window).
+export async function insertAndPublishPositionReadings(
+	params: PositionsInsert,
+): Promise<Set<PositionReading>> {
 	const { operationId, assetId, userId, trackerId, topicSegment } = params
 
 	// The choke point every ingestion path funnels through (app, native sync,
 	// tracker, Meshtastic), so a path that forgets to check cannot leak a position.
 	// Callers that want a distinct rejection (tRPC error, REST reason) check beforehand
-	// with `resolveOperationClosedAt`; this is the backstop.
-	const closedAt = await resolveOperationClosedAt(operationId)
+	// with `resolveOperationIngestWindow`; this is the backstop. A reading outside the
+	// window is dropped without an error: the app and the trackers already installed know no
+	// "not open yet" error, and a tracker still gets its "seen at" and battery refreshed.
+	const window = await resolveOperationIngestWindow(operationId)
 	const readings = params.readings.filter(
-		(reading) => !wasCapturedAfterClosure(closedAt, reading.capturedAt),
+		(reading) => !outsideIngestWindow(window, reading.capturedAt),
 	)
-	if (readings.length === 0) return 0
+	if (readings.length === 0) return new Set()
 
-	// Ids are minted here rather than read back positionally: `RETURNING` reports only
-	// the rows that survived the conflict check, in no guaranteed order, so matching an
-	// inserted row to its reading needs a key we chose ourselves.
+	// Ids are minted here: `RETURNING` reports only the rows that survived the conflict
+	// check, in no guaranteed order, so matching a row to its reading needs our own key.
 	const rows = readings.map((reading) => ({
 		id: generateId(),
 		operationId,
@@ -149,7 +117,8 @@ export async function insertAndPublishPositions(params: {
 		.onConflictDoNothing()
 		.returning({ id: positions.id })
 	const insertedIds = new Set(inserted.map((row) => row.id))
-	if (insertedIds.size === 0) return 0
+	const insertedRows = rows.filter((row) => insertedIds.has(row.id))
+	if (insertedRows.length === 0) return new Set()
 
 	// The freshest reading of the lot — the one the PC's map should end up showing.
 	const newest = rows.reduce((best, row) =>
@@ -162,11 +131,10 @@ export async function insertAndPublishPositions(params: {
 			userId,
 			trackerId,
 			topicSegment,
-			readings: rows.filter((row) => insertedIds.has(row.id)).map((row) => row.reading),
+			readings: insertedRows.map((row) => row.reading),
 		})
 	}
-
-	return insertedIds.size
+	return new Set(insertedRows.map((row) => row.reading))
 }
 
 async function publishPositions(params: {

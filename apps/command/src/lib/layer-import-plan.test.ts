@@ -20,16 +20,16 @@ function summary(overrides: Partial<LayerImportSummary> = {}): LayerImportSummar
 	}
 }
 
-const file = { perimeterOnly: false, isFile: true, fileName: 'points.geojson' }
+const file = { perimeterOnly: false }
 
 describe('planImport', () => {
-	it('keeps a small GeoJSON file as objects and offers POI and Zones', () => {
+	it('keeps a small source as objects and offers POI and Zones', () => {
 		const plan = planImport(summary(), file)
 		expect(plan).toEqual({
 			linked: false,
 			objectCount: 48,
 			perimeterOffer: null,
-			poiAndZonesAvailable: true,
+			poiZonesRefusal: null,
 		})
 	})
 
@@ -39,10 +39,10 @@ describe('planImport', () => {
 		expect(planImport(trimmed, file).perimeterOffer).toBe(2000)
 	})
 
-	it('turns more than 2 000 objects into a linked layer and drops POI and Zones', () => {
+	it('turns more than 2 000 objects into a linked layer and greys out POI and Zones', () => {
 		const plan = planImport(summary({ validCount: 2001, asLinkedLayer: true }), file)
 		expect(plan.linked).toBe(true)
-		expect(plan.poiAndZonesAvailable).toBe(false)
+		expect(plan.poiZonesRefusal).toBe('too-many')
 	})
 
 	it('offers the Périmètre only when it brings the count under the threshold', () => {
@@ -59,12 +59,7 @@ describe('planImport', () => {
 		const plan = planImport(big, { ...file, perimeterOnly: true })
 		expect(plan.linked).toBe(false)
 		expect(plan.objectCount).toBe(40)
-	})
-
-	it('reserves POI and Zones to GeoJSON and KML files', () => {
-		expect(planImport(summary(), { ...file, fileName: 'a.gpkg' }).poiAndZonesAvailable).toBe(false)
-		expect(planImport(summary(), { ...file, fileName: 'a.kml' }).poiAndZonesAvailable).toBe(true)
-		expect(planImport(summary(), { ...file, isFile: false }).poiAndZonesAvailable).toBe(false)
+		expect(plan.poiZonesRefusal).toBeNull()
 	})
 })
 
@@ -72,6 +67,7 @@ describe('droppedFileKind', () => {
 	it('tells vectors, images and the rest apart', () => {
 		expect(droppedFileKind('a.GPKG')).toBe('vector')
 		expect(droppedFileKind('parcelles.zip')).toBe('vector')
+		expect(droppedFileKind('boucle.gpx')).toBe('vector')
 		expect(droppedFileKind('plan.JPG')).toBe('image')
 		expect(droppedFileKind('notes.pdf')).toBe('unsupported')
 	})

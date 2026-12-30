@@ -64,8 +64,8 @@ export const unifiedPushProvider: PushProvider = {
 		distributor.onNewEndpoint((endpoint) => handlers.onAddress(endpoint))
 		distributor.onUnregistered(() => handlers.onAddressRevoked())
 		distributor.onMessage((raw) => handlers.onMessage(raw))
-		distributor.requestRegistration('default').catch((error: unknown) => {
-			console.warn('[push] unifiedPushProvider requestRegistration failed', error)
-		})
+		distributor.requestRegistration('default').catch((error: unknown) => handlers.onError(error))
 	},
+	// The stub distributor holds no listener; the native connector will remove its own here.
+	stop() {},
 }

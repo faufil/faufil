@@ -1,6 +1,6 @@
 import { type RuntimeConfig, nonEmpty, runtime } from './runtime-config'
 
-// Where the 3D view's relief comes from. NAVIS_TERRAIN_URL (VITE_TERRAIN_URL in
+// Where the 3D view's relief comes from. FAUFIL_TERRAIN_URL (VITE_TERRAIN_URL in
 // `pnpm dev`): empty, Mapterhorn; `off`, no 3D at all; else the instance's own tiles
 // (terrarium, 512 px), which an off-grid box serves from Mapterhorn's data.
 export const MAPTERHORN_TILES_URL = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'

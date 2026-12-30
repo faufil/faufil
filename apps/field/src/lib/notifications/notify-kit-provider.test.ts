@@ -9,7 +9,6 @@ const mockGetNotificationSettings = jest.fn()
 const mockGetChannel = jest.fn()
 const mockSetCategories = jest.fn()
 const mockCreateTrigger = jest.fn()
-
 jest.mock('react-native-notify-kit', () => ({
 	__esModule: true,
 	default: {
@@ -23,6 +22,7 @@ jest.mock('react-native-notify-kit', () => ({
 		getNotificationSettings: (...args: unknown[]) => mockGetNotificationSettings(...args),
 		getChannel: (...args: unknown[]) => mockGetChannel(...args),
 		setNotificationCategories: (...args: unknown[]) => mockSetCategories(...args),
+		getNotificationCategories: async () => [],
 		createTriggerNotification: (...args: unknown[]) => mockCreateTrigger(...args),
 	},
 	AlarmType: { SET_EXACT_AND_ALLOW_WHILE_IDLE: 3 },

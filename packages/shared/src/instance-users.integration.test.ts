@@ -1,7 +1,7 @@
 import { agents, db, eq, instanceManagers, pool, sessions, users } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { findInstanceUserDetail, listInstanceUsers } from './instance-users'
+import { listInstanceUsers } from './instance-users'
 import {
 	addOrganizationMember,
 	createOrganizationAs,
@@ -77,17 +77,5 @@ describe('listInstanceUsers views (mockup admin-06)', () => {
 		})
 		expect(second.rows).toHaveLength(1)
 		expect(second.viewCounts).toBeNull()
-	})
-})
-
-describe('findInstanceUserDetail', () => {
-	it('says whether the person is an Instance Manager', async () => {
-		const { userId } = await signUpAndAuthenticate()
-		expect(await findInstanceUserDetail(userId)).toMatchObject({ isInstanceManager: false })
-		await db.insert(instanceManagers).values({ userId })
-		expect(await findInstanceUserDetail(userId)).toMatchObject({
-			isInstanceManager: true,
-			isAgent: false,
-		})
 	})
 })

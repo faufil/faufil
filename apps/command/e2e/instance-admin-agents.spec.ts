@@ -27,7 +27,8 @@ test('Accès externes : créer un agent, le brancher, ouvrir sa fiche', async ({
 	await expect(page.getByRole('heading', { name: 'Agents' })).toBeVisible()
 
 	const name = `Agent debug ${Date.now()}`
-	await page.getByRole('button', { name: 'Créer un agent' }).click()
+	// An empty list repeats the action under the headers: the page header's comes first.
+	await page.getByRole('button', { name: 'Créer un agent' }).first().click()
 	const create = page.getByRole('dialog')
 	await create.getByLabel('Nom').fill(name)
 	await create.getByLabel(orgName).check()
@@ -55,8 +56,10 @@ test('Accès externes : créer un agent, le brancher, ouvrir sa fiche', async ({
 	await expect(connect).toHaveCount(0)
 
 	const row = page.getByRole('row').filter({ hasText: name })
-	await expect(row.getByText(`${orgName} · Éditeur`)).toBeVisible()
-	await expect(row.getByText('Aucune Opération')).toBeVisible()
+	await expect(row.getByRole('link', { name: orgName })).toBeVisible()
+	await expect(row.getByText('Éditeur', { exact: true })).toBeVisible()
+	await expect(row.getByText('aucun', { exact: true })).toBeVisible()
+	await expect(row.getByText('Actif', { exact: true })).toBeVisible()
 	await row.getByRole('button', { name: `Actions pour ${name}` }).click()
 	await expect(page.getByRole('menuitem', { name: 'Désactiver partout' })).toBeVisible()
 	// The menu fades in.

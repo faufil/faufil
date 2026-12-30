@@ -1,6 +1,9 @@
+import { MapPin, Truck } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MapContextMenu, MapContextMenuItem } from './map-context-menu'
+import { usePhoneMap } from './phone/use-phone-map'
 import type { MapContextMenuState } from './use-map-context-menus'
 
 export interface MapBackgroundMenuProps {
@@ -18,28 +21,21 @@ export interface MapBackgroundMenuProps {
 	createAssetAt: (lat: number, lon: number) => void
 	createPoiAt: (lat: number, lon: number) => void
 	onClose: () => void
+	children?: ReactNode // « Mesurer depuis ici », « Voir qui est le plus proche »
 }
 
 // The right-click menu on the map's background (map-context-menus-panel.tsx).
-export function MapBackgroundMenu({
-	menu,
-	canDispatchHere,
-	canCreateAssetHere,
-	canCreatePoiHere,
-	shown3d,
-	onSwitchTo2d,
-	selectedAssetIds,
-	placeAndDispatchAt,
-	createAssetAt,
-	createPoiAt,
-	onClose,
-}: MapBackgroundMenuProps) {
+export function MapBackgroundMenu(props: MapBackgroundMenuProps) {
+	const { menu, canDispatchHere, canCreateAssetHere, canCreatePoiHere, shown3d, children } = props
+	const { onSwitchTo2d, selectedAssetIds, placeAndDispatchAt, createAssetAt, createPoiAt } = props
 	const { t } = useTranslation()
+	const phone = usePhoneMap() // On a phone, the two « Créer » rows have their icon, as the measure rows
+	const create = phone ? 'flex items-center gap-4' : undefined
 	const act = (action: () => void) => () => {
-		onClose()
+		props.onClose()
 		action()
 	}
-	const placesSomething = canDispatchHere || canCreateAssetHere || canCreatePoiHere
+	const placesSomething = canDispatchHere || canCreateAssetHere || canCreatePoiHere || !!children
 	return (
 		<MapContextMenu testId="map-context-menu" x={menu.x} y={menu.y}>
 			{shown3d && placesSomething && (
@@ -58,15 +54,21 @@ export function MapBackgroundMenu({
 				</MapContextMenuItem>
 			)}
 			{!shown3d && canCreateAssetHere && (
-				<MapContextMenuItem onClick={act(() => createAssetAt(menu.lat, menu.lon))}>
+				<MapContextMenuItem
+					className={create}
+					onClick={act(() => createAssetAt(menu.lat, menu.lon))}
+				>
+					{phone && <Truck className="size-6" />}
 					{t('workspace.map.createAssetHere')}
 				</MapContextMenuItem>
 			)}
 			{!shown3d && canCreatePoiHere && (
-				<MapContextMenuItem onClick={act(() => createPoiAt(menu.lat, menu.lon))}>
+				<MapContextMenuItem className={create} onClick={act(() => createPoiAt(menu.lat, menu.lon))}>
+					{phone && <MapPin className="size-6" />}
 					{t('workspace.map.createPoiHere')}
 				</MapContextMenuItem>
 			)}
+			{!shown3d && children}
 		</MapContextMenu>
 	)
 }

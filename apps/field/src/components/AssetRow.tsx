@@ -2,8 +2,8 @@ import type { IconName } from '@faufil/domain'
 import { MapPin } from 'lucide-react-native'
 import { TouchableOpacity, View } from 'react-native'
 
-import { statusTextColor } from '../lib/status-text-color'
 import { fontFamily, spacing, themedStyles, useTheme } from '../theme'
+import { AssetRowSecondary } from './AssetRowSecondary'
 import { AssetTypeRing } from './AssetTypeRing'
 import { Text } from './Text'
 
@@ -14,6 +14,8 @@ interface Props {
 	statusLabel: string
 	// Empty when the Moyen is named after its only crew member (`crewLine`).
 	crewLine: string
+	// « Sans utilisateur » when nobody is on the Moyen: replaces the crew, spoken too.
+	noUserLabel?: string | null
 	// Pre-translated, like every string here: « Sans position » and « Voir sur la carte ».
 	noPositionLabel: string
 	showOnMapHint: string
@@ -30,24 +32,20 @@ export function AssetRow({
 	statusColor,
 	statusLabel,
 	crewLine,
+	noUserLabel = null,
 	noPositionLabel,
 	showOnMapHint,
 	onShowOnMap,
 }: Props) {
 	const styles = useStyles()
-	const { scheme, colors } = useTheme()
-	const spoken = [name, statusLabel, crewLine].filter(Boolean).join(', ')
+	const { colors } = useTheme()
+	const spoken = [name, statusLabel, noUserLabel ?? crewLine].filter(Boolean).join(', ')
 	const content = (
 		<>
 			<AssetTypeRing icon={icon} statusColor={statusColor} size="small" />
 			<View style={styles.text}>
 				<Text style={styles.name}>{name}</Text>
-				<Text style={styles.secondary}>
-					<Text style={[styles.status, { color: statusTextColor(statusColor, scheme, colors) }]}>
-						{statusLabel}
-					</Text>
-					{crewLine ? ` · ${crewLine}` : null}
-				</Text>
+				<AssetRowSecondary {...{ statusColor, statusLabel, crewLine, noUserLabel }} />
 			</View>
 		</>
 	)
@@ -86,7 +84,5 @@ const useStyles = themedStyles((colors) => ({
 	},
 	text: { flex: 1, minWidth: 0, gap: 2 },
 	name: { fontSize: 16, fontFamily: fontFamily.bold, color: colors.foreground },
-	secondary: { fontSize: 14, color: colors.mutedForeground },
-	status: { fontFamily: fontFamily.bold },
 	noPosition: { fontSize: 13, color: colors.mutedForeground, flexShrink: 0, maxWidth: '35%' },
 }))

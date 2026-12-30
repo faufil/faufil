@@ -39,7 +39,9 @@ describe('pushNotificationContent', () => {
 		const content = pushNotificationContent(parsed, identityT)
 		expect(content.title).toBe('field.notifications.push.assignment.title')
 		expect(content.body).toBe('field.notifications.push.assignment.body')
-		expect(content.data).toEqual({ target: 'Me', logEntryId: 'log-1' })
+		expect(content.data).toEqual({ target: 'Me', logEntryId: 'log-1', operationId: 'op-1' })
+		// An Information has no button.
+		expect(content.buttons).toBeUndefined()
 	})
 
 	it('keeps the Alertes tab as the tap target of an Alerte push, with its Journal entry', () => {
@@ -55,7 +57,49 @@ describe('pushNotificationContent', () => {
 		expect(pushNotificationContent(parsed, identityT).data).toEqual({
 			target: 'Alerts',
 			logEntryId: 'log-1',
+			operationId: 'op-1',
 		})
+	})
+
+	it('gives an open SOS « Prendre en charge » and « Carte », with the Alerte they act on', () => {
+		const parsed = parsePushPayload(
+			JSON.stringify({
+				...validPayload,
+				code: 'ALERT_RAISED',
+				level: '5',
+				alertId: 'a1',
+				family: 'sos',
+			}),
+		)
+		if (!parsed) throw new Error('payload should parse')
+		const content = pushNotificationContent(parsed, identityT)
+		expect(content.category).toBe('alert')
+		expect(content.buttons?.map((button) => button.id)).toEqual(['acknowledge', 'map'])
+		expect(content.data).toMatchObject({ alertId: 'a1', operationId: 'op-1' })
+	})
+
+	it('gives a destination « Accepter » and « Itinéraire », with its dispatch', () => {
+		const parsed = parsePushPayload(
+			JSON.stringify({
+				...validPayload,
+				code: 'POI_ASSIGNMENT_CREATED',
+				dispatchId: 'd1',
+				family: 'destination',
+			}),
+		)
+		if (!parsed) throw new Error('payload should parse')
+		const content = pushNotificationContent(parsed, identityT)
+		expect(content.buttons?.map((button) => button.id)).toEqual(['accept', 'route'])
+		expect(content.data).toMatchObject({ dispatchId: 'd1' })
+	})
+
+	// The server has not said yet whether the person may write in the fil.
+	it('shows no « Répondre » on a Message before its text arrived', () => {
+		const parsed = parsePushPayload(
+			JSON.stringify({ ...validPayload, code: 'MESSAGE_SENT', family: 'message' }),
+		)
+		if (!parsed) throw new Error('payload should parse')
+		expect(pushNotificationContent(parsed, identityT).buttons).toEqual([])
 	})
 
 	// An urgent Message says so before it is opened; an ordinary one does not.

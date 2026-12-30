@@ -1,5 +1,59 @@
 # Release notes
 
+## 2026-12-29
+
+- Faufil Terrain: notifications say who, what and where (version 1.65.0).
+- Faufil Terrain: reply, accept or take charge from the notification (version 1.65.0).
+- Faufil Terrain: each kind of notification has its own sound (version 1.64.0).
+- Faufil Terrain: on iPhone, SOS and urgent Messages get through Focus mode (version 1.64.0).
+- Faufil Terrain: a notification tells you when your SOS is lifted (version 1.64.0).
+- Faufil Terrain: one Alert keeps one notification, updated as it changes (version 1.65.0).
+- Faufil Terrain: Tour route, numbers, distance and time on the map (version 1.64.0).
+- Faufil Terrain: create a Tour from the map (version 1.65.0).
+- Faufil Terrain: keep your Tour and go to the next POI without network (version 1.65.0).
+- Faufil Terrain: see the area covered by the offline map and where it ends (version 1.64.0).
+- Faufil Terrain: see your destination when it is another Asset (version 1.64.0).
+- Faufil Terrain: extend a solo outing (version 1.64.0).
+- Faufil Terrain: ending a solo outing from the menu asks for confirmation (version 1.65.0).
+- Faufil Terrain: Alert Responders see ongoing solo outings in Alerts (version 1.64.0).
+- Faufil Terrain: take charge of an Alert from the list (version 1.64.0).
+- Faufil Terrain: Me shows your Asset, crew and status on one card (version 1.64.0).
+- Faufil Terrain: open places and mentions received in Messages (version 1.65.0).
+- Faufil Terrain: attach a place to a Message (next app version).
+- Faufil Terrain: fixed Help closing the app (version 1.64.0).
+- Faufil Terrain: fixed the app closing when signing in again (version 1.64.0).
+- Faufil Terrain: fixed the SOS button missing after a server outage (version 1.64.0).
+- Faufil Terrain: fixed a sent SOS not showing when reopening without the server (version 1.65.0).
+- Faufil Terrain: fixed an old Alert covering a new SOS (version 1.64.0).
+- Faufil Terrain: fixed map points disappearing on Android (version 1.65.0).
+- Faufil Terrain: fixed the destination not updating in the background (version 1.64.0).
+- Faufil Terrain: fixed "Remove from my tour" on the current POI (version 1.64.0).
+- Faufil Terrain: fixed choosing a photo on iPhone (version 1.64.0).
+- Faufil Coordination: works on phones, public links included.
+- Faufil Coordination: measure distances on the map, straight, on foot or by vehicle.
+- Faufil Coordination: compare distances and travel times between Assets, on the map or in a table.
+- Faufil Coordination: show the area each Asset can reach in 5 to 30 minutes.
+- Faufil Coordination: attach a POI, an Asset or coordinates to a Message.
+- Faufil Coordination: mention an Asset in a Message with @.
+- Faufil Coordination: place an Asset by typing its coordinates.
+- Faufil Coordination: open pages in a new tab from menus and the side bar.
+- Faufil Coordination: map search opens from a button.
+- Faufil Coordination: Asset details show when the Pause started.
+- Faufil Coordination: choose an activity to get its Types when creating an Organization.
+- Faufil Coordination: add Types from an activity in Templates.
+- Faufil Coordination: closing an Operation ends its solo outings, and names them first.
+- Faufil Coordination: moving on to the next POI is on by default in new Operations.
+- Faufil Coordination: trial Organizations can send 50 invitation emails a day.
+- Faufil Coordination: fixed texts hard to read in the dark theme.
+- Faufil Coordination: fixed Messages and Usage cut off on narrow windows.
+- Faufil Coordination: fixed "Suggest a frame" not showing the frame on the map.
+- Faufil Coordination (instance admins): side menu, and profile photos in lists.
+- Faufil Coordination (instance admins): API keys expire and have an hourly request limit.
+- Faufil Coordination (instance admins): block a trial Organization after an abuse report.
+- Fixed routes not updating when a Zone becomes forbidden or changes shape.
+- Fixed people removed from an Operation still receiving live updates.
+- The documentation marks what only concerns self-hosting.
+
 ## 2026-12-27
 
 - Faufil Terrain: a waiting SOS is sent before everything else (version 1.62.0).

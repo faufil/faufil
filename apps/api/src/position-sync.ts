@@ -31,12 +31,13 @@ import {
 	sdkSensorValueOrNull,
 } from '@faufil/domain'
 import {
+	type OperationIngestWindow,
 	type PauseInterval,
 	insertAndPublishPositions,
+	outsideIngestWindow,
 	recordPositionMeasuresInBackground,
 	resolveAssetPauseIntervals,
 	resolveReportTarget,
-	wasCapturedAfterClosure,
 	wasCapturedDuringPause,
 } from '@faufil/shared'
 import { Hono } from 'hono'
@@ -94,9 +95,10 @@ type IgnoreReason =
 	// this reading's own `capturedAt` falls inside a Pause interval the Journal shows it
 	// went through in the past (native-SDK backlog caught up after a Pause was lifted).
 	| 'paused-at-capture'
-	// The Operation is CLOSED and this reading was captured after `closedAt`.
+	// Captured after the closure, or before the opening (a queue piled up in preparation).
 	// Final like the others (2xx), so the SDK empties its queue instead of retrying forever.
 	| 'operation-closed'
+	| 'operation-not-open'
 	| 'invalid-reading'
 
 interface SyncOutcome {
@@ -177,7 +179,7 @@ function groupByOperation(raw: readonly unknown[], outcome: SyncOutcome) {
 function acceptedReadings(
 	operationId: string,
 	group: readonly SdkLocation[],
-	closedAt: Date | null,
+	window: OperationIngestWindow,
 	pauseIntervals: PauseInterval[],
 	outcome: SyncOutcome,
 ) {
@@ -189,8 +191,9 @@ function acceptedReadings(
 			ignore(outcome, 'invalid-reading', 1)
 			continue
 		}
-		if (wasCapturedAfterClosure(closedAt, reading.data.capturedAt)) {
-			ignore(outcome, 'operation-closed', 1)
+		const outside = outsideIngestWindow(window, reading.data.capturedAt)
+		if (outside) {
+			ignore(outcome, `operation-${outside}`, 1)
 			continue
 		}
 		if (wasCapturedDuringPause(pauseIntervals, reading.data.capturedAt)) {
@@ -250,7 +253,7 @@ async function storeGroup(
 	const { readings, measures } = acceptedReadings(
 		operationId,
 		group,
-		target.closedAt,
+		target.window,
 		pauseIntervals,
 		outcome,
 	)

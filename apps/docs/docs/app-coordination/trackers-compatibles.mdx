@@ -1,0 +1,74 @@
+---
+sidebar_position: 5
+title: Trackers compatibles
+icon: radar
+description: Niveau de prise en charge, fonctions, protocole et portée de chaque appareil.
+motsCles: [traceur, GPS, balise, Traccar, MeshCore, Meshtastic, SPOT, inReach, AirTag, SmartTag, Find Hub]
+share_description: "Téléphone, balise radio, boîtier GPS, appareil satellite, étiquette Bluetooth : les appareils compatibles avec Faufil."
+hide_table_of_contents: true
+---
+
+# Trackers compatibles
+
+:::caution
+Seul le téléphone est pris en charge aujourd'hui. Aucune date n'est fixée pour les appareils
+« Prévu ».
+:::
+
+<TrackerCatalog />
+
+## Les niveaux
+
+<div className="tracker-levels">
+<div>
+<TrackerBadge level="supported" />
+
+Disponible dans Faufil.
+</div>
+<div>
+<TrackerBadge level="planned" />
+
+Pas encore disponible.
+</div>
+<div>
+<TrackerBadge level="study" />
+
+Prise en charge non décidée.
+</div>
+<div>
+<TrackerBadge level="unsuitable" />
+
+Position non accessible, ou trop irrégulière pour un suivi.
+</div>
+</div>
+
+## SOS des appareils satellite
+
+:::danger
+« Fabricant seulement » : le SOS part vers le centre de secours du fabricant. Faufil ne le reçoit
+pas.
+:::
+
+## Étiquettes Bluetooth
+
+Hors de portée du téléphone de leur propriétaire, ces étiquettes sont repérées par les téléphones
+qui passent à proximité. Sans passage, la position ne change pas.
+
+[Traccar Relay](https://www.traccar.org/relay/) est une app Android qui envoie la position des
+étiquettes Google Find Hub vers un serveur Traccar. Le branchement de
+Traccar à Faufil ne s'utilise pas encore depuis l'app. Voir [Votre propre serveur
+Traccar](/app-coordination/balises#votre-propre-serveur-traccar).
+
+## Autres appareils
+
+:::reperes
+
+- **Boîtiers GPS** [Appareils lus par Traccar](https://www.traccar.org/devices/).
+- **Balises radio MeshCore** [Exemples d'appareils](https://docs.meshcore.io/faq/#121-hardware). En
+  France, choisir la version 868 MHz.
+- **Balises radio Meshtastic** Enregistrement possible, réception des positions pas encore
+  disponible. Voir [Balises Meshtastic](/app-coordination/balises).
+
+:::
+
+Pour demander un autre appareil : [hello@faufil.org](mailto:hello@faufil.org).

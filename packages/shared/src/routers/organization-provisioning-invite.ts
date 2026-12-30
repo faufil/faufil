@@ -20,11 +20,11 @@ import { z } from 'zod'
 import { requireInstanceManager } from '../authorization'
 import { requireRow } from '../db-helpers'
 import { logInstanceAuditEvent } from '../instance-audit'
+import { auditRecipient } from '../invite-audit-recipient'
 import { sendProvisioningInviteEmail } from '../provisioning-invite-email'
 import { protectedOrApiKeyProcedure, protectedProcedure, router } from '../trpc'
 
-// `createdByEmail` mirrors operationJoinLinkRouter's own `selectJoinLinkWithCreator`
-// — a left join since `createdBy` is `set null` if that User is later removed.
+// Left joins: `createdBy` is `set null` once that User is removed.
 function selectInviteWithCreator() {
 	return db
 		.select({
@@ -39,6 +39,8 @@ function selectInviteWithCreator() {
 			createdByEmail: users.email,
 			createdByName: users.name,
 			organizationName: organizations.name,
+			organizationTag: organizations.tag,
+			organizationLogoUrl: organizations.logoUrl,
 			createdAt: organizationProvisioningInvites.createdAt,
 			updatedAt: organizationProvisioningInvites.updatedAt,
 		})
@@ -54,9 +56,8 @@ function withStatus(row: InviteRow, now: Date): OrganizationProvisioningInvite {
 }
 
 export const organizationProvisioningInviteRouter = router({
-	// Every invite ever issued, most recent first, with its computed state
-	// ("état calculé"). No filter: the panel is the whole registry,
-	// same precedent as instanceAdmin.listManagers.
+	// Every invite ever issued, most recent first, with its computed state. No filter: the
+	// panel is the whole registry, same precedent as instanceAdmin.listManagers.
 	list: protectedProcedure
 		.output(z.array(organizationProvisioningInviteSchema))
 		.query(async ({ ctx }) => {
@@ -105,7 +106,7 @@ export const organizationProvisioningInviteRouter = router({
 				targetType: 'organizationProvisioningInvite',
 				targetId: id,
 				metadata: ctx.apiKey ? { apiKeyId: ctx.apiKey.id } : null,
-				description: `Émission d'une invitation d'Organisation pour ${email} (Tier ${input.tier})`,
+				description: `Émission d'une invitation d'Organisation${auditRecipient(email, input.tier)} (Tier ${input.tier})`,
 			})
 
 			// After insert and audit: a mail failure leaves a copyable invite.
@@ -145,7 +146,7 @@ export const organizationProvisioningInviteRouter = router({
 				action: 'organizationProvisioningInvite.revoked',
 				targetType: 'organizationProvisioningInvite',
 				targetId: input.id,
-				description: `Révocation de l'invitation d'Organisation pour ${invite.email}`,
+				description: `Révocation de l'invitation d'Organisation${auditRecipient(invite.email, invite.tier)} (Tier ${invite.tier})`,
 			})
 			return withStatusRow
 		}),

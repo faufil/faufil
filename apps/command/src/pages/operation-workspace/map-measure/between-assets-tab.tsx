@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useNow } from '../asset-row-secondary-line'
 import { BETWEEN_MODES, NearestItem, OpenTableButton } from './between-assets-parts'
+import { BetweenScope } from './between-scope'
 import { MeasureSegmented } from './measure-segmented'
 import { TargetSelect, TowardList } from './toward-target-list'
 import type { BetweenAssets } from './use-between-assets'
@@ -14,8 +15,7 @@ export function BetweenAssetsTab({
 	onOpenTable,
 }: {
 	between: BetweenAssets
-	// « Ouvrir le tableau », toward « Tous les moyens ».
-	onOpenTable?: () => void
+	onOpenTable?: () => void // « Ouvrir le tableau », toward « Tous les moyens »
 }) {
 	const { t } = useTranslation()
 	const now = useNow()
@@ -23,17 +23,17 @@ export function BetweenAssetsTab({
 	const onHover = useRef(between.onHoverAsset)
 	onHover.current = between.onHoverAsset
 	useEffect(() => () => onHover.current(null), [])
-	const empty = between.assets.length < 2
 	const hoveredId = between.hovered?.[0]?.from.id
 	return (
 		<div className="flex flex-col gap-3 p-3">
 			<MeasureSegmented modes={BETWEEN_MODES} value={between.mode} onChange={between.setMode} />
 			<TargetSelect between={between} />
+			<BetweenScope scope={between.scope} />
 			{between.tooMany ? (
 				<p className="text-sm text-muted-foreground">{t('workspace.map.measure.tooMany')}</p>
 			) : between.toward.target.kind !== 'all' ? (
 				<TowardList between={between} now={now} />
-			) : empty ? (
+			) : between.assets.length < 2 ? (
 				<p className="text-sm text-muted-foreground">{t('workspace.map.measure.needTwo')}</p>
 			) : (
 				<div className="flex flex-col gap-1">

@@ -6,11 +6,12 @@ import { JourneyTab, JourneyTabs } from './JourneyTabs'
 import { DocPastille } from './PastilleBadge'
 import { DocBlock, HomeSections, SectionPages } from './SectionBlocks'
 import { SectionTitle, SubsectionTitle } from './SectionHeadings'
+import { TrackerBadge, TrackerCatalog } from './Trackers'
 import { HomeVideo, HomeVideos, VideoJump, VideoJumps, VideoList } from './Videos'
 
 /**
  * Composants ajoutés à ceux de MDX : modèle de page et blocs de `src/remark` (médias,
- * encadrés, repliables, gestes), accueil, rubriques, Premiers pas, vidéos, pastilles dans le texte. */
+ * encadrés, repliables, gestes), accueil, rubriques, Premiers pas, vidéos, catalogue des trackers, pastilles dans le texte. */
 export const PAGE_COMPONENTS = {
 	h1: DocTitle,
 	h2: SectionTitle,
@@ -34,6 +35,8 @@ export const PAGE_COMPONENTS = {
 	JourneyTabs,
 	Shortcut,
 	Shortcuts,
+	TrackerBadge,
+	TrackerCatalog,
 	VideoJump,
 	VideoJumps,
 	VideoList,

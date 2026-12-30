@@ -13,6 +13,7 @@ export const layerImportFormatSchema = z.enum([
 	'kml',
 	'geopackage',
 	'shapefile',
+	'gpx',
 	'wfs',
 	'overpass',
 	'arcgis',
@@ -27,12 +28,19 @@ export const layerImportFormatSchema = z.enum([
 export type LayerImportFormat = z.infer<typeof layerImportFormatSchema>
 
 // What an upload can be (the format is read from the file name).
-export const LAYER_IMPORT_FILE_FORMATS = ['geojson', 'kml', 'geopackage', 'shapefile'] as const
+export const LAYER_IMPORT_FILE_FORMATS = [
+	'geojson',
+	'kml',
+	'gpx',
+	'geopackage',
+	'shapefile',
+] as const
 
 export function layerImportFormatFromFileName(name: string): LayerImportFormat | null {
 	const lower = name.toLowerCase()
 	if (lower.endsWith('.geojson') || lower.endsWith('.json')) return 'geojson'
 	if (lower.endsWith('.kml')) return 'kml'
+	if (lower.endsWith('.gpx')) return 'gpx'
 	if (lower.endsWith('.gpkg')) return 'geopackage'
 	if (lower.endsWith('.zip')) return 'shapefile'
 	return null

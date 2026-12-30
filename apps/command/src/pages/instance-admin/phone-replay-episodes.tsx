@@ -23,7 +23,7 @@ export function EpisodeList({
 	const sorted = listedEpisodes(episodes)
 	return (
 		<section className="flex max-h-[420px] flex-col overflow-hidden rounded-xl border bg-card">
-			<h3 className="border-b px-4 py-3 text-lg font-semibold">{t(`${key}.episodes.title`)}</h3>
+			<h2 className="border-b px-4 py-3 text-lg font-semibold">{t(`${key}.episodes.title`)}</h2>
 			{sorted.length === 0 ? (
 				<p className="px-4 py-3 text-sm text-muted-foreground">{t(`${key}.episodes.none`)}</p>
 			) : (

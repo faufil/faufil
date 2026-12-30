@@ -3,7 +3,7 @@ import type { PushProvider } from './push-provider'
 import { selectProvider } from './select-provider'
 
 function fakeProvider(channel: DeviceChannel, available = true): PushProvider {
-	return { channel, isAvailable: () => available, start: () => {} }
+	return { channel, isAvailable: () => available, start: () => {}, stop: () => {} }
 }
 
 describe('selectProvider', () => {

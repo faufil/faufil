@@ -1,12 +1,9 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 import { type Locator, type Page, expect } from '@playwright/test'
 
 import { assetMarkerNamed, clickRowAction } from './asset-row-helpers'
 import { dragOnto } from './drag-helpers'
 import { createOrganizationInDialog } from './organization-helpers'
-
-const execFileAsync = promisify(execFile)
+import { runPnpm } from './step-limits'
 
 // The public sign-up route is 403, so the old
 // `POST /api/auth/sign-up/email` path this helper used is gone for good. This helper
@@ -22,7 +19,7 @@ export async function signUpTestUser(name = 'E2E Test User') {
 	const password = 'correct-horse-battery-staple'
 
 	try {
-		await execFileAsync('pnpm', [
+		await runPnpm([
 			'--filter',
 			'@faufil/api',
 			'provision:e2e-user',

@@ -90,7 +90,7 @@ describe('notifyKitProvider when the native module is unavailable', () => {
 		).resolves.toBeUndefined()
 	})
 
-	it('displayOngoingNotification resolves instead of rejecting', async () => {
+	it('displayOngoingNotification resolves to false instead of rejecting', async () => {
 		mockDisplayNotification.mockRejectedValueOnce(new Error('native module unavailable'))
 
 		await expect(
@@ -100,13 +100,13 @@ describe('notifyKitProvider when the native module is unavailable', () => {
 				body: 'b',
 				channelId: 'mission',
 			}),
-		).resolves.toBeUndefined()
+		).resolves.toBe(false)
 	})
 
-	it('cancelNotification resolves instead of rejecting', async () => {
+	it('cancelNotification resolves to false instead of rejecting', async () => {
 		mockCancelNotification.mockRejectedValueOnce(new Error('native module unavailable'))
 
-		await expect(notifyKitProvider.cancelNotification('mission-status')).resolves.toBeUndefined()
+		await expect(notifyKitProvider.cancelNotification('mission-status')).resolves.toBe(false)
 	})
 
 	it('getInitialNotificationData resolves to undefined instead of rejecting', async () => {

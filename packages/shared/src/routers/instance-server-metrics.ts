@@ -1,12 +1,12 @@
-// `instanceAdmin.serverMetrics`, the read behind the "Serveur" tab. Merged into the
-// `instanceAdmin` namespace (router.ts) rather than added to instance-admin.ts, which is
-// already past the file-size budget. Machine-level numbers name no one, so the read is not
-// audited, like getStats.
+// `instanceAdmin.serverMetrics`, the read behind Santé, merged into the `instanceAdmin`
+// namespace (router.ts) to keep instance-admin.ts within its size budget. Machine-level
+// numbers name no one, so the read is not audited, like getStats.
 import { serverMetricsPeriodSchema } from '@faufil/domain'
 import { z } from 'zod'
 
 import { requireInstanceManager } from '../authorization'
-import { getServerMetrics, serverMetricsOutputSchema } from '../server-metrics'
+import { getServerMetrics } from '../server-metrics'
+import { serverMetricsOutputSchema } from '../server-metrics-schema'
 import { protectedProcedure, router } from '../trpc'
 
 export const instanceServerMetricsRouter = router({

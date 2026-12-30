@@ -11,7 +11,7 @@ import {
 } from '@faufil/db'
 import { TRPCError } from '@trpc/server'
 
-import { resolveOperationClosedAt } from './position-ingest'
+import { type OperationIngestWindow, resolveOperationIngestWindow } from './operation-ingest-window'
 
 // The Organization-scoping rule: the caller's own Organization is that of their
 // currently assigned Asset. Shared with `subscribeField` (field-position-visibility.ts)
@@ -57,7 +57,8 @@ export async function resolveOwnOrganizationId(
 export type ReportTarget =
 	// `closedAt` is non-null when the Operation is CLOSED: the caller must still
 	// accept readings captured before it (offline backlog) and reject the later ones.
-	| { outcome: 'accepted'; assetId: string; closedAt: Date | null }
+	// `window` also says when it opened: a reading captured before is not taken either.
+	| { outcome: 'accepted'; assetId: string; closedAt: Date | null; window: OperationIngestWindow }
 	| { outcome: 'paused' }
 	| { outcome: 'no-active-assignment' }
 
@@ -94,11 +95,8 @@ export async function resolveReportTarget(
 
 	if (await isAssetPaused(assignment.assetId)) return { outcome: 'paused' }
 
-	return {
-		outcome: 'accepted',
-		assetId: assignment.assetId,
-		closedAt: await resolveOperationClosedAt(operationId),
-	}
+	const window = await resolveOperationIngestWindow(operationId)
+	return { outcome: 'accepted', assetId: assignment.assetId, closedAt: window.closedAt, window }
 }
 
 // "Résiduel assumé" — `isAssetPaused` above only answers "is this Asset

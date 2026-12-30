@@ -6,25 +6,26 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
+import type { MentionCandidate } from '@faufil/domain'
 import type { AssetRow, TeamRow } from '../dialogs'
 import { MessageFilesProvider } from '../message-files-provider'
 import { MessagesComposer } from '../messages-composer'
 import { resolveContextLine } from '../messages-conversation-header'
 import type { MessageIdentity, ThreadTarget } from '../messages-panel-helpers'
 import { MessagesTranscript } from '../messages-transcript'
+import { useAssetHasNoUser } from '../no-user'
+import type { ComposerPlace } from '../use-composer-place'
 import type { MessagesPanelModel } from '../use-messages-panel'
 import { PhoneMessageMenu } from './phone-message-menu'
 import { useKeepLatestInView, useKeyboardSafeBox } from './use-keyboard-safe-box'
 import { useLongPressMessage } from './use-long-press-message'
 
-// The desktop's bubbles and field, adapted from outside: 16 px text so that touching the field
-// does not zoom the page, no hover gestures (the long press replaces them), no system callout.
+// The desktop's bubbles and field: 16 px text (no zoom on touch), no hover, no system callout.
 const PHONE_CONVERSATION_CLASS =
-	'fixed inset-x-0 top-0 z-30 flex h-dvh flex-col bg-background [&_textarea]:text-base [&_[data-bubble-actions]]:hidden [&_[data-message-id]]:select-none [&_[data-message-id]]:[-webkit-touch-callout:none]'
+	'fixed inset-x-0 top-0 z-30 flex h-dvh flex-col bg-background [&_textarea]:text-base [&_[data-mention-backdrop]]:text-base [&_[data-bubble-actions]]:hidden [&_[data-message-id]]:select-none [&_[data-message-id]]:[-webkit-touch-callout:none]'
 
-// A conversation on a phone (maquette 09-conversation): the whole screen, the
-// bottom bar hidden, the field kept above the keyboard. Entrée goes to the line; only the
-// button sends, as a phone keyboard has no Maj+Entrée.
+// A conversation on a phone (maquette 09-conversation): the whole screen, no bottom bar,
+// the field above the keyboard. Entrée goes to the line: a phone keyboard has no Maj+Entrée.
 export function PhoneConversation({
 	target,
 	model: m,
@@ -35,7 +36,10 @@ export function PhoneConversation({
 	onBack,
 }: {
 	target: ThreadTarget
-	model: MessagesPanelModel
+	model: MessagesPanelModel & {
+		place?: ComposerPlace
+		mentionCandidates?: readonly MentionCandidate[]
+	}
 	teams: Array<TeamRow>
 	assets: Array<AssetRow>
 	currentUserId: string | null | undefined
@@ -51,7 +55,8 @@ export function PhoneConversation({
 	const [searchOpen, setSearchOpen] = useState(false)
 	const { composer } = m.sending
 	const { threadDraft } = composer
-	const contextLine = resolveContextLine(target, teams, assets, m.positionByAssetId, t)
+	const noUser = useAssetHasNoUser(target.targetAssetId)
+	const contextLine = resolveContextLine(target, teams, assets, m.positionByAssetId, t, noUser)
 	const menuMessage = m.messages?.find((message) => message.id === menuMessageId)
 	const searching = m.inThreadQuery.trim() !== ''
 
@@ -140,9 +145,12 @@ export function PhoneConversation({
 					threadLabel={m.selectedLabel}
 					draft={threadDraft.text}
 					onDraftChange={threadDraft.setText}
+					mentions={threadDraft.mentions}
+					mentionCandidates={m.mentionCandidates}
 					urgent={threadDraft.urgent}
 					onUrgentChange={threadDraft.setUrgent}
 					isBroadcastThread={target.targetType === 'operation'}
+					targetAssetId={target.targetAssetId}
 					replyTo={threadDraft.replyTo}
 					onCancelReply={composer.cancelReply}
 					onKeyDown={() => {}}
@@ -150,6 +158,7 @@ export function PhoneConversation({
 					isSending={m.isSending}
 					lockedReason={m.lockedReason}
 					attachments={{ ...threadDraft, isDropTarget: false }}
+					place={m.place}
 				/>
 			</div>
 			{menuMessage ? (

@@ -77,8 +77,8 @@ export async function resolveNodeBinding(
 	const candidates = await db
 		.select()
 		.from(organizationTrackers)
-		.where(eq(organizationTrackers.nodeId, nodeId))
-
+		// Meshtastic devices only; a Connector's device reports through its Connector.
+		.where(and(eq(organizationTrackers.nodeId, nodeId), isNull(organizationTrackers.connectorId)))
 	const resolved: ResolvedBinding[] = []
 	for (const orgTracker of candidates) {
 		if (!instanceManager) {

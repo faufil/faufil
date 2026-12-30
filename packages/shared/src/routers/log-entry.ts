@@ -16,8 +16,10 @@ import {
 	users,
 } from '@faufil/db'
 import {
+	INTERNET_ORIGIN,
 	type LogEntryFilter,
 	createLogEntryInputSchema,
+	dataOriginSchema,
 	generateId,
 	logEntryFilterSchema,
 	logEntrySchema,
@@ -37,6 +39,7 @@ import { countOpenSubscription } from '../navis-metrics'
 import { withAuthorImage, withoutProfileImages } from '../profile-image'
 import { journalConditionForUser } from '../public-link-layer-scope'
 import { realtimeEventBus } from '../realtime-events'
+import { withOrigins } from '../record-origin-read'
 import { logEntrySelectColumns, logSystemEvent } from '../system-journal'
 import { protectedProcedure, router } from '../trpc'
 import { isPublicLinkServiceUser } from './message-attachment-rows'
@@ -54,6 +57,7 @@ async function requireOperationMember(userId: string, operationId: string) {
 const rowSchema = logEntrySchema.extend({
 	authorName: z.string(),
 	authorImage: z.string().nullable(),
+	origin: dataOriginSchema, // Of what it records: internet, SMS or beacon
 })
 
 // `logEntryTime` in SQL: when the entry happened. Served by
@@ -164,8 +168,7 @@ export const logEntryRouter = router({
 				.from(logEntries)
 				.innerJoin(users, eq(users.id, logEntries.authorId))
 				.where(eq(logEntries.id, id))
-			const row = withAuthorImage(requireRow(insertedRow))
-
+			const row = { ...withAuthorImage(requireRow(insertedRow)), origin: INTERNET_ORIGIN }
 			realtimeEventBus.emit('event', { type: 'logEntry.created', ...row })
 			return row
 		}),
@@ -228,7 +231,7 @@ export const logEntryRouter = router({
 				// By when it happened: a message held offline sits at its writing.
 				.orderBy(desc(entryTime), desc(logEntries.createdAt))
 				.limit(200)
-			return rows.map((row) => withAuthorImage(row, hideImages))
+			return withOrigins(rows.map((row) => withAuthorImage(row, hideImages)))
 		}),
 
 	// Live delivery for an already-open Journal panel, both kinds

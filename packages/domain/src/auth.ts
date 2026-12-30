@@ -17,8 +17,8 @@ export const SERVICE_ACCOUNT_MAGIC_LINK_CLIENT = 'service-account' as const
 
 // Fixed Faufil-project domain owning the Universal Link (iOS) / App
 // Link (Android) association for App Terrain's magic-link email. Deliberately
-// NOT the same as any self-hosted Organization's own NAVIS_API_BASE_URL/
-// NAVIS_WEB_ORIGIN — this domain only opens the already-installed
+// NOT the same as any self-hosted Organization's own FAUFIL_API_BASE_URL/
+// FAUFIL_WEB_ORIGIN — this domain only opens the already-installed
 // app or shows a generic fallback page, it never resolves business data
 // itself, so it stays fixed across every deployment. The Faufil-project-owned
 // `faufil.org` zone provides it — `field` is reserved for this

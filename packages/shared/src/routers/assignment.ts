@@ -37,11 +37,11 @@ import { cleanupOrphanedTemporaryAsset, createTemporaryAssetForUserTx } from '..
 import { reportTemporaryAssetCleanup } from '../temporary-asset-report'
 import { protectedProcedure, router } from '../trpc'
 import { listMyOrganizationRosterProcedure } from './assignment-roster'
+import { listMyOrganizationUncrewedAssetsProcedure } from './assignment-uncrewed'
 import { isPublicLinkServiceUser } from './message-attachment-rows'
 
 export const assignmentRouter = router({
-	// Assigning crew to an Asset is an edit action scoped to that Asset's organization —
-	// same gate as Team/Asset writes.
+	// Assigning crew is an edit action scoped to the Asset's organization, as Team/Asset writes.
 	assign: protectedProcedure
 		.input(createAssignmentInputSchema)
 		// `temporaryAssetCleanup` reports what happened to the Moyen the User
@@ -316,9 +316,9 @@ export const assignmentRouter = router({
 			const hideImages = await isPublicLinkServiceUser(ctx.session.user.id)
 			return rows.map((row) => withUserImage(row, hideImages))
 		}),
-
-	// App Terrain's "Équipe" tab, with each teammate's shared number.
+	// App Terrain's « Sur le terrain »: its crews, then its Moyens nobody is on.
 	listMyOrganizationRoster: listMyOrganizationRosterProcedure,
+	listMyOrganizationUncrewedAssets: listMyOrganizationUncrewedAssetsProcedure,
 
 	// App Terrain's Moyen sheet (asset-self-service-list.ts).
 	listAvailableAssetsForChange: protectedProcedure

@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 import { alertCauseSchema } from './alert'
 import { assetStatusCodeSchema } from './asset'
+import { messageTargetTypeSchema } from './message'
 
 // Straight-line metres from the person to the event, null when either position is unknown.
 const distanceSchema = z.number().nonnegative().nullable()
@@ -25,6 +26,16 @@ const alertContentSchema = z.object({
 	unhandledMinutes: z.number().int().nonnegative().nullable(),
 })
 
+// The fil a « Répondre » from the notification writes into, quoting the Message.
+export const messageReplyTargetSchema = z.object({
+	messageId: z.string(),
+	targetType: messageTargetTypeSchema,
+	targetOrganizationId: z.string().nullable(),
+	targetTeamId: z.string().nullable(),
+	targetAssetId: z.string().nullable(),
+})
+export type MessageReplyTarget = z.infer<typeof messageReplyTargetSchema>
+
 const messageContentSchema = z.object({
 	kind: z.literal('message'),
 	authorName: z.string().nullable(),
@@ -32,6 +43,8 @@ const messageContentSchema = z.object({
 	text: z.string(),
 	// Enough for « Photo » or « Document » when the Message has no text.
 	attachments: z.array(z.object({ mimeType: z.string() })),
+	// Null when the person may not write there. Absent from an older server: no « Répondre ».
+	reply: messageReplyTargetSchema.nullable().optional(),
 })
 
 const destinationContentSchema = z.object({

@@ -112,9 +112,11 @@
 }
 
 /* Les deux parcours */
+/* Deux parcours en mode Cloud, trois en mode Auto-hébergement ou sans JavaScript */
 .home-journeys {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
 	gap: 14px;
 }
 
@@ -510,6 +512,10 @@
 }
 
 @media (max-width: 996px) {
+	.home-journeys {
+		grid-auto-flow: row;
+	}
+
 	.home-journeys,
 	.section-cards,
 	.section-cards--three,

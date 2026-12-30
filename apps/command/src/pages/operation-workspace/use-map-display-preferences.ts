@@ -12,8 +12,8 @@ import {
 import type { MapStyleId } from '@/lib/map-styles'
 
 // per-device map display preferences, read once at mount. Each change
-// is persisted by the settings control that edits it (map-settings-popover.tsx), so the
-// returned object is exactly that popover's props.
+// is persisted by the « Affichage de la carte » panel (map-display/), on either side of 768 px,
+// so the returned object is exactly its props.
 export function useMapDisplayPreferences() {
 	const [mapStyleId, setMapStyleId] = useState<MapStyleId>(() => loadMapStyleId(localStorage))
 	const [showAssetLabels, setShowAssetLabels] = useState(() =>

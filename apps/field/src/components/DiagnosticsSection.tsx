@@ -78,13 +78,10 @@ function BuildInfoRow({ label, value }: { label: string; value: string }) {
 	)
 }
 
-// Extracted from ProfileScreen so a tester stuck without an Asset
-// assignment (AssetScreen's empty state, which has no camera/mission of its
-// own to fall back on) can still export logs and see the SDK's own state,
-// rather than having to think to switch to the "More" tab first — exactly
-// the moment they have something to report and nowhere obvious to send it
-// from. Entirely self-contained (no props beyond an optional testID): none of
-// this state ever depended on the caller's own screen, only on the device.
+// Extracted from ProfileScreen so a tester stuck without an Asset assignment
+// (AssetScreen's empty state) can still export logs and see the SDK's own state, without
+// switching to the "More" tab first. Self-contained: none of this state depends on the
+// caller's screen, only on the device.
 export function DiagnosticsSection({ testID, defaultExpanded, ...measures }: Props) {
 	const styles = useStyles()
 	const { t, i18n } = useTranslation()

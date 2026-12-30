@@ -3,6 +3,7 @@ import { MoreHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { DataTableColumn } from '@/components/data-table'
+import { ParticipantStack } from '@/components/participant-stack'
 import { Button } from '@/components/ui/button'
 import {
 	DropdownMenu,
@@ -12,54 +13,36 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { RouterOutputs } from '@/lib/trpc'
 
-import { OperationStatusBadge, OperationTypeBadge, formatAgo } from './admin-pills'
+import { formatAgo } from './admin-pills'
+import { FreshAssetsCell, OperationNameCell, OwningOrganizationCell } from './operation-cells'
 
-type Row = RouterOutputs['instanceAdmin']['listOperations']['rows'][number]
+export type Row = RouterOutputs['instanceAdmin']['listOperations']['rows'][number]
 const key = 'instanceAdmin.operations'
 
-// (mockup admin-05) — the columns of the Opérations list and its ⋯ menu.
+// The columns of the Opérations page and of the « Opérations ouvertes » block (mockups 01, 07).
+// Only a training Operation carries a badge; « Moyens à jour » is « sans objet » unless open.
 export function useOperationColumns(): DataTableColumn<Row>[] {
 	const { t } = useTranslation()
 	return [
 		{
 			key: 'name',
 			header: t(`${key}.columns.name`),
-			cell: (row) => (
-				<Link
-					to="/instance-admin/operations/$operationId"
-					params={{ operationId: row.id }}
-					className="font-medium text-foreground hover:underline"
-				>
-					{row.name}
-				</Link>
-			),
-		},
-		{
-			key: 'status',
-			header: t(`${key}.columns.status`),
-			cell: (row) => <OperationStatusBadge status={row.status} />,
-		},
-		{
-			key: 'type',
-			header: t(`${key}.columns.type`),
-			cell: (row) => <OperationTypeBadge type={row.operationType} />,
+			cell: (row) => <OperationNameCell row={row} />,
 		},
 		{
 			key: 'owningOrganization',
 			header: t(`${key}.columns.owningOrganization`),
-			cell: (row) => row.owningOrganizationName ?? '—',
+			cell: (row) => <OwningOrganizationCell row={row} />,
 		},
 		{
-			key: 'members',
-			header: t(`${key}.columns.members`),
-			kind: 'number',
-			cell: (row) => row.memberCount,
+			key: 'participants',
+			header: t(`${key}.columns.participants`),
+			cell: (row) => <ParticipantStack people={row.participants} total={row.participantCount} />,
 		},
 		{
-			key: 'assets',
-			header: t(`${key}.columns.assets`),
-			kind: 'number',
-			cell: (row) => row.assetCount,
+			key: 'freshAssets',
+			header: t(`${key}.columns.freshAssets`),
+			cell: (row) => <FreshAssetsCell row={row} />,
 		},
 		{
 			key: 'lastActivity',

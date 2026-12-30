@@ -15,7 +15,7 @@
 //   défaut) ou un chemin explicite (relatif au dépôt, ou absolu).
 //   --force recrée même si une Opération du même nom existe déjà.
 //
-// VITE_API_URL / NAVIS_WEB_ORIGIN pilotent la cible, comme pour fake:positions.
+// VITE_API_URL / FAUFIL_WEB_ORIGIN pilotent la cible, comme pour fake:positions.
 // À la fin, le script imprime l'URL publique en lecture seule (`/p/<id>#<secret>`),
 // prête à envoyer à un prospect, et la commande fake:positions pour animer l'exercice
 // en local (sur le cluster, le démon des positions factices prend le relais tout seul).
@@ -26,7 +26,7 @@ import { type DemoScenario, DemoScenarioError, loadDemoScenario } from './demo-s
 import { poseImportBatch, poseMapLayers } from './seed-demo-layers'
 
 const API_URL = process.env.VITE_API_URL ?? 'http://localhost:3002'
-const WEB_ORIGIN = process.env.NAVIS_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
+const WEB_ORIGIN = process.env.FAUFIL_WEB_ORIGIN?.split(',')[0]?.trim() || 'http://localhost:5173'
 
 function parseArgs(): Map<string, string | true> {
 	const args = new Map<string, string | true>()

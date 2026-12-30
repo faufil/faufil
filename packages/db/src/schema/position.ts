@@ -3,21 +3,14 @@
 // re-exported through).
 
 import { sql } from 'drizzle-orm'
-import {
-	check,
-	doublePrecision,
-	index,
-	integer,
-	pgTable,
-	primaryKey,
-	text,
-	timestamp,
-	uniqueIndex,
-	uuid,
-} from 'drizzle-orm/pg-core'
+import { check, doublePrecision, index, integer, pgTable, primaryKey } from 'drizzle-orm/pg-core'
+import { text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 import { users } from '../auth-schema'
 import { assets } from './asset'
+import { connectors } from './connector'
+
+export * from './connector'
 import { organizationTrackerModeEnum, trackerKindEnum } from './enums'
 import { operations, organizations } from './organization'
 
@@ -76,12 +69,7 @@ export const positions = pgTable(
 			sql`NOT (user_id IS NOT NULL AND tracker_id IS NOT NULL)`,
 		),
 		// Idempotence, enforced by the database rather than trusted from the
-		// client. Production already carried strict duplicates (same `capturedAt`,
-		// same lat/lon/accuracy/heading/speed/battery): `onLocation` and `onHeartbeat`
-		// can carry the *same* `Location`, so both produced the same `capturedAt` and
-		// each insert minted a fresh `generateId()`. Adding a retry/timeout on the
-		// client makes that worse — a request that times out but succeeded server-side
-		// is re-sent — so the guarantee has to live here.
+		// client (`onLocation`/`onHeartbeat` and retries both re-send the same reading).
 		//
 		// Business identity: a person is in one place at one instant. Deliberately NOT
 		// keyed on `asset_id`/`operation_id` too — that would weaken the dedup (the
@@ -92,15 +80,14 @@ export const positions = pgTable(
 		// and TimescaleDB requires every unique index to contain it — a constraint that
 		// happens to coincide exactly with the business key.
 		//
-		// NULLS DISTINCT (the Postgres default) is load-bearing: Tracker-sourced rows
-		// and anonymized rows both carry `user_id IS NULL` and
-		// must never collide with each other. This index does not touch the Tracker
-		// path at all.
+		// NULLS DISTINCT (the Postgres default) is load-bearing: Tracker-sourced and
+		// anonymized rows carry `user_id IS NULL` and must never collide.
 		uniqueIndex('positions_user_captured_at_uniq').on(table.userId, table.capturedAt),
+		// The same rule for a Tracker: the second copy of a reading inserts and broadcasts nothing.
+		uniqueIndex('positions_tracker_captured_at_uniq').on(table.trackerId, table.capturedAt),
 		// `recomputeAssetPosition` (`packages/shared/src/realtime.ts`) ran two
-		// Tracker-path queries against `positions` with no supporting index (`asset_id`/
-		// `tracker_id` appeared in neither `positions_user_captured_at_uniq` above, which
-		// only ever served the User/Assignment path), so both fell back to a full
+		// Tracker-path queries against `positions` with no supporting index (neither
+		// `asset_id` nor a `tracker_id` prefix serving them existed then), so both fell back to a full
 		// sequential hypertable scan on every single position report — measured in
 		// production at 820ms/4.4M rows scanned per call, ~4 CPU·seconds, and the
 		// identified root cause of Postgres eating 4-5 cores continuously.
@@ -110,14 +97,9 @@ export const positions = pgTable(
 		//
 		// `positions_asset_captured_at_idx` on `(asset_id, captured_at DESC)` serves
 		// `SELECT DISTINCT tracker_id WHERE asset_id = $1 AND captured_at >= $cutoff` —
-		// the equality prefix (`asset_id`) followed immediately by the range column
-		// (`captured_at`) lets Postgres push BOTH down as an Index Cond, so the scan is
-		// bounded by the time window rather than by this Asset's whole history.
-		// `tracker_id` was deliberately left OUT of this key: putting it between
-		// `asset_id` and `captured_at` (or after it) would break the direct Index Cond
-		// on `captured_at` (a range predicate can only be pushed past columns that carry
-		// an equality condition ahead of it, and `tracker_id` here never does) — right
-		// back to the current-history-sized scan this index exists to avoid.
+		// the equality prefix (`asset_id`) then the range column (`captured_at`) lets
+		// Postgres push both down as an Index Cond, bounding the scan by the time window.
+		// `tracker_id` is left out on purpose: it would break that Index Cond.
 		index('positions_asset_captured_at_idx').on(table.assetId, table.capturedAt.desc()),
 		// `positions_tracker_asset_captured_at_idx` on
 		// `(tracker_id, asset_id, captured_at DESC)` serves the per-Tracker latest-reading
@@ -148,13 +130,8 @@ export const positions = pgTable(
 			table.userId,
 			table.capturedAt.desc(),
 		),
-		// `instanceAdmin.listTrackerFreshness`'s cross-Operation
-		// `DISTINCT ON (operation_id, user_id, asset_id) ... ORDER BY ... received_at
-		// DESC` has no equality prefix at all (it spans every Operation), so the
-		// composite index above can't bound it. That query is now itself bounded by a
-		// `received_at >= cutoff` WHERE clause (see instance-admin.ts) instead of
-		// scanning full history every 15s; this plain index is what turns that bound
-		// into a cheap ranged Index Scan rather than a scan of every chunk.
+		// `instanceAdmin.listTrackerFreshness` spans every Operation, bounded by
+		// `received_at >= cutoff`; this index turns that bound into a ranged Index Scan.
 		index('positions_received_at_idx').on(table.receivedAt.desc()),
 	],
 )
@@ -225,12 +202,12 @@ export const trackers = pgTable(
 	() => [
 		// Bare column names — see the note on `positions_source_exactly_one` above.
 		check('trackers_owner_exactly_one', sql`(user_id IS NULL) <> (asset_id IS NULL)`),
-		// Only a `meshtastic` binding may omit `secret_hash` (it's
-		// resolved by `nodeId`, not a secret); every other kind must carry one, so the
-		// secret-authenticated `tracker.report` path keeps its guarantee.
+		// A registry binding (`meshtastic`, or `external_api` for a
+		// Connector's device) is resolved by its device id, not a secret; every other kind
+		// carries one, so the secret-authenticated `tracker.report` keeps its guarantee.
 		check(
-			'trackers_secret_hash_unless_meshtastic',
-			sql`secret_hash IS NOT NULL OR kind = 'meshtastic'`,
+			'trackers_secret_hash_unless_registry',
+			sql`secret_hash IS NOT NULL OR kind IN ('meshtastic', 'external_api')`,
 		),
 	],
 )
@@ -250,11 +227,16 @@ export const organizationTrackers = pgTable(
 		organizationId: uuid('organization_id')
 			.notNull()
 			.references(() => organizations.id, { onDelete: 'cascade' }),
-		// Reuses `tracker_kind`; only `meshtastic` is provisioned for now.
+		// `meshtastic`, or `external_api` for a device enrolled through a Connector.
 		kind: trackerKindEnum('kind').notNull(),
-		mode: organizationTrackerModeEnum('mode').notNull(),
-		// The Meshtastic hardware node identifier — the key `tracker.reportByNode` (T2)
-		// resolves against. Unique per Organization (a node belongs to one Org's fleet).
+		// Meshtastic only; null for a Connector's device.
+		mode: organizationTrackerModeEnum('mode'),
+		// The Connector this device reports through. Deleting a Connector that
+		// still has devices is refused by the router; the FK (no action) backs it up.
+		connectorId: uuid('connector_id').references(() => connectors.id),
+		// How often the device sends, 10 s to 24 h, prefilled by the type.
+		reportIntervalSeconds: integer('report_interval_seconds'),
+		// The device identifier: Meshtastic node id, Traccar `uniqueId`, IMEI…
 		nodeId: text('node_id').notNull(),
 		label: text('label').notNull(),
 		// Denormalized device-health mirror, refreshed on each report (T2). Null until the
@@ -265,7 +247,21 @@ export const organizationTrackers = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [
-		uniqueIndex('organization_trackers_org_node_uidx').on(table.organizationId, table.nodeId),
+		// A Meshtastic node belongs to one Organization's fleet; a Connector's device is
+		// unique within its Connector only (two Traccar servers may share an id).
+		uniqueIndex('organization_trackers_org_node_uidx')
+			.on(table.organizationId, table.nodeId)
+			.where(sql`connector_id IS NULL`),
+		uniqueIndex('organization_trackers_connector_node_uidx').on(table.connectorId, table.nodeId),
+		check(
+			'organization_trackers_connector_kind',
+			sql`(connector_id IS NOT NULL) = (kind = 'external_api')`,
+		),
+		check('organization_trackers_mode_meshtastic', sql`kind <> 'meshtastic' OR mode IS NOT NULL`),
+		check(
+			'organization_trackers_report_interval_range',
+			sql`report_interval_seconds IS NULL OR report_interval_seconds BETWEEN 10 AND 86400`,
+		),
 	],
 )
 
@@ -317,6 +313,7 @@ export const assetPositions = pgTable('asset_positions', {
 	heading: doublePrecision('heading'),
 	speed: doublePrecision('speed'),
 	lastCapturedAt: timestamp('last_captured_at', { withTimezone: true }).notNull(),
+	relayedRecordId: uuid('relayed_record_id'), // Its Origine, as `messages`; null over internet
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })

@@ -1,3 +1,4 @@
+import { INTERNET_ORIGIN } from '@faufil/domain'
 import { describe, expect, it } from 'vitest'
 
 import { type AlertRow, alertSeverity, splitAlerts } from './alert-presentation'
@@ -22,6 +23,7 @@ function alert(overrides: Partial<AlertRow>): AlertRow {
 		lastCapturedAt: null,
 		lastBatteryLevel: null,
 		soloOutingId: null,
+		origin: INTERNET_ORIGIN,
 		...overrides,
 	}
 }

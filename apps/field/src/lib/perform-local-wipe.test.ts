@@ -23,6 +23,11 @@ jest.mock('./clear-wiped-storage-keys', () => ({
 	clearWipedStorageKeys: (...args: unknown[]) => mockClearWipedStorageKeys(...args),
 }))
 
+const mockResetBeaconLink = jest.fn().mockResolvedValue(undefined)
+jest.mock('./meshcore/beacon-link', () => ({
+	resetBeaconLink: (...args: unknown[]) => mockResetBeaconLink(...args),
+}))
+
 jest.mock('./notifications/solo-outing', () => ({
 	cancelAllSoloNotifications: async () => undefined,
 }))
@@ -42,6 +47,7 @@ describe('performLocalWipe', () => {
 		expect(mockResetOfflineMapPacks).toHaveBeenCalled()
 		expect(mockClearFieldSessionCache).toHaveBeenCalled()
 		expect(mockClearWipedStorageKeys).toHaveBeenCalled()
+		expect(mockResetBeaconLink).toHaveBeenCalled()
 	})
 
 	it('completes even when a step fails, rather than leaving the wipe half-done', async () => {

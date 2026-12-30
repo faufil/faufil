@@ -181,7 +181,7 @@ describe('MessageComposer', () => {
 			]),
 		)
 		const attach = root.findByProps({ testID: 'composer-attach' })
-		expect(attach.props.disabled).toBe(false)
+		expect(attach.props.disabled).toBeFalsy()
 	})
 
 	it('a PDF over 10 MB is refused on the spot with its reason, and not copied', async () => {

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { EN_DIR, FR_DIR, visiblePages } from '../scripts/heading-ids'
 import { ICONS } from '../src/icons/lucide'
 import { frontMatterField } from '../src/page-meta'
-import { SECTIONS, SECTION_PAGES, docItems } from './menu-items'
+import { SECTIONS, SECTION_PAGES } from './menu-items'
+import { MENU_PAGES as menu } from './menu-pages'
 
 // Le menu est écrit à la main : une page oubliée n'y apparaîtrait pas, et
 // une page sans `icon` ni `description` n'aurait ni icône dans le menu ni texte sous son
@@ -12,7 +13,6 @@ import { SECTIONS, SECTION_PAGES, docItems } from './menu-items'
 // de rubrique est le lien de sa rubrique.
 const PRESENTATIONS = ['app-terrain/index', 'app-coordination/index']
 
-const menu = docItems()
 const pages = visiblePages().map((page) => page.replace(/\.mdx?$/, ''))
 const field = (dir: string, page: string, key: string) =>
 	frontMatterField(
@@ -21,8 +21,8 @@ const field = (dir: string, page: string, key: string) =>
 	)
 
 describe('menu', () => {
-	it('a neuf rubriques sous l’accueil', () => {
-		expect(SECTIONS).toHaveLength(9)
+	it('a dix rubriques sous l’accueil', () => {
+		expect(SECTIONS).toHaveLength(10)
 	})
 
 	it('contient chaque page visible, sauf les deux présentations', () => {
@@ -36,11 +36,11 @@ describe('menu', () => {
 		expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
 	})
 
-	it('donne une icône à chaque entrée', () => {
-		const withoutIcon = menu.filter(
-			(item) => item.id !== 'ressources/notes-de-version' && !item.customProps?.icon,
-		)
-		expect(withoutIcon.map((item) => item.id)).toEqual([])
+	// Les notes complètes, en anglais, gardent leur adresse hors du menu ; « Nouveautés » y mène.
+	it('donne une icône à chaque entrée et montre « Nouveautés » sans les notes complètes', () => {
+		expect(menu.filter((item) => !item.customProps?.icon).map((item) => item.id)).toEqual([])
+		expect(menu.map((item) => item.id)).toContain('ressources/nouveautes')
+		expect(menu.map((item) => item.id)).not.toContain('ressources/notes-de-version')
 	})
 })
 

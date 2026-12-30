@@ -151,7 +151,6 @@
 	border: 1px solid var(--faufil-line);
 	border-radius: 14px;
 	background: var(--faufil-card);
-	scroll-margin-top: calc(var(--ifm-navbar-height) + 16px);
 }
 
 .doc-gesture--media {
@@ -170,18 +169,26 @@
 	margin: 0;
 }
 
-.theme-doc-markdown .doc-gesture__text > h3 {
+/* Le titre de la carte, avec son icône dans un carré vert clair */
+.doc-gesture__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.theme-doc-markdown .doc-gesture__head > h3 {
+	min-width: 0;
+	margin: 0;
 	font-size: 19px;
 }
 
-.doc-gesture__text > h3 + p {
-	margin-top: -8px;
+.doc-gesture__head + p {
 	color: var(--faufil-muted-fg);
 }
 
 .doc-gesture__media {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: center;
 	min-height: 250px;
 	padding: 22px;
@@ -238,7 +245,7 @@
 
 .doc-details > summary {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 10px;
 	min-height: 32px;
 	color: var(--faufil-primary-text);
@@ -256,7 +263,23 @@
 	flex: none;
 	width: 16px;
 	height: 16px;
+	margin-top: 8px;
 	transition: transform 0.15s;
+}
+
+.doc-details__label {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 32px;
+}
+
+/* Ce que contient « Plus de détails », sous son libellé */
+.doc-details__topics {
+	color: var(--faufil-muted-fg);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.4;
 }
 
 .doc-details[open] .doc-details__chevron {
@@ -305,6 +328,40 @@
 .doc-trouble .doc-problems:has(+ .sr-only + .doc-problems) {
 	border-bottom-left-radius: 0;
 	border-bottom-right-radius: 0;
+}
+
+/* Au-delà des six premiers blocs, « Voir les N autres » ; montrés, ils suivent sans coupure */
+.doc-trouble__extra[hidden] {
+	display: none;
+}
+
+.doc-trouble .doc-problems:has(+ .doc-trouble__extra:not([hidden])) {
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.doc-trouble .doc-problems + .doc-trouble__extra > .doc-problems:first-child {
+	border-top: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+.doc-trouble__more {
+	align-self: flex-start;
+	min-height: 44px;
+	margin-top: 4px;
+	padding: 0 4px;
+	border: 0;
+	background: none;
+	color: var(--faufil-primary-text);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.doc-trouble__more:hover {
+	text-decoration: underline;
 }
 
 @media (max-width: 996px) {

@@ -1,8 +1,8 @@
 import { and, assets, db, operationMembers, pool, positions } from '@faufil/db'
 import { afterAll, describe, expect, it } from 'vitest'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	createParticipatingOrganizationAs,
 	defaultAssetTypeId,
@@ -24,7 +24,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('subscribe yields an asset.position.updated event triggered by position.report', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -58,7 +58,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('filters out events from other operations, only yielding the subscribed operationId', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation: operationA, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation: operationA, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operationA.id, userId, assetId: asset.id })
 
@@ -104,7 +104,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('rejects a caller with no membership on the Operation', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation } = await openedOperationWithAssetAs(ctx, org.id)
 
 		const { ctx: strangerCtx } = await signUpAndAuthenticate()
 		const subscription = await createCaller(strangerCtx).realtime.subscribe({
@@ -158,7 +158,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('yields a poiAssignment.created event triggered by poiAssignment.assign', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const poi = await caller.poi.create({
 			operationId: operation.id,
@@ -231,7 +231,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('yields an asset.updated event carrying the new statusId on a Status change', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const statuses = await caller.assetStatus.list({ operationId: operation.id })
 		const nextStatus = statuses.find((s) => s.id !== asset.statusId)
@@ -257,7 +257,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('yields an asset.deleted event triggered by asset.delete', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const subscription = await caller.realtime.subscribe({ operationId: operation.id })
@@ -310,7 +310,7 @@ describe('realtime router (generic channel; Position was the pilot domain, Messa
 	it('yields an assignment.changed event triggered by assignment.assign', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const { userId } = await signUpAndAuthenticate()
 		await db.insert(operationMembers).values({
 			id: crypto.randomUUID(),
@@ -449,7 +449,7 @@ describe('realtime.subscribeField (merged field channel)', () => {
 	it('yields operation-wide domains with no extra authorization boundary (assignment.changed, asset.*, team.*, poi.*, poiAssignment.*/.routeUpdated)', async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const team = await caller.team.create({
 			name: 'Équipe Nord',
@@ -538,7 +538,7 @@ describe('realtime.subscribeField (merged field channel)', () => {
 	it('filters out events from other operations, only yielding the subscribed operationId', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation: operationA } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation: operationA } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 
 		const subscription = await caller.realtime.subscribeField({ operationId: operationA.id })
@@ -583,7 +583,7 @@ describe('realtime.subscribeField (merged field channel)', () => {
 	it('rejects a caller with no membership on the Operation', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation } = await openedOperationWithAssetAs(ctx, org.id)
 
 		const { ctx: strangerCtx } = await signUpAndAuthenticate()
 		const subscription = await createCaller(strangerCtx).realtime.subscribeField({
@@ -596,7 +596,7 @@ describe('realtime.subscribeField (merged field channel)', () => {
 	it("only yields asset.position.updated for the caller's own Organization (Organization boundary, preserved)", async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
 
@@ -658,7 +658,7 @@ describe('realtime.subscribeField (merged field channel)', () => {
 	it("re-resolves the caller's own Organization per event — a mid-connection reassignment changes what's visible", async () => {
 		const { ctx, userId } = await signUpAndAuthenticate()
 		const orgA = await createOrganizationAs(ctx)
-		const { operation, asset: assetA } = await createOperationWithAssetAs(ctx, orgA.id)
+		const { operation, asset: assetA } = await openedOperationWithAssetAs(ctx, orgA.id)
 		const caller = createCaller(ctx)
 		await caller.assignment.assign({ operationId: operation.id, userId, assetId: assetA.id })
 

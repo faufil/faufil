@@ -6,6 +6,9 @@
  * aucun appel à un domaine tiers.
  */
 
+/* Choix « Cloud | Auto-hébergement » */
+@import "./doc-mode.css";
+
 /* Lato 400 et 700, sous-ensembles latin et latin-ext (static/fonts/OFL-lato.txt) */
 @font-face {
 	font-family: "Lato";
@@ -518,9 +521,4 @@ html.docs-doc-id-intro .navbar__search {
 		display: inline-flex;
 		align-items: center;
 	}
-}
-
-/* Enveloppe du champ de recherche (src/theme/SearchBar), sans effet sur la mise en page */
-.navbar__search-wrapper {
-	display: contents;
 }

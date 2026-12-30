@@ -1,16 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import {
+	LAYER_MAX_VERTICES,
 	LayerImportError,
 	layerFeatureGeometrySchema,
 	pickFeatureName,
 	readLayerExportFields,
+	thinLine,
 	toLayerProperties,
 } from '@faufil/domain'
 
 import type { ImportedObject } from './insert-objects'
 
 // A GeoJSON file (already in WGS84, as GDAL wrote it) read feature by
-// feature: multi-part geometries are split, anything that is not a valid point, line
+// feature: multi-part geometries are split, a line longer than an Objet holds is
+// thinned (a recorded track), anything that is not a valid point, line
 // or polygon is counted as invalid, and the `faufil_*` keys of an app export (or the
 // former `navis_*` ones) are read back.
 
@@ -62,7 +65,7 @@ export function explodeGeometry(geometry: unknown): (unknown | null)[] {
 		}
 		case 'LineString': {
 			const list = xyList(coordinates)
-			return [list ? { type: 'LineString', coordinates: list } : null]
+			return [list ? { type: 'LineString', coordinates: thinLine(list, LAYER_MAX_VERTICES) } : null]
 		}
 		case 'Polygon': {
 			const rings = polygonRings(coordinates)

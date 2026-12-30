@@ -1,32 +1,26 @@
-import { Camera, FileText, Image as ImageIcon } from 'lucide-react-native'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TouchableOpacity, View } from 'react-native'
 
-import type { PickKind } from '../hooks/useComposerFiles'
+import { type AttachKind, attachChoices } from '../lib/attach-choices'
 import { fontSize, spacing, themedStyles, useTheme } from '../theme'
 import { BottomSheet } from './BottomSheet'
 import { Text } from './Text'
 
-const CHOICES: ReadonlyArray<{ kind: PickKind; labelKey: string; Icon: typeof Camera }> = [
-	{ kind: 'camera', labelKey: 'field.messages.files.takePhoto', Icon: Camera },
-	{ kind: 'photos', labelKey: 'field.messages.files.choosePhoto', Icon: ImageIcon },
-	{ kind: 'pdf', labelKey: 'field.messages.files.choosePdf', Icon: FileText },
-]
-
 interface Props {
 	visible: boolean
+	filesFull?: boolean // Only « Joindre un lieu » is left
 	onClose: () => void
-	onPick: (kind: PickKind) => void
+	onPick: (kind: AttachKind) => void
 }
 
-// The three choices behind the attach button. The picker opens only once the sheet
-// has finished closing: iOS refuses to present it over a sheet still on screen.
-export function AttachMenuSheet({ visible, onClose, onPick }: Props) {
+// The choices behind the attach button. The picker or sheet opens only once this sheet
+// has finished closing: iOS refuses to present over a sheet still on screen.
+export function AttachMenuSheet({ visible, filesFull = false, onClose, onPick }: Props) {
 	const styles = useStyles()
 	const { colors } = useTheme()
 	const { t } = useTranslation()
-	const chosen = useRef<PickKind | null>(null)
+	const chosen = useRef<AttachKind | null>(null)
 	return (
 		<BottomSheet
 			visible={visible}
@@ -38,7 +32,7 @@ export function AttachMenuSheet({ visible, onClose, onPick }: Props) {
 			}}
 		>
 			<View style={styles.list}>
-				{CHOICES.map(({ kind, labelKey, Icon }) => (
+				{attachChoices(filesFull).map(({ kind, labelKey, Icon }) => (
 					<TouchableOpacity
 						key={kind}
 						style={styles.row}

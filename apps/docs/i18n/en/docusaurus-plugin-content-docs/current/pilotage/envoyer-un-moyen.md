@@ -221,8 +221,15 @@ the remaining distance and time. Both are read along the route, here as in **Me*
 
 :::details
 
-**Nothing to accept**: coordination sees that you have acknowledged the destination as soon as it
-shows on the **Map** or in **Me**, with the app open.
+**Acknowledging**: coordination sees that you have acknowledged the destination as soon as it
+shows on the **Map** or in **Me**, with the app open, or when you tap **Accept** on the "New
+destination" notification, without opening the app. Without a network, **Accept** is sent when
+the network is back. **Route** opens the **Map** on the route.
+
+On the way, the tracking notification has **I've arrived** and **Route**. **I've arrived**
+opens the app, once the phone is unlocked, and records the arrival. If the destination changed
+in the meantime, the app says so and records nothing
+([Notification buttons](/app-terrain/notifications#boutons-des-notifications)).
 
 The destination also shows in the **Me** tab, which offers **View route**. With no calculated
 route, only the distance shows, in a straight line. On the map, the route is drawn. Within 250 m,

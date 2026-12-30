@@ -109,7 +109,7 @@ export function BatteryByNetwork({ drains }: { drains: readonly NetworkDrain[] }
 	const top = Math.max(...drains.map((drain) => drain.perHour ?? 0), 1)
 	return (
 		<section className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-3.5">
-			<h3 className="text-lg font-semibold">{t(`${key}.drain.title`)}</h3>
+			<h2 className="text-lg font-semibold">{t(`${key}.drain.title`)}</h2>
 			<ul className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-x-10 gap-y-2.5">
 				{drains.map((drain) => (
 					<li

@@ -21,13 +21,21 @@ spec:
           image: ${COMMAND_IMAGE}
           # Read at container start (written to /config.js), not baked into the image.
           env:
+            # NAVIS_* and FAUFIL_*: the same value under both names while an older image may
+            # still start (it reads NAVIS_*). Remove NAVIS_* once the new image is in production.
             - name: NAVIS_API_URL
+              value: https://api.faufil.app
+            - name: FAUFIL_API_URL
               value: https://api.faufil.app
             # Mesure d'audience vers l'Umami de Faufil. Le paquet deploy/
             # ne les définit pas : rien n'est mesuré chez ceux qui hébergent Faufil.
             - name: NAVIS_ANALYTICS_URL
               value: https://stats.faufil.app
+            - name: FAUFIL_ANALYTICS_URL
+              value: https://stats.faufil.app
             - name: NAVIS_ANALYTICS_SITE_ID
+              value: 3e039a6c-12f1-4b7b-aa0e-174afe163688
+            - name: FAUFIL_ANALYTICS_SITE_ID
               value: 3e039a6c-12f1-4b7b-aa0e-174afe163688
           ports:
             - containerPort: 80

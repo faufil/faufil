@@ -2,9 +2,8 @@ import type { AlertCause } from './alert'
 import type { LogEntryEventCode } from './log-entry'
 import { isUrgentMessage } from './notification-keys'
 
-// Every Notification belongs to a family, which picks its Android
-// channel, its sound and its badge. Read by the server (the push payload's `family`) and by the
-// App Terrain (a payload without it, and the notifications the app posts itself).
+// Every Notification belongs to a family, which picks its Android channel, its sound and its
+// badge. Read by the server (the payload's `family`) and the App Terrain (its own notifications).
 export const NOTIFICATION_FAMILIES = [
 	'sos',
 	'urgent',
@@ -15,8 +14,7 @@ export const NOTIFICATION_FAMILIES = [
 export type NotificationFamily = (typeof NOTIFICATION_FAMILIES)[number]
 export type CriticalFamily = Extract<NotificationFamily, 'sos' | 'urgent'>
 
-// The Journal codes a push goes out for: the server's recipient resolvers are keyed by this
-// list, so a code cannot notify without a family below.
+// The Journal codes a push goes out for: the resolvers are keyed by it, so none lacks a family.
 export const NOTIFIED_LOG_CODES = [
 	'ASSIGNMENT_CHANGED',
 	'POI_ASSIGNMENT_CREATED',
@@ -30,11 +28,12 @@ export const NOTIFIED_LOG_CODES = [
 	'ALERT_ACKNOWLEDGED',
 	'ALERT_ESCALATED',
 	'ALERT_CLOSED',
+	'OPERATION_STATUS_CHANGED', // Only an opening, as `OPERATION_OPENED` (operation-opened.ts)
 ] as const satisfies readonly LogEntryEventCode[]
 export type NotifiedLogCode = (typeof NOTIFIED_LOG_CODES)[number]
 
-// « SOS levé », a push code of its own that no Journal entry carries.
-export const NOTIFIED_CODES = [...NOTIFIED_LOG_CODES, 'SOS_LIFTED'] as const
+// Push codes no Journal entry carries: « SOS levé », « Opération ouverte ».
+export const NOTIFIED_CODES = [...NOTIFIED_LOG_CODES, 'SOS_LIFTED', 'OPERATION_OPENED'] as const
 export type NotifiedCode = (typeof NOTIFIED_CODES)[number]
 
 export interface FamilySource {
@@ -49,8 +48,7 @@ export function alertCauseFamily(cause: AlertCause): NotificationFamily {
 	return cause === 'battery_low' ? 'information' : 'urgent'
 }
 
-// Without the cause, an opening still tells it by its level (alert-log-levels.ts: SOS 5, a
-// doubt 4, a low battery 3). An escalation is always level 4 and never a low battery.
+// Without the cause, an opening tells it by its level (SOS 5, a doubt 4, a low battery 3).
 function alertFamily({ level, alertCause }: FamilySource): NotificationFamily {
 	if (alertCause) return alertCauseFamily(alertCause)
 	if (level === '5') return 'sos'
@@ -74,6 +72,8 @@ const FAMILY_BY_CODE: Record<
 	ALERT_ACKNOWLEDGED: 'information',
 	ALERT_CLOSED: 'information',
 	SOS_LIFTED: 'information',
+	OPERATION_STATUS_CHANGED: 'destination',
+	OPERATION_OPENED: 'destination', // It rings: the person has to open the app
 }
 
 export function notificationFamilyOf(source: FamilySource): NotificationFamily {

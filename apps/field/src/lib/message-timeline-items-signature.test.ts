@@ -1,6 +1,11 @@
 import { toSentTimelineItem } from './message-timeline-items'
 
-const LABELS = { self: 'Vous', pc: 'la Coordo', deletedAuthor: 'Compte supprimé' }
+const LABELS = {
+	self: 'Vous',
+	pc: 'la Coordo',
+	deletedAuthor: 'Compte supprimé',
+	nameRemoved: 'Nom retiré',
+}
 
 function message(overrides: Partial<Parameters<typeof toSentTimelineItem>[0]> = {}) {
 	return {

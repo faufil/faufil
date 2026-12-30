@@ -13,8 +13,6 @@ import {
 	and,
 	assetPositionHistory,
 	assetPositions,
-	assets,
-	assignments,
 	count,
 	db,
 	desc,
@@ -28,8 +26,6 @@ import {
 	isNull,
 	lt,
 	lte,
-	operations,
-	organizations,
 	positions,
 	sql,
 	users,
@@ -47,6 +43,11 @@ import { buildNextCursor, keysetPage } from '../db-helpers'
 import { attentionSignalSchema, listAttentionSignals } from '../instance-attention-signals'
 import { logInstanceAuditEvent } from '../instance-audit'
 import {
+	fieldAbsenteeSchema,
+	fieldAbsenteesInputSchema,
+	searchFieldAbsentees,
+} from '../instance-field-absentees'
+import {
 	describeOperationJournalConsultation,
 	describeRecentActionsConsultation,
 	findOperationJournalContext,
@@ -58,48 +59,41 @@ import {
 	listInstanceRecentActions,
 } from '../instance-journal'
 import {
-	findInstanceOperationDetail,
-	instanceOperationDetailSchema,
 	instanceOperationListInputSchema,
 	instanceOperationListOutputSchema,
+	listInstanceOperations,
+} from '../instance-operation-list'
+import {
+	findInstanceOperationDetail,
+	instanceOperationDetailSchema,
 	instanceOperationOrganizationSchema,
 	listInstanceOperationOrganizations,
-	listInstanceOperations,
 } from '../instance-operations'
 import {
 	instanceOrganizationAdoptionInputSchema,
 	instanceOrganizationAdoptionRowSchema,
 	listOrganizationAdoption,
 } from '../instance-organization-adoption'
-import {
-	findInstanceOrganizationDetail,
-	instanceOrganizationDetailSchema,
-} from '../instance-organizations'
+import { instanceOrganizationDetailSchema } from '../instance-organization-detail-schema'
+import { findInstanceOrganizationDetail } from '../instance-organizations'
 import { getInstanceStats, instanceStatsSchema } from '../instance-stats'
+import {
+	listTrackerFreshness,
+	trackerFreshnessInputSchema,
+	trackerFreshnessRowSchema,
+} from '../instance-tracker-freshness'
+import { findInstanceUserDetail, instanceUserDetailSchema } from '../instance-user-detail'
 import { isAgentSql } from '../instance-user-views'
 import {
-	findInstanceUserDetail,
-	instanceUserDetailSchema,
 	instanceUserListInputSchema,
 	instanceUserListOutputSchema,
 	listInstanceUsers,
 } from '../instance-users'
 import { profileImage } from '../profile-image'
-import { type FreshnessTier, freshnessTier, readTrackerFreshnessConfig } from '../tracker-freshness'
 import { protectedProcedure, router } from '../trpc'
 import { instanceFieldUsageProcedure } from './instance-field-usage'
 import { instanceOrganizationGestures } from './instance-organization-gestures'
 import { instanceOrganizationConsumptionProcedure } from './organization-consumption'
-
-// Freshness is measured on `receivedAt` (server ingest), not `capturedAt` (device GPS
-// time): "muet" means we've stopped *receiving* frames, however old the GPS fix inside the
-// last one was. Thresholds live in the shared `tracker-freshness` module;
-// the client only sees the resolved tier, so operators can't disagree on what "muet" means.
-
-// Muets-en-haut: the whole point of the list is to make silent Trackers jump
-// out. Within a tier, oldest reception first (nulls — never-received — sort as
-// oldest), so the most-stale is always at the very top.
-const TIER_SORT_WEIGHT: Record<FreshnessTier, number> = { silent: 0, warning: 1, fresh: 2 }
 
 // Exact row counts across the three position-history tables, shared by
 // the pre-purge display (`countPositionHistory`) and the purge mutation itself
@@ -251,145 +245,26 @@ export const instanceAdminRouter = router({
 			})
 		}),
 
-	// Cross-Operation Tracker freshness list (AC2). One row per Tracker with
-	// an active assignment (`assignments.endedAt IS NULL`) in an ACTIVE Operation,
-	// across the whole instance, with the freshest frame's timestamps, the
-	// receive-vs-capture lag, and the server-computed tier. Optional Organisation
-	// / Operation filters narrow it without changing the guard.
+	// The Terrain page's « Trackers en service », across the whole instance; query in
+	// `../instance-tracker-freshness`. Optional Organisation / Operation filters narrow it
+	// without changing the guard.
 	listTrackerFreshness: protectedProcedure
-		.input(
-			z
-				.object({
-					organizationId: z.string().uuid().optional(),
-					operationId: z.string().uuid().optional(),
-				})
-				.optional(),
-		)
-		.output(
-			z.array(
-				z.object({
-					operationId: z.string(),
-					operationName: z.string(),
-					organizationId: z.string(),
-					organizationName: z.string(),
-					assetId: z.string(),
-					assetName: z.string(),
-					// Nullable by design (a user-less Tracker may come later): the read model keys on the
-					// Tracker, not the User. Today a Tracker is always a User (positions.userId is NOT
-					// NULL), but an Organization Tracker later may carry none: the freshness below
-					// depends only on receivedAt/capturedAt, so a null user is a nameless row.
-					userId: z.string().nullable(),
-					trackerName: z.string().nullable(),
-					trackerImage: z.string().nullable(),
-					lastReceivedAt: z.date().nullable(),
-					lastCapturedAt: z.date().nullable(),
-					// Last known position — the freshness map plots each Tracker
-					// here, muted ones included (where the device dropped off). Null when
-					// the Tracker has an active assignment but never reported a frame.
-					lastLat: z.number().nullable(),
-					lastLon: z.number().nullable(),
-					lagSeconds: z.number().nullable(),
-					tier: z.enum(['fresh', 'warning', 'silent']),
-				}),
-			),
-		)
+		.input(trackerFreshnessInputSchema)
+		.output(z.array(trackerFreshnessRowSchema))
 		.query(async ({ ctx, input }) => {
 			await requireInstanceManager(ctx.session)
+			return listTrackerFreshness(input)
+		}),
 
-			const { warningSeconds, silentSeconds, lookbackSeconds } = readTrackerFreshnessConfig()
-			const nowMs = Date.now()
-			const freshnessLookbackSeconds = lookbackSeconds
-
-			// Latest frame per Tracker (operation+user+asset), by *receipt* order. DISTINCT ON keeps
-			// the most recently received row per group, with that same frame's capturedAt, so the
-			// lag below is that specific frame's, not a mix of two rows.
-			//
-			// This used to have no WHERE clause at all: a full-history scan on
-			// every 15s poll, across every Tracker that has ever reported. Bounded to a
-			// lookback window instead — see `positions_received_at_idx` (packages/db) and
-			// `NAVIS_TRACKER_FRESHNESS_LOOKBACK_SECONDS` (server-config.ts) for why this
-			// specific bound is safe: a Tracker actually gone silent for longer than the
-			// window falls out of `latestByTracker` and the left join below correctly
-			// resolves it to `lastReceivedAt: null`, which `freshnessTier` already treats
-			// identically to "gone silent" (both read as `silent`).
-			const latestByTracker = db
-				.selectDistinctOn([positions.operationId, positions.userId, positions.assetId], {
-					operationId: positions.operationId,
-					userId: positions.userId,
-					assetId: positions.assetId,
-					lastReceivedAt: positions.receivedAt,
-					lastCapturedAt: positions.capturedAt,
-					lat: positions.lat,
-					lon: positions.lon,
-				})
-				.from(positions)
-				.where(gte(positions.receivedAt, new Date(nowMs - freshnessLookbackSeconds * 1000)))
-				.orderBy(
-					positions.operationId,
-					positions.userId,
-					positions.assetId,
-					desc(positions.receivedAt),
-				)
-				.as('latest_by_tracker')
-
-			const rows = await db
-				.select({
-					operationId: operations.id,
-					operationName: operations.name,
-					organizationId: organizations.id,
-					organizationName: organizations.name,
-					assetId: assets.id,
-					assetName: assets.name,
-					userId: assignments.userId,
-					trackerName: users.name,
-					trackerImage: users.image,
-					lastReceivedAt: latestByTracker.lastReceivedAt,
-					lastCapturedAt: latestByTracker.lastCapturedAt,
-					lastLat: latestByTracker.lat,
-					lastLon: latestByTracker.lon,
-				})
-				.from(assignments)
-				.innerJoin(
-					operations,
-					and(eq(operations.id, assignments.operationId), eq(operations.status, 'ACTIVE')),
-				)
-				.innerJoin(assets, eq(assets.id, assignments.assetId))
-				.innerJoin(organizations, eq(organizations.id, assets.organizationId))
-				// leftJoin (not inner) on users so a future user-less Tracker
-				// still appears — a nameless row, not a dropped one.
-				.leftJoin(users, eq(users.id, assignments.userId))
-				.leftJoin(
-					latestByTracker,
-					and(
-						eq(latestByTracker.operationId, assignments.operationId),
-						eq(latestByTracker.userId, assignments.userId),
-						eq(latestByTracker.assetId, assignments.assetId),
-					),
-				)
-				.where(
-					and(
-						isNull(assignments.endedAt),
-						input?.organizationId ? eq(assets.organizationId, input.organizationId) : undefined,
-						input?.operationId ? eq(assignments.operationId, input.operationId) : undefined,
-					),
-				)
-
-			const withTier = rows.map((row) => {
-				const tier = freshnessTier(row.lastReceivedAt, nowMs, warningSeconds, silentSeconds)
-				const lagSeconds =
-					row.lastReceivedAt && row.lastCapturedAt
-						? Math.max(0, (row.lastReceivedAt.getTime() - row.lastCapturedAt.getTime()) / 1000)
-						: null
-				return { ...row, trackerImage: profileImage(row.trackerImage), lagSeconds, tier }
-			})
-
-			withTier.sort(
-				(a, b) =>
-					TIER_SORT_WEIGHT[a.tier] - TIER_SORT_WEIGHT[b.tier] ||
-					(a.lastReceivedAt?.getTime() ?? 0) - (b.lastReceivedAt?.getTime() ?? 0),
-			)
-
-			return withTier
+	// Why an account found by the Terrain search has no Tracker in service; query in
+	// `../instance-field-absentees`. A read without Journal or position: nothing goes to the
+	// Registre d'instance.
+	searchFieldAbsentees: protectedProcedure
+		.input(fieldAbsenteesInputSchema)
+		.output(z.array(fieldAbsenteeSchema))
+		.query(async ({ ctx, input }) => {
+			await requireInstanceManager(ctx.session)
+			return searchFieldAbsentees(input.q)
 		}),
 
 	// Drill-down onto a single Tracker's raw `positions` frames.
@@ -882,11 +757,8 @@ export const instanceAdminRouter = router({
 			return record
 		}),
 
-	// instance-wide Operation list. Query logic lives in
-	// `../instance-operations` (same thin-router split as getStats/listUsers
-	// above). Deliberately NOT audited (same reasoning as
-	// listUsers): counters and a status are structural metadata, not the
-	// nominative content the cross-Operation Journal read crosses into.
+	// instance-wide Operation list, in `../instance-operation-list`. Not audited (as listUsers):
+	// counters and a status are structural metadata, not the Journal's nominative content.
 	listOperations: protectedProcedure
 		.input(instanceOperationListInputSchema)
 		.output(instanceOperationListOutputSchema)

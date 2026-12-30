@@ -8,14 +8,11 @@ import { loginAsNewUser } from './test-helpers'
 const execFileAsync = promisify(execFile)
 
 // Every selector below is French — pin the browser's own locale, same
-// precedent as instance-admin-organization-adoption.spec.ts.
+// precedent as instance-admin-open-operations.spec.ts.
 test.use({ locale: 'fr-FR' })
 
-// The four number tuiles, second encart of the Vue
-// d'ensemble. Screenshot captured here is compared by hand against
-// docs/design-refs/administration-d-instance/renders/02-tuiles.png before the
-// PR (the mandatory visual comparison against docs/design-refs/) — see
-// the PR body for the side-by-side notes.
+// The four numbers, second block of the Vue d'ensemble. The capture is compared by hand with
+// docs/design-refs/2832-administration-instance-v2/renders/01-main.png.
 const CAPTURE_DIR = path.join(
 	__dirname,
 	'..',
@@ -23,7 +20,7 @@ const CAPTURE_DIR = path.join(
 	'..',
 	'docs',
 	'design-refs',
-	'administration-d-instance',
+	'2832-administration-instance-v2',
 	'impl',
 )
 
@@ -70,6 +67,9 @@ test('Administration d’instance : encart des tuiles de chiffres', async ({ pag
 
 	const operationsTile = page.getByTestId('instance-stats-tile-operations')
 	await expect(operationsTile.getByText(/Opérations ouvertes · \d+ en préparation/)).toBeVisible()
+	await expect(operationsTile.getByText(/sur 30 jours/)).toBeVisible()
+	// One band of four numbers, without curves.
+	await expect(tiles.locator('svg')).toHaveCount(0)
 
 	const assetsTile = page.getByTestId('instance-stats-tile-assets')
 	await expect(assetsTile.getByText('Moyens à jour', { exact: true })).toBeVisible()
@@ -77,7 +77,6 @@ test('Administration d’instance : encart des tuiles de chiffres', async ({ pag
 	// fresh, which would hide the "N Moyens sans position" line.
 	await expect(assetsTile.getByText(/Moyens? sans position depuis plus de 2 min/)).toBeVisible()
 
-	// Design 02 — the four tuiles, scrolled into view.
 	await tiles.scrollIntoViewIfNeeded()
-	await page.screenshot({ path: path.join(CAPTURE_DIR, '02-tuiles.png') })
+	await tiles.screenshot({ path: path.join(CAPTURE_DIR, 'chiffres.png') })
 })

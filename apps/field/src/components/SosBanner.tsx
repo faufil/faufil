@@ -1,11 +1,13 @@
-import { Siren } from 'lucide-react-native'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TouchableOpacity, View } from 'react-native'
+import { View } from 'react-native'
 
 import { useAnnounceOnAppear } from '../hooks/useAnnounceOnAppear'
+import { useInternetChannel } from '../hooks/useSends'
 import { type SosView, sosBannerDetails } from '../lib/sos-kept-view'
-import { fontFamily, fontSize, spacing, themedStyles, useTheme } from '../theme'
+import { sosPanel } from '../lib/sos-panel'
+import { fontFamily, fontSize, spacing, themedStyles } from '../theme'
+import { SosAction, SosChannelRow, SosPanelHead, sosHeadText } from './SosPanelParts'
 import { Text } from './Text'
 
 interface Props {
@@ -15,128 +17,68 @@ interface Props {
 	onDismissRefused: (entryId: string) => void
 }
 
-type Key = 'queued' | 'sent' | 'acknowledged' | 'refused'
-
-function keyOf(view: SosView): Key | null {
-	switch (view.kind) {
-		case 'queued':
-		case 'sent':
-		case 'acknowledged':
-		case 'refused':
-			return view.kind
-		case 'none':
-			return null
-	}
-}
-
-// The standing SOS state, above the tab bar on every tab (and above the
-// status banner). It never says "sent" before the server has it: `queued` is its own wording.
+// The standing SOS, above the tab bar on every tab: a red head until the server confirmed
+// (« SOS pas encore reçu », or « SOS non parti » when no channel can carry it), then green
+// with the time and who took it in hand, and one row per channel that is set up. Every
+// change of state is announced. It never says « reçu » before the server has it.
 export function SosBanner({ view, liftFailed, onLift, onDismissRefused }: Props) {
 	const styles = useStyles()
-	const { colors } = useTheme()
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const [confirming, setConfirming] = useState(false)
-
-	const key = keyOf(view)
-	useAnnounceOnAppear(
-		key ? `${t(`field.sos.${key}Title`)}. ${t(`field.sos.${key}Body`)}` : null,
-		'assertive',
-	)
-	if (key === null) return null
+	const panel = sosPanel(view, useInternetChannel())
+	const [title, body] = panel ? sosHeadText(panel, t, i18n.language) : ['', '']
+	useAnnounceOnAppear(panel ? `${title}. ${body}` : null, 'assertive')
+	if (!panel) return null
 
 	const { alertId, note } = sosBannerDetails(view, liftFailed)
+	const shownBody = confirming ? t('field.sos.liftConfirmBody') : body
 	return (
-		<View
-			style={styles.container}
-			accessibilityRole="alert"
-			accessibilityLiveRegion="assertive"
-			testID="sos-banner"
-		>
-			<Siren size={22} color={colors.destructiveForeground} />
-			<View style={styles.text}>
-				<Text style={styles.title}>{t(`field.sos.${key}Title`)}</Text>
-				<Text style={styles.body}>
-					{confirming ? t('field.sos.liftConfirmBody') : t(`field.sos.${key}Body`)}
-				</Text>
-				{note && <Text style={styles.body}>{t(`field.sos.${note}`)}</Text>}
+		<View style={styles.container} testID="sos-banner">
+			<SosPanelHead panel={panel} title={title} body={shownBody} />
+			<View style={styles.list}>
+				{panel.rows.map((row) => (
+					<SosChannelRow key={row.channel} row={row} />
+				))}
+				{note && <Text style={styles.note}>{t(`field.sos.${note}`)}</Text>}
+				{view.kind === 'refused' && (
+					<SosAction
+						label={t('field.sos.dismiss')}
+						testID="sos-dismiss"
+						onPress={() => onDismissRefused(view.entryId)}
+					/>
+				)}
+				{alertId !== null && !confirming && (
+					<SosAction
+						label={t('field.sos.lift')}
+						testID="sos-lift"
+						onPress={() => setConfirming(true)}
+					/>
+				)}
+				{alertId !== null && confirming && (
+					<View style={styles.confirmRow}>
+						<SosAction
+							label={t('field.sos.liftConfirm')}
+							testID="sos-lift-confirm"
+							onPress={() => {
+								setConfirming(false)
+								onLift(alertId)
+							}}
+						/>
+						<SosAction
+							label={t('field.sos.liftCancel')}
+							testID="sos-lift-cancel"
+							onPress={() => setConfirming(false)}
+						/>
+					</View>
+				)}
 			</View>
-			{view.kind === 'refused' && (
-				<TouchableOpacity
-					onPress={() => onDismissRefused(view.entryId)}
-					accessibilityRole="button"
-					testID="sos-dismiss"
-					style={styles.action}
-				>
-					<Text style={styles.actionLabel}>{t('field.sos.dismiss')}</Text>
-				</TouchableOpacity>
-			)}
-			{alertId !== null && !confirming && (
-				<TouchableOpacity
-					onPress={() => setConfirming(true)}
-					accessibilityRole="button"
-					testID="sos-lift"
-					style={styles.action}
-				>
-					<Text style={styles.actionLabel}>{t('field.sos.lift')}</Text>
-				</TouchableOpacity>
-			)}
-			{alertId !== null && confirming && (
-				<View style={styles.confirmRow}>
-					<TouchableOpacity
-						onPress={() => {
-							setConfirming(false)
-							onLift(alertId)
-						}}
-						accessibilityRole="button"
-						testID="sos-lift-confirm"
-						style={styles.action}
-					>
-						<Text style={styles.actionLabel}>{t('field.sos.liftConfirm')}</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						onPress={() => setConfirming(false)}
-						accessibilityRole="button"
-						testID="sos-lift-cancel"
-						style={styles.action}
-					>
-						<Text style={styles.actionLabel}>{t('field.sos.liftCancel')}</Text>
-					</TouchableOpacity>
-				</View>
-			)}
 		</View>
 	)
 }
 
 const useStyles = themedStyles((colors) => ({
-	container: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: spacing[3],
-		backgroundColor: colors.dangerFill,
-		paddingVertical: spacing[2],
-		paddingHorizontal: spacing[4],
-	},
-	text: { flex: 1, gap: 2 },
-	title: {
-		fontSize: fontSize.sm,
-		fontFamily: fontFamily.bold,
-		color: colors.destructiveForeground,
-	},
-	body: {
-		fontSize: fontSize.xs,
-		fontFamily: fontFamily.normal,
-		color: colors.destructiveForeground,
-	},
-	action: {
-		minHeight: 44,
-		justifyContent: 'center',
-		paddingHorizontal: spacing[2],
-	},
-	actionLabel: {
-		fontSize: fontSize.sm,
-		fontFamily: fontFamily.bold,
-		color: colors.destructiveForeground,
-		textDecorationLine: 'underline',
-	},
-	confirmRow: { flexDirection: 'row' },
+	container: { backgroundColor: colors.card },
+	list: { paddingHorizontal: spacing[4], paddingBottom: spacing[3], gap: spacing[2] },
+	note: { fontSize: fontSize.sm, fontFamily: fontFamily.normal, color: colors.mutedText },
+	confirmRow: { flexDirection: 'row', gap: spacing[2] },
 }))

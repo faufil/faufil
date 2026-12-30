@@ -2,6 +2,7 @@ import { alerts, and, assets, assignments, db, desc, eq, isNull, ne, sql } from 
 import {
 	NO_ACTIVE_ASSIGNMENT_MESSAGE,
 	alertSchema,
+	dataOriginSchema,
 	raiseSosInputSchema,
 	smsSosAttemptKey,
 } from '@faufil/domain'
@@ -12,19 +13,21 @@ import { CAUSE_LABELS, assetName, displayName, logAlertEvent } from '../alert-jo
 import { lastKnownPosition } from '../alert-opening-position'
 import { formatPosition } from '../alert-position-text'
 import { requireOperationMembership } from '../authorization'
+import { runInBackground } from '../background-task'
+import { replyTakenInCharge } from '../meshcore/replies'
 import { emitAlertChanged } from '../realtime-events'
+import { withOrigins } from '../record-origin-read'
 import { openSos, requireSosAvailable } from '../sos-opening'
 import { protectedProcedure, router } from '../trpc'
 import { alertFieldProcedures, canRespondToAlerts, requireAlert } from './alert-field'
 
-// The Alerte's foundation and its first trigger, the SOS. One Alerte, four
-// causes, one path; a SOS ends the Pause. Keep both rules when touching
-// this file. Server-written Journal descriptions are
+// The Alerte's foundation and its first trigger, the SOS. One Alerte, four causes, one path; a SOS
+// ends the Pause. Keep both rules when touching this file. Server-written Journal descriptions are
 // hardcoded French, same precedent as assignment.ts/zone.ts.
 //
-// Who may acknowledge and lift: Admin/Éditeur of the Operation and its
-// Responsables d'alerte; the crew member lifts their own SOS. The server-side triggers
-// (missed Check-in, lost signal, low battery) come in the Sortie en solo ticket.
+// Who may acknowledge and lift: Admin/Éditeur of the Operation and its Responsables d'alerte; the
+// crew member lifts their own SOS. The server-side triggers (missed Check-in, lost signal, low
+// battery) come in the Sortie en solo ticket. A SOS heard by radio gets « pris en charge » back.
 
 // The caller's own active Assignment — the SOS is raised *by the crew member* on *their*
 // Moyen, so no assignment means no SOS, whatever the role.
@@ -49,10 +52,9 @@ async function requireActiveAssignment(userId: string, operationId: string) {
 export const alertRouter = router({
 	...alertFieldProcedures,
 
-	// The crew member's SOS. Idempotent per Moyen: a SOS already open (or acknowledged)
-	// is returned as is — no second row, no second Journal entry — enforced by the
-	// partial unique index `alerts_one_active_sos_per_asset_uidx` even under two
-	// simultaneous calls.
+	// The crew member's SOS. Idempotent per Moyen: a SOS already open (or acknowledged) is
+	// returned as is (no second row, no second Journal entry), enforced by the partial unique
+	// index `alerts_one_active_sos_per_asset_uidx` even under two simultaneous calls.
 	raiseSos: protectedProcedure
 		// The same attempt confirmed from an SMS, before or after, finds this Alerte.
 		.input(raiseSosInputSchema)
@@ -110,6 +112,7 @@ export const alertRouter = router({
 				`${CAUSE_LABELS[row.cause]} (${await assetName(row.assetId)}) prise en charge par ${await displayName(userId)}.`,
 			)
 			emitAlertChanged(row)
+			void runInBackground('meshcore.reply', { alertId: row.id }, () => replyTakenInCharge(row))
 			return row
 		}),
 
@@ -145,21 +148,21 @@ export const alertRouter = router({
 			return row
 		}),
 
-	// The App PC's register: open and acknowledged Alertes first (most recent first),
-	// then the closed ones. Admin/Éditeur and the Responsables d'alerte, the
-	// same rule as the App Terrain's list.
+	// The App PC's register: open and acknowledged Alertes first (most recent first), then the
+	// closed ones. Admin/Éditeur and the Responsables d'alerte, the same rule as the App Terrain's.
 	listForOperation: protectedProcedure
 		.input(z.object({ operationId: z.string().uuid() }))
-		.output(z.array(alertSchema))
+		.output(z.array(alertSchema.extend({ origin: dataOriginSchema })))
 		.query(async ({ ctx, input }) => {
 			const { role } = await requireOperationMembership(ctx.session, input.operationId)
 			if (!(await canRespondToAlerts(input.operationId, ctx.session.user.id, role))) {
 				throw new TRPCError({ code: 'FORBIDDEN' })
 			}
-			return db
+			const rows = await db
 				.select()
 				.from(alerts)
 				.where(eq(alerts.operationId, input.operationId))
 				.orderBy(sql`(${alerts.state} = 'closed')`, desc(alerts.openedAt))
+			return withOrigins(rows)
 		}),
 })

@@ -25,7 +25,7 @@ export const createFirstAdminInputSchema = activityChoiceSchema.extend({
 	password: z.string().min(8),
 	organizationName: z.string().min(1),
 	organizationTag: z.string().min(1),
-	// Proves the caller has access to the server: `NAVIS_SETUP_TOKEN`, or the
+	// Proves the caller has access to the server: `FAUFIL_SETUP_TOKEN`, or the
 	// token the API prints in its log at startup while no account exists.
 	setupToken: z.string().trim().min(1),
 })

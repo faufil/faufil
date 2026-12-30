@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 import { AssetMarkerBadgesView, AssetMarkerLabel, useMeasured } from './asset-marker-badges-view'
 import { resolveAssetMarkerOpacity } from './asset-marker-opacity'
+import { teardropOutline } from './asset-marker-outline'
 import { MapMarker, markerAccessibleName } from './map-marker'
 import type { AssetRow, AssetStatusRow, LivePosition } from './operation-map-types'
 import { useAssetMarkerName } from './use-asset-marker-name'
@@ -50,10 +51,9 @@ export interface AssetMarkerViewProps {
 	// styling (getPresenceTier compares to *now*, which would mark every historical
 	// position stale) — a replayed marker is a snapshot, not a freshness signal.
 	replay?: boolean
-	// When this marker is part of a fanned-out (spiderfied) pile, anchor it
-	// at the cluster centroid and shift it by a pixel `offset`, so co-located moyens spread
-	// into a legible ring (not a spiral) while each stays clickable. Both
-	// unset for a lone marker, which renders at its own coordinate exactly as before.
+	// In a fanned-out (spiderfied) pile, anchor at the cluster centroid and shift by a pixel
+	// `offset`, so co-located moyens spread into a legible ring (not a spiral) while each stays
+	// clickable. Both unset for a lone marker, which renders at its own coordinate.
 	//
 	// Dragging a permanently-offset marker must still write the real
 	// dropped coordinate, never one skewed by `offset`. Verified against maplibre-gl's own
@@ -220,16 +220,10 @@ export const AssetMarkerView = memo(function AssetMarkerView({
 								}}
 								aria-hidden="true"
 							>
-								{/* Decision 6 — selection/hover render as the shape's own SVG
-								    contour (a Tailwind `ring` doesn't follow this outline) instead
-								    of the circle's ring-* classes. Contour à 1.5px au repos (2 sur
-								    le triangle) : la goutte n'a plus d'angle vif à adoucir, un
-								    liseré fin suffit à la détacher du fond de carte. */}
 								<path
 									d={ASSET_MARKER_TEARDROP_PATH}
 									fill={fillColor}
-									stroke={selected ? 'var(--ring)' : hovered ? 'var(--primary)' : 'white'}
-									strokeWidth={selected || hovered ? 2.5 : 1.5}
+									{...teardropOutline(selected, hovered, measured?.ringed)}
 									strokeLinejoin="round"
 									strokeLinecap="round"
 								/>
@@ -253,6 +247,7 @@ export const AssetMarkerView = memo(function AssetMarkerView({
 							className={cn(
 								'flex size-6 items-center justify-center rounded-full border-2 border-white shadow',
 								selected && 'ring-2 ring-ring ring-offset-1',
+								measured?.ringed && 'ring-[3px] ring-black', // A Moyen ticked in « Zone d'accès »
 								hovered && 'ring-2 ring-primary ring-offset-1',
 								tier === 'stale' && 'pulse-ring text-destructive',
 							)}

@@ -22,18 +22,19 @@ export function WorkspaceSelectionActions({
 	ws,
 	selectedAssetIds,
 	Actions = SelectionBarActions,
+	folds,
 }: {
 	ws: OperationWorkspaceValue
 	selectedAssetIds: Set<string>
 	Actions?: ComponentType<SelectionBarActionsProps> // The phone's bar lays them out
+	folds?: SelectionBarActionsProps['folds'] // What has no room in the bar
 }) {
 	const { t, i18n } = useTranslation()
 	const trpc = useTRPC()
 	const queryClient = useQueryClient()
 	const input = { operationId: ws.operationId }
-	const { data: activePoiAssignments = [] } = useQuery(
-		trpc.poiAssignment.listActive.queryOptions(input),
-	)
+	const activePoiAssignments =
+		useQuery(trpc.poiAssignment.listActive.queryOptions(input)).data ?? []
 	const { data: positions = [] } = useQuery(trpc.position.listCurrent.queryOptions(input))
 	const { data: tours = [] } = useQuery(trpc.tour.list.queryOptions(input))
 	const updateAsset = useMutation(trpc.asset.update.mutationOptions(QUIET))
@@ -85,8 +86,7 @@ export function WorkspaceSelectionActions({
 				teams={canMove ? (ws.teams ?? []) : null}
 				onMoveToTeam={(teamId) => bulk('team', (id) => updateAsset.mutateAsync({ id, teamId }))}
 				onNewRouting={canOpenDistribution(ws) ? () => setRouting(new Set(ids)) : null}
-				messageCount={message.writableCount}
-				onMessage={message.onOpen}
+				{...{ folds, messageCount: message.writableCount, onMessage: message.onOpen }}
 			/>
 			{message.dialog}
 			{routing && (

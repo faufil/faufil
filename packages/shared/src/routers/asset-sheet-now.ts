@@ -7,9 +7,9 @@ import { resolveAssetPauseIntervals } from '../position-report'
 import { mergeRouters, protectedProcedure, router } from '../trpc'
 import { assetSheetTripsRouter } from './asset-sheet'
 import { assetSheetHistoryRouter } from './asset-sheet-history'
+import { assetSheetOriginsRouter } from './asset-sheet-origins'
 
-// What « Maintenant » of a Moyen's sheet reads beside Pilotage's own queries.
-// It shows the present, so any member who opens the sheet reads it, an Observateur too.
+// What « Maintenant » of a Moyen's sheet reads beside Pilotage's own queries: any member.
 
 const assetSheetNowRouter = router({
 	// When the Moyen's ongoing Pause began: the first entry of its last run of
@@ -35,4 +35,5 @@ export const assetSheetRouter = mergeRouters(
 	assetSheetTripsRouter,
 	assetSheetHistoryRouter,
 	assetSheetNowRouter,
+	assetSheetOriginsRouter,
 )

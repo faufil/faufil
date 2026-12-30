@@ -4,9 +4,8 @@ import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { loadCrewDisplay, setCrewDisplay } from '@/lib/crew-display-preference'
+import { setCrewDisplay } from '@/lib/crew-display-preference'
 
-import { CrewDisplayToggle } from './crew-display-toggle'
 import { CrewShapeLayer, type CrewShapeLayerProps, centerOnAsset } from './crew-shape-layer'
 import type { LivePosition } from './operation-map-types'
 import { useAssetMarkerName } from './use-asset-marker-name'
@@ -170,20 +169,6 @@ describe('CrewShapeLayer', () => {
 	it('draws nothing in the Rejeu', () => {
 		renderLayer({ replayActive: true })
 		expect(screen.queryByTestId('crew-place')).toBeNull()
-	})
-})
-
-describe('CrewDisplayToggle', () => {
-	it('starts on « Forme » and keeps « Point » for the next visit', () => {
-		render(
-			<I18nextProvider i18n={i18n}>
-				<CrewDisplayToggle />
-			</I18nextProvider>,
-		)
-		expect(screen.getByTestId('crew-display-shape').getAttribute('aria-pressed')).toBe('true')
-		fireEvent.click(screen.getByTestId('crew-display-point'))
-		expect(screen.getByTestId('crew-display-point').getAttribute('aria-pressed')).toBe('true')
-		expect(loadCrewDisplay(window.localStorage)).toBe('point')
 	})
 })
 

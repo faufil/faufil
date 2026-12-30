@@ -14,7 +14,7 @@ function buildAssetDetail(moyen: Moyen | undefined, crew: RosterRow[]): AssetDet
 		name: moyen.assetName,
 		status: {
 			label: crew[0]?.statusLabel ?? null,
-			code: crew[0]?.statusCode ?? null,
+			code: crew[0]?.statusCode ?? moyen.statusCode ?? null,
 			color: moyen.color,
 		},
 		crew: crew.map((row) => ({ userName: row.userName, userImage: row.userImage })),

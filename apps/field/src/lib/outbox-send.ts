@@ -1,6 +1,8 @@
 import { sendableAttachmentIds } from './attachment-no-room'
 import { raiseAndKeepSos } from './own-sos'
 import type { OutboxEntry } from './poi-outbox'
+import { depositReceivedRecords } from './received-records/deposit'
+import { recordDelivered } from './sent-log-store'
 import { sendSoloEntry } from './solo-outbox-send'
 import { sendTourAdvance } from './tour-advance-outbox'
 import type { useTRPCClient } from './trpc'
@@ -8,10 +10,18 @@ import type { useTRPCClient } from './trpc'
 // Out of useFieldOutbox.ts so the sign-out path sends an entry as the live loop does.
 export type OutboxTrpcClient = ReturnType<typeof useTRPCClient>
 
+// Resolves once the server answered, and only then records the write as received.
 export async function sendOutboxEntry(
 	trpcClient: OutboxTrpcClient,
 	entry: OutboxEntry,
 ): Promise<void> {
+	await sendRequest(trpcClient, entry)
+	// Awaited so the sign-out drain finishes its record before the wipe. A failure only
+	// costs the « Envois » list its line.
+	await recordDelivered(entry).catch(() => undefined)
+}
+
+async function sendRequest(trpcClient: OutboxTrpcClient, entry: OutboxEntry): Promise<void> {
 	switch (entry.kind) {
 		case 'poi-create':
 			await trpcClient.poi.create.mutate({
@@ -55,6 +65,8 @@ export async function sendOutboxEntry(
 			return sendTourAdvance(trpcClient, entry)
 		case 'sos-raise':
 			return raiseAndKeepSos(trpcClient, entry.operationId)
+		case 'records-deposit':
+			return depositReceivedRecords(trpcClient, entry.operationId)
 		case 'solo-check-in':
 		case 'solo-end':
 		case 'solo-extend':

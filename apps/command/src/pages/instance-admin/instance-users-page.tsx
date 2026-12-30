@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useTRPC } from '@/lib/trpc'
 import type { InstanceUserView } from '@faufil/domain'
 
+import { AdminPageHeader } from './admin-page-header'
 import { useManagerRoleDialog } from './manager-role-dialog'
 import { UserMenu, useUserColumns } from './user-columns'
 
@@ -44,6 +45,7 @@ export function InstanceUsersPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader title={t('instanceAdmin.nav.users')} count={counts?.all} />
 			<FilterBar
 				search={{ value: search, onChange: setSearch, placeholder: t(`${key}.searchPlaceholder`) }}
 				chipsLabel={t(`${key}.viewsLabel`)}

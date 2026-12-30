@@ -5,6 +5,7 @@
 // names no one, unlike the audit-logged instance-admin procedures that reach into a
 // specific Operation/User/Tracker.
 import {
+	and,
 	count,
 	db,
 	gt,
@@ -20,62 +21,31 @@ import { STALE_AFTER_MS, generateId } from '@faufil/domain'
 import { z } from 'zod'
 
 import { countFreshLiveAssets, countLiveAssets } from './instance-stats-assets'
-import { summarizeServerMetricsHour } from './server-metrics'
-
-import {
-	STATS_SERIES_WINDOW_DAYS,
-	computeCumulativeCreatedSeries,
-	computeMaxDailySeries,
-	countCreatedSince,
-	instanceStatsSeriesPointSchema,
-} from './instance-stats-series'
 import { isLiveOrganization } from './live-organization'
 import { personAccountSql } from './person-accounts'
+import { summarizeServerMetricsHour } from './server-metrics'
 
-// Additive over the original flat shape: every field below
-// is still here, unchanged, so `instance-stats-page.tsx`-era consumers keep
-// compiling. `series`/`createdLast30Days` are new, nested under the counter they
-// describe rather than a parallel top-level object, so a tile's number and its own
-// mini-courbe can never accidentally read two different counters' data.
+// The counters of the Vue d'ensemble, and for the first three the number created over the
+// last 30 days (« +N sur 30 jours »). No series: the band has no curve.
 export const instanceStatsSchema = z.object({
-	users: z.object({
-		total: z.number(),
-		active: z.number(),
-		series: z.array(instanceStatsSeriesPointSchema),
-		createdLast30Days: z.number(),
-	}),
+	users: z.object({ total: z.number(), active: z.number(), createdLast30Days: z.number() }),
 	organizations: z.object({
 		total: z.number(),
 		byTier: z.object({ FREE: z.number(), PAID: z.number(), TRIAL: z.number() }),
-		series: z.array(instanceStatsSeriesPointSchema),
 		createdLast30Days: z.number(),
 	}),
 	operations: z.object({
 		byStatus: z.object({ PREPARING: z.number(), ACTIVE: z.number(), CLOSED: z.number() }),
-		// A deliberate decision (docs/design-refs README "écarts voulus"):
-		// this series and its variation count Operations *created*, regardless of
-		// status — there is no historized status timeline to derive
-		// "became active" from.
-		series: z.array(instanceStatsSeriesPointSchema),
 		createdLast30Days: z.number(),
 	}),
-	assets: z.object({
-		total: z.number(),
-		fresh: z.number(),
-		// Derived from the hourly `instance_stats_snapshots` table, not from `positions`
-		// directly — the tuile shows a trend, and a trend needs the *history* of
-		// `fresh`, which only the snapshot table keeps.
-		freshSeries: z.array(instanceStatsSeriesPointSchema),
-	}),
+	assets: z.object({ total: z.number(), fresh: z.number() }),
 	sessions: z.object({ open: z.number() }),
 })
 
 export type InstanceStats = z.infer<typeof instanceStatsSchema>
 
-// The flat counters alone — what `captureInstanceStatsSnapshot` persists and
-// `getInstanceStats` below builds its series on top of. Kept as its own function
-// (rather than inlined) so the hourly CronJob pays for exactly one round of these
-// queries, never the extra ones `getInstanceStats` issues for the 30-day series.
+// The flat counters alone — what `captureInstanceStatsSnapshot` persists. Kept as its own
+// function so the hourly CronJob never pays for the 30-day counts `getInstanceStats` adds.
 type InstanceStatsCounters = {
 	users: { total: number; active: number }
 	organizations: { total: number; byTier: { FREE: number; PAID: number; TRIAL: number } }
@@ -166,60 +136,39 @@ async function getInstanceStatsCounters(now: Date): Promise<InstanceStatsCounter
 	}
 }
 
-// Flat counters + 30-day series. Issues one extra round of
-// queries beyond `getInstanceStatsCounters` above: the raw `createdAt` of every
-// Organization/User/Operation (the cumulative series is "complete from day one",
-// So it can't be limited to the window) and the windowed slice of
-// `instance_stats_snapshots` the "Moyens frais" series is built from.
-export async function getInstanceStats(now: Date = new Date()): Promise<InstanceStats> {
-	const seriesSince = new Date(now.getTime() - STATS_SERIES_WINDOW_DAYS * 24 * 60 * 60 * 1000)
+const CREATED_WINDOW_DAYS = 30
 
-	const [counters, organizationCreations, userCreations, operationCreations, freshSnapshots] =
-		await Promise.all([
+// Flat counters + what was created in the window, one count per table.
+export async function getInstanceStats(now: Date = new Date()): Promise<InstanceStats> {
+	const since = new Date(now.getTime() - CREATED_WINDOW_DAYS * 24 * 60 * 60 * 1000)
+	const [counters, [organizationsCreated], [usersCreated], [operationsCreated]] = await Promise.all(
+		[
 			getInstanceStatsCounters(now),
 			db
-				.select({ createdAt: organizations.createdAt })
+				.select({ total: count() })
 				.from(organizations)
-				.where(isLiveOrganization),
-			db.select({ createdAt: users.createdAt }).from(users).where(personAccountSql()),
-			db.select({ createdAt: operations.createdAt }).from(operations),
+				.where(and(isLiveOrganization, gte(organizations.createdAt, since))),
 			db
-				.select({
-					capturedAt: instanceStatsSnapshots.capturedAt,
-					value: instanceStatsSnapshots.assetsFresh,
-				})
-				.from(instanceStatsSnapshots)
-				.where(gte(instanceStatsSnapshots.capturedAt, seriesSince)),
-		])
-
+				.select({ total: count() })
+				.from(users)
+				.where(and(personAccountSql(), gte(users.createdAt, since))),
+			db.select({ total: count() }).from(operations).where(gte(operations.createdAt, since)),
+		],
+	)
 	return {
-		users: {
-			...counters.users,
-			series: computeCumulativeCreatedSeries(userCreations, now),
-			createdLast30Days: countCreatedSince(userCreations, now),
-		},
+		...counters,
+		users: { ...counters.users, createdLast30Days: usersCreated?.total ?? 0 },
 		organizations: {
 			...counters.organizations,
-			series: computeCumulativeCreatedSeries(organizationCreations, now),
-			createdLast30Days: countCreatedSince(organizationCreations, now),
+			createdLast30Days: organizationsCreated?.total ?? 0,
 		},
-		operations: {
-			...counters.operations,
-			series: computeCumulativeCreatedSeries(operationCreations, now),
-			createdLast30Days: countCreatedSince(operationCreations, now),
-		},
-		assets: {
-			...counters.assets,
-			freshSeries: computeMaxDailySeries(freshSnapshots, now),
-		},
-		sessions: counters.sessions,
+		operations: { ...counters.operations, createdLast30Days: operationsCreated?.total ?? 0 },
 	}
 }
 
 // The hourly snapshot the `capture-instance-stats-snapshot`
-// CronJob writes. A plain insert of `getInstanceStatsCounters`'s flat shape: no
-// series, no derived data — this table IS the raw material the series above read
-// back.
+// CronJob writes. A plain insert of `getInstanceStatsCounters`'s flat shape; the Santé page
+// reads it back for periods over 24 h.
 export async function captureInstanceStatsSnapshot(now: Date = new Date()): Promise<void> {
 	const counters = await getInstanceStatsCounters(now)
 	// The elapsed hour of server metrics (all null when none was sampled).

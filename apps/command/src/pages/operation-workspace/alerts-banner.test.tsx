@@ -1,3 +1,4 @@
+import { INTERNET_ORIGIN } from '@faufil/domain'
 import { createI18nInstance } from '@faufil/i18n'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -85,6 +86,7 @@ function alert(overrides: Partial<AlertRow>): AlertRow {
 		lastCapturedAt: new Date().toISOString(),
 		lastBatteryLevel: null,
 		soloOutingId: null,
+		origin: INTERNET_ORIGIN,
 		...overrides,
 	}
 }

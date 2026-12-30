@@ -1,4 +1,3 @@
-import { buildOperationJoinLinkUrl } from '@faufil/domain'
 import { Building2, Clock, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,10 +10,10 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { API_URL } from '@/lib/runtime-config'
 
 import { useJoinLinkQrImage } from './join-link-qr'
 import { JoinLinkReadyActions } from './join-link-ready-actions'
+import { joinLinkUrl } from './join-link-url'
 import type { JoinLinkRow } from './rows'
 
 // "QR code prêt": the Join Link as a QR code, its role, Organization and actions.
@@ -29,7 +28,7 @@ export function JoinLinkReadyDialog({
 	onOpenChange: (open: boolean) => void
 }) {
 	const { t } = useTranslation()
-	const joinUrl = link ? buildOperationJoinLinkUrl(link.id, API_URL) : null
+	const joinUrl = link ? joinLinkUrl(link.id) : null
 	const qrDataUrl = useJoinLinkQrImage(joinUrl)
 	const roleLabel = link
 		? t('operationJoinLinks.ready.role', { role: t(`operationMembers.role.${link.role}`) })

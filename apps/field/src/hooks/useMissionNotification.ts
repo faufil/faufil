@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { onConnectivityChange } from '../lib/connectivity'
 import type { LocationReading } from '../lib/location/types'
 import { persistMissionContext } from '../lib/mission-context'
 import { ensureMissionNotificationChannel } from '../lib/notifications'
@@ -13,6 +12,7 @@ import {
 } from '../lib/notifications/tracking-render'
 import { useTRPC } from '../lib/trpc'
 import { useFieldRealtimeEvent } from './useFieldRealtimeEvent'
+import { useTrackingNetwork } from './useTrackingNetwork'
 
 interface Props {
 	// `null` when tracking isn't active (no Assignment, or the location disclosure
@@ -42,9 +42,8 @@ export function useMissionNotification({ operationId, lastReading, lastReportedA
 	useEffect(() => {
 		void ensureMissionNotificationChannel(t)
 	}, [t])
-	// A network change renders again: « Sans réseau » shows without waiting for a fix.
-	const [online, setOnline] = useState<boolean | null>(null)
-	useEffect(() => onConnectivityChange((state) => setOnline(state.online)), [])
+	// A network change, or a return to the foreground, renders again without waiting for a fix.
+	const { online, resumed } = useTrackingNetwork()
 
 	// The ≤15s poll is only the idle fallback — realtime events below refresh it
 	// instantly. Reuses the same shape every other field query already polls.
@@ -93,6 +92,7 @@ export function useMissionNotification({ operationId, lastReading, lastReportedA
 		void persistMissionContext(missionContext)
 	}, [operationId, missionContext])
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `resumed` only asks for a render.
 	useEffect(() => {
 		if (operationId === null || missionContext === undefined) return
 		// The render tears the notification down itself on the `none` variant, and drops
@@ -100,5 +100,5 @@ export function useMissionNotification({ operationId, lastReading, lastReportedA
 		// distance or the progress it moves changes what is written.
 		const view = buildMissionNotification(missionContext, lastReading, lastReportedAt)
 		void renderTrackingNotifications(view, operationId, t, i18n.language, { online })
-	}, [operationId, missionContext, lastReading, lastReportedAt, online, t, i18n.language])
+	}, [operationId, missionContext, lastReading, lastReportedAt, online, resumed, t, i18n.language])
 }

@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Card } from '@/components/ui/card'
 import { type RouterOutputs, useTRPC } from '@/lib/trpc'
 
-import { Tile } from './instance-stats-tiles-card'
+import { FieldUsageVersions, HelpLabel } from './field-usage-versions'
+import { BandCell } from './instance-stats-tiles-card'
 
 // Totals over 30 days, so a slow refresh is enough.
 const FIELD_USAGE_REFRESH_INTERVAL_MS = 5 * 60_000
@@ -24,8 +25,8 @@ export function versionsByUse(versions: FieldUsage['versions']) {
 		)
 }
 
-// Four tiles (mockup admin-08): how many people use the App Terrain,
-// for what, and on which version. Totals only: no person or Organization is named.
+// A band of three numbers, then the versions in bars (mockup admin-08): how many people use
+// the App Terrain, for what, and on which version. Totals only: no one is named.
 export function FieldUsageCard() {
 	const { t } = useTranslation()
 	const trpc = useTRPC()
@@ -46,76 +47,45 @@ export function FieldUsageCard() {
 	const solo = data.soloOutings
 	const alertsReal = data.alerts.reduce((sum, row) => sum + row.real, 0)
 	const alertsTraining = data.alerts.reduce((sum, row) => sum + row.training, 0)
-	const [top, ...others] = versionsByUse(data.versions)
-	const versionLine = (row: { version: string; count: number }) =>
-		t(`${key}.version`, { version: row.version, count: row.count })
 
 	return (
-		<div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-			<Tile
-				testId="field-usage-people"
-				label={t(`${key}.people`)}
-				value={data.people.last30Days}
-				bottomLine={t(`${key}.peopleWeek`, { count: data.people.last7Days })}
-				bottomLineClassName="text-muted-foreground"
-			/>
-			<Tile
-				testId="field-usage-solo-outings"
-				label={t(`${key}.soloOutings`)}
-				value={solo.real + solo.training}
-				bottomLine={
-					solo.training > 0
-						? t(`${key}.periodTraining`, { count: solo.training })
-						: t(`${key}.period`)
-				}
-				bottomLineClassName="text-muted-foreground"
-			/>
-			<Tile
-				testId="field-usage-alerts"
-				label={
-					<HelpLabel
-						label={t(`${key}.alerts`)}
-						help={data.alerts.map((row) =>
-							t(`${key}.alertsByCause`, {
-								cause: t(`workspace.alerts.cause.${row.cause}`),
-								real: row.real,
-								training: row.training,
-							}),
-						)}
-					/>
-				}
-				value={alertsReal + alertsTraining}
-				bottomLine={t(`${key}.alertsTraining`, { count: alertsTraining })}
-				bottomLineClassName="text-muted-foreground"
-			/>
-			<Tile
-				testId="field-usage-versions"
-				label={<HelpLabel label={t(`${key}.versions`)} help={[t(`${key}.oldVersions`)]} />}
-				value={top ? versionLine(top) : '—'}
-				bottomLine={
-					top ? others.slice(0, 3).map(versionLine).join(' · ') : t(`${key}.versionsEmpty`)
-				}
-				bottomLineClassName="text-muted-foreground"
-			/>
+		<div className="grid gap-3 lg:grid-cols-[3fr_1fr]">
+			<Card className="grid gap-0 divide-y py-0 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+				<BandCell
+					testId="field-usage-people"
+					label={t(`${key}.people`)}
+					value={data.people.last30Days}
+					line={t(`${key}.peopleWeek`, { count: data.people.last7Days })}
+				/>
+				<BandCell
+					testId="field-usage-solo-outings"
+					label={t(`${key}.soloOutings`)}
+					value={solo.real + solo.training}
+					line={
+						solo.training > 0
+							? t(`${key}.periodTraining`, { count: solo.training })
+							: t(`${key}.period`)
+					}
+				/>
+				<BandCell
+					testId="field-usage-alerts"
+					label={
+						<HelpLabel
+							label={t(`${key}.alerts`)}
+							help={data.alerts.map((row) =>
+								t(`${key}.alertsByCause`, {
+									cause: t(`workspace.alerts.cause.${row.cause}`),
+									real: row.real,
+									training: row.training,
+								}),
+							)}
+						/>
+					}
+					value={alertsReal + alertsTraining}
+					line={t(`${key}.alertsTraining`, { count: alertsTraining })}
+				/>
+			</Card>
+			<FieldUsageVersions versions={versionsByUse(data.versions).slice(0, 4)} />
 		</div>
-	)
-}
-
-// A tile title whose detail opens in a tooltip.
-function HelpLabel({ label, help }: { label: string; help: string[] }) {
-	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				{/* biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so the keyboard reaches the tooltip */}
-				<span tabIndex={0} className="w-fit cursor-help">
-					{label}
-				</span>
-			</TooltipTrigger>
-			<TooltipContent>
-				{help.map((line) => (
-					<p key={line}>{line}</p>
-				))}
-			</TooltipContent>
-		</Tooltip>
 	)
 }

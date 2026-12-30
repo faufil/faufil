@@ -19,7 +19,7 @@ export interface ServerProfile {
 	// Better Auth's `trustedOrigins` check (packages/db/src/auth.ts) rejects
 	// any request with no matching `Origin` header, mobile fetch calls
 	// included — this is the stand-in value each profile sends, matching
-	// whatever `NAVIS_WEB_ORIGIN` that deployment's server was configured
+	// whatever `FAUFIL_WEB_ORIGIN` that deployment's server was configured
 	// with (same rationale as the old config.ts's `REQUEST_ORIGIN`).
 	requestOrigin: string
 	// The "Plan" basemap style URL (map-styles.ts's `buildMapStyles`).
@@ -95,7 +95,7 @@ export function shouldShowServerPicker(profileId: ServerProfileId): boolean {
 // time), so unlike Local/Production this one is entered by the user rather
 // than fixed in code. Reuses Local's `requestOrigin`: it's the same
 // self-hosted Docker Compose stack (see apps/field/README.md), which keeps
-// `NAVIS_WEB_ORIGIN`'s default unless someone explicitly reconfigures it —
+// `FAUFIL_WEB_ORIGIN`'s default unless someone explicitly reconfigures it —
 // not worth a second field for a value a field crew has no context to fill in.
 export function buildOffgridProfile(address: string): ServerProfile {
 	const apiUrl = enforceOffgridScheme(normalizeServerAddress(address))

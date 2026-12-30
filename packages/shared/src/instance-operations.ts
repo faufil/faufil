@@ -1,31 +1,25 @@
-// instance-wide Operation list + detail record: the read models behind
-// instanceAdmin.listOperations/getOperation. Same thin-router split as instance-users.ts:
+// The instance-wide Operation detail record and the counters the list
+// (instance-operation-list.ts) shares with the Organization fiche. Same split as instance-users.ts:
 // neither function here calls `requireInstanceManager` nor touches the audit log. Neither
 // crosses into nominative content (members with their role are structural metadata: the
 // criterion is the content, not the screen); the cross-Operation Journal read does.
 import {
-	and,
 	assets,
 	count,
 	db,
-	desc,
 	eq,
-	ilike,
 	inArray,
 	logEntries,
-	lt,
 	max,
 	operationMembers,
 	operationOrganizations,
 	operations,
 	organizations,
-	sql,
 	users,
 } from '@faufil/db'
 import { operationRoleSchema, operationStatusSchema, operationTypeSchema } from '@faufil/domain'
 import { z } from 'zod'
 
-import { buildNextCursor, keysetPage } from './db-helpers'
 import { isAgentSql } from './instance-user-views'
 import { isLiveOrganization } from './live-organization'
 import { countPeopleByOperation } from './person-accounts'
@@ -53,11 +47,8 @@ export async function lastActivityAtByOperationId(
 	)
 }
 
-// Batched Asset/member counts, the same grouped-by-id shape as
-// operation-stats.ts's `attachOperationStats` — not reused directly because
-// that helper also resolves the participating-Organizations array, which the
-// list below doesn't carry (only the owning Organization does; the full
-// participant list is detail-record-only, see `findInstanceOperationDetail`).
+// Batched Asset/member counts for the Organisation fiche, the grouped-by-id shape of
+// operation-stats.ts's `attachOperationStats`, without its participating-Organizations array.
 export async function countsByOperationId(
 	operationIds: string[],
 ): Promise<{ assetCounts: Map<string, number>; memberCounts: Map<string, number> }> {
@@ -76,128 +67,6 @@ export async function countsByOperationId(
 	}
 }
 
-export const instanceOperationCursorSchema = z.object({ createdAt: z.string(), id: z.string() })
-
-export const instanceOperationListInputSchema = z.object({
-	organizationId: z.string().uuid().optional(),
-	status: operationStatusSchema.optional(),
-	// « Nom de l'Opération »: part of the name, any case.
-	search: z.string().trim().max(200).optional(),
-	limit: z.number().int().min(1).max(100).default(50),
-	cursor: instanceOperationCursorSchema.nullish(),
-})
-
-export const instanceOperationListOutputSchema = z.object({
-	rows: z.array(
-		z.object({
-			id: z.string(),
-			name: z.string(),
-			status: operationStatusSchema,
-			operationType: operationTypeSchema,
-			owningOrganizationId: z.string().nullable(),
-			owningOrganizationName: z.string().nullable(),
-			memberCount: z.number(),
-			assetCount: z.number(),
-			lastActivityAt: z.date().nullable(),
-		}),
-	),
-	nextCursor: instanceOperationCursorSchema.nullable(),
-	// The status chips' counts: same Organization and search, any status.
-	statusCounts: z.object({ PREPARING: z.number(), ACTIVE: z.number(), CLOSED: z.number() }),
-})
-
-// `organizationId` narrows to every Operation that Organization *participates*
-// in (owner or invited) via `operationOrganizations`, including the ones it
-// is invited to, matching `operation.ts`'s own `organizations` query and the "quelles
-// Opérations y vivent" framing: an invited Organization's Operations matter as
-// much as the ones it owns.
-//
-// `operations.createdAt` is `timestamptz`, so the cursor travels as
-// a raw `::text` value compared via `::timestamptz`, the same sub-millisecond-
-// collision-safe idiom as `instanceAdmin.listAuditLog`/`listTrackerFrames` —
-// never round-tripped through a JS `Date`.
-export async function listInstanceOperations(
-	input: z.infer<typeof instanceOperationListInputSchema>,
-): Promise<z.infer<typeof instanceOperationListOutputSchema>> {
-	const cursor = input.cursor
-
-	let scopedOperationIds: string[] | null = null
-	if (input.organizationId) {
-		const scopeRows = await db
-			.select({ operationId: operationOrganizations.operationId })
-			.from(operationOrganizations)
-			.where(eq(operationOrganizations.organizationId, input.organizationId))
-		scopedOperationIds = scopeRows.map((row) => row.operationId)
-		// Nothing to page through for an Organization with no Operation at all —
-		// an empty `inArray` below would otherwise need its own special case.
-		if (scopedOperationIds.length === 0) {
-			return { rows: [], nextCursor: null, statusCounts: { PREPARING: 0, ACTIVE: 0, CLOSED: 0 } }
-		}
-	}
-	const scope = and(
-		scopedOperationIds ? inArray(operations.id, scopedOperationIds) : undefined,
-		input.search ? ilike(operations.name, `%${input.search}%`) : undefined,
-	)
-
-	const rows = await db
-		.select({
-			id: operations.id,
-			name: operations.name,
-			status: operations.status,
-			operationType: operations.type,
-			owningOrganizationId: operations.owningOrganizationId,
-			owningOrganizationName: organizations.name,
-			createdAtCursor: sql<string>`${operations.createdAt}::text`,
-		})
-		.from(operations)
-		// leftJoin, not inner: `owningOrganizationId` may go null (the
-		// owning Organization was dissolved) without the Operation itself
-		// disappearing from this list.
-		.leftJoin(organizations, eq(organizations.id, operations.owningOrganizationId))
-		.where(
-			and(
-				input.status ? eq(operations.status, input.status) : undefined,
-				scope,
-				cursor
-					? keysetPage(
-							sql`${operations.createdAt} < ${cursor.createdAt}::timestamptz`,
-							sql`${operations.createdAt} = ${cursor.createdAt}::timestamptz`,
-							lt(operations.id, cursor.id),
-						)
-					: undefined,
-			),
-		)
-		.orderBy(desc(operations.createdAt), desc(operations.id))
-		.limit(input.limit)
-
-	const ids = rows.map((row) => row.id)
-	const [{ assetCounts, memberCounts }, lastActivityByOperation, statusRows] = await Promise.all([
-		countsByOperationId(ids),
-		lastActivityAtByOperationId(ids),
-		db
-			.select({ status: operations.status, value: count() })
-			.from(operations)
-			.where(scope)
-			.groupBy(operations.status),
-	])
-	const statusCounts = { PREPARING: 0, ACTIVE: 0, CLOSED: 0 }
-	for (const row of statusRows) statusCounts[row.status] = row.value
-
-	return {
-		rows: rows.map(({ createdAtCursor: _drop, ...row }) => ({
-			...row,
-			memberCount: memberCounts.get(row.id) ?? 0,
-			assetCount: assetCounts.get(row.id) ?? 0,
-			lastActivityAt: lastActivityByOperation.get(row.id) ?? null,
-		})),
-		nextCursor: buildNextCursor(rows, input.limit, (last) => ({
-			createdAt: last.createdAtCursor,
-			id: last.id,
-		})),
-		statusCounts,
-	}
-}
-
 export const instanceOperationOrganizationSchema = z.object({
 	id: z.string(),
 	name: z.string(),
@@ -206,7 +75,7 @@ export const instanceOperationOrganizationSchema = z.object({
 // A minimal (id, name) list of every Organization on the instance, powering
 // the list's Organization filter. Unlike listTrackerFreshness's client-side
 // filter (whose dropdown options are derived from the already-loaded,
-// unpaginated rows), `listInstanceOperations` above is server-paginated — an
+// unpaginated rows), `listInstanceOperations` is server-paginated — an
 // Organization absent from the current page would otherwise be unselectable.
 export async function listInstanceOperationOrganizations(): Promise<
 	z.infer<typeof instanceOperationOrganizationSchema>[]

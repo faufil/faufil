@@ -16,8 +16,8 @@ carte. Il se trouve en bas du menu, sous **Analyse**, juste au-dessus de Paramè
 
 :::caution Fonctionnalité en chantier
 Le Rejeu est aujourd'hui **masqué par défaut** dans la navigation : c'est un chantier en cours,
-pas encore proposé à l'ensemble des organisations. Si vous en avez besoin, demandez à votre
-contact Faufil de l'activer sur votre compte.
+pas encore proposé à l'ensemble des organisations. Un Gestionnaire d'instance le voit toujours. Si
+vous en avez besoin sur faufil.app, écrivez à [hello@faufil.org](mailto:hello@faufil.org).
 :::
 
 :::reperes[Qui y a accès]

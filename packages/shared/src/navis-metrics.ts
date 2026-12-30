@@ -199,7 +199,7 @@ export type NavisPointDto = z.infer<typeof navisPointSchema>
 
 export const navisServicesSummarySchema = z.object({
 	// False outside k3s (or when metrics-server could not be read): the lines say so.
-	// False without NAVIS_K8S_NAMESPACE (docker-compose): the services are not read at all.
+	// False without FAUFIL_K8S_NAMESPACE (docker-compose): the services are not read at all.
 	configured: z.boolean(),
 	available: z.boolean(),
 	// Restarts per service over the period shown.

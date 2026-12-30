@@ -26,17 +26,15 @@ import {
 	periodUsesSnapshots,
 	serverConfig,
 } from '@faufil/domain'
-import { z } from 'zod'
-
 import {
 	navisColumnsOf,
 	navisPointFromMinute,
 	navisPointFromSnapshot,
-	navisPointSchema,
-	navisServicesSummarySchema,
 	summarizeNavisHour,
 	summarizeNavisServices,
 } from './navis-metrics'
+import { periodPeaks, readServerMetricsNow } from './server-metrics-now'
+import type { ServerMetricsOutput, ServerMetricsPointDto } from './server-metrics-schema'
 
 const HOUR_MS = 3_600_000
 const DAY_MS = 86_400_000
@@ -135,43 +133,6 @@ export async function maintainServerMetrics(now: Date = new Date()): Promise<voi
 		)
 }
 
-const diskUsageSchema = z.record(z.object({ usedBytes: z.number(), totalBytes: z.number() }))
-const nullableNumber = z.number().nullable()
-
-export const serverMetricsPointSchema = navisPointSchema.extend({
-	at: z.string(),
-	disks: diskUsageSchema,
-	memUsedBytes: nullableNumber,
-	memTotalBytes: nullableNumber,
-	swapUsedBytes: nullableNumber,
-	cpuCoresUsed: nullableNumber,
-	cpuCoresUsedMax: nullableNumber,
-	cpuCores: nullableNumber,
-	load1: nullableNumber,
-	cpuIowaitRatio: nullableNumber,
-	netRxBytesPerSec: nullableNumber,
-	netRxBytesPerSecMax: nullableNumber,
-	netTxBytesPerSec: nullableNumber,
-	netTxBytesPerSecMax: nullableNumber,
-})
-export type ServerMetricsPointDto = z.infer<typeof serverMetricsPointSchema>
-
-export const serverMetricsOutputSchema = z.object({
-	// False when NAVIS_NODE_EXPORTER_URL is unset: the screen says collection is not configured.
-	configured: z.boolean(),
-	networkCapacityMbps: z.number().nullable(),
-	granularity: z.enum(['minute', 'hour']),
-	points: z.array(serverMetricsPointSchema),
-	// Days until each tracked mount point is full, from the last 7 days. Null when usage
-	// does not grow (or there is too little history).
-	diskDaysUntilFull: z.record(z.number().nullable()),
-	// Restarts and share of the services over the period (the Faufil block).
-	navisServices: navisServicesSummarySchema,
-	// Bytes transferred over the period, from the mean rate.
-	networkTotals: z.object({ rxBytes: z.number(), txBytes: z.number() }),
-})
-export type ServerMetricsOutput = z.infer<typeof serverMetricsOutputSchema>
-
 export async function getServerMetrics(
 	period: ServerMetricsPeriod,
 	now: Date = new Date(),
@@ -255,6 +216,8 @@ export async function getServerMetrics(
 		networkCapacityMbps: config.networkCapacityMbps ?? null,
 		granularity: hourly ? 'hour' : 'minute',
 		points,
+		...(await readServerMetricsNow(now, config.networkCapacityMbps ?? null)),
+		peaks: periodPeaks(points),
 		diskDaysUntilFull,
 		navisServices: summarizeNavisServices(points, config.k8sNamespace !== undefined),
 		networkTotals: {

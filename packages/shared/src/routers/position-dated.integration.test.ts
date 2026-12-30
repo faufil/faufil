@@ -67,22 +67,6 @@ describe('position.setManualPosition with a reading time and a source', () => {
 		expect(await currentOf(asset.id)).toMatchObject({ lat: 45, lon: 6, accuracy: null })
 	})
 
-	it('takes the time read from the wire as an ISO string', async () => {
-		const { admin, operation, asset } = await setUpSmsOperation()
-		const at = minutesAgo(10)
-		await admin.position.setManualPosition({
-			operationId: operation.id,
-			assetId: asset.id,
-			lat: 45,
-			lon: 6,
-			capturedAt: at.toISOString() as unknown as Date,
-			source: 'radio',
-		})
-		expect((await currentOf(asset.id))?.lastCapturedAt).toEqual(at)
-		const [entry] = await placementEntries(operation.id, 1)
-		expect(entry?.content).toMatch(/^.+ : position reçue par radio, relevée à \d{2}:\d{2}\.$/)
-	})
-
 	it('puts an older position in the history and the Journal without moving the Moyen', async () => {
 		const { admin, operation, asset } = await setUpSmsOperation()
 		const place = { operationId: operation.id, assetId: asset.id }

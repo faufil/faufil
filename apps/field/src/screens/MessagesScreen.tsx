@@ -19,6 +19,7 @@ import type { FieldOutboxApi } from '../hooks/useFieldOutbox'
 import { useFieldRealtimeEvent } from '../hooks/useFieldRealtimeEvent'
 import { useFieldSession } from '../hooks/useFieldSession'
 import { useMessageListScroll } from '../hooks/useMessageListScroll'
+import { useReceivedMessageItems } from '../hooks/useReceivedRecords'
 import { useRosterAssetNames } from '../hooks/useRosterAssetNames'
 import type { SoloOutingApi } from '../hooks/useSoloOuting'
 import type { LocationReading } from '../lib/location/types'
@@ -171,6 +172,7 @@ export function MessagesScreen(props: Props) {
 		[outbox.entries, operationId, activeChannel, channelAssignment],
 	)
 
+	const received = useReceivedMessageItems(operationId, activeChannel, channels, session?.user.id)
 	const timelineItems: TimelineItem[] = useMemo(() => {
 		const context = {
 			selfId: session?.user.id,
@@ -183,6 +185,7 @@ export function MessagesScreen(props: Props) {
 				self: t('field.messages.from.self'),
 				pc: t('field.messages.from.pc'),
 				deletedAuthor: t('field.messages.deletedAuthor'),
+				nameRemoved: t('field.messages.nameRemoved'),
 			},
 			assetNames,
 			describeFiles: (files: MessageAttachment[]) => attachmentSummary(files, t),
@@ -192,12 +195,13 @@ export function MessagesScreen(props: Props) {
 		// `buildMessageTimeline` wants chronological input. Each list is sorted, but a queued
 		// entry (typed offline) can predate a message the server returned since: a plain
 		// concatenation would show it after messages it preceded. Merge by `createdAt`.
-		return [...sentItems, ...queuedItems].sort(
+		return [...sentItems, ...queuedItems, ...received].sort(
 			(a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
 		)
 	}, [
 		channelMessages,
 		queuedForChannel,
+		received,
 		session?.user.id,
 		canReply,
 		organizationName,

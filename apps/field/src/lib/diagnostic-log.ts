@@ -26,11 +26,10 @@ export interface DiagnosticLogEntry {
 
 const STORAGE_KEY = 'faufil-diagnostic-log'
 
-// Bounded by entry count as well as by the export window, so a noisy failure
-// loop between exports can't grow the persisted buffer indefinitely — same
-// "cap the raw store as well as the read window" rationale as
-// packages/shared/src/routers/position.ts's own per-Asset row cap.
-const MAX_ENTRIES = 500
+// Bounded by entry count as well as by the export window, so a noisy failure loop
+// can't grow the persisted buffer indefinitely. Sized for the 2-hour export during a
+// Sortie en solo: a line per location reading and a motion line a minute, plus bursts.
+export const MAX_DIAGNOSTIC_LOG_ENTRIES = 2000
 
 let buffer: DiagnosticLogEntry[] = []
 let loading: Promise<void> | null = null
@@ -64,7 +63,8 @@ export function flushDiagnosticLogPersistence(): Promise<void> {
 
 export function logDiagnosticEvent(level: DiagnosticLogLevel, message: string): void {
 	buffer.push({ seq: nextSeq++, timestamp: Date.now(), level, message })
-	if (buffer.length > MAX_ENTRIES) buffer = buffer.slice(buffer.length - MAX_ENTRIES)
+	if (buffer.length > MAX_DIAGNOSTIC_LOG_ENTRIES)
+		buffer = buffer.slice(buffer.length - MAX_DIAGNOSTIC_LOG_ENTRIES)
 	persist()
 }
 
@@ -137,7 +137,7 @@ async function readPersistedDiagnosticLog(): Promise<void> {
 		// so no consumer has seen these provisional sequences.
 		nextSeq = maxPersisted + 1
 		const session = buffer.map((entry) => ({ ...entry, seq: nextSeq++ }))
-		buffer = [...normalized, ...session].slice(-MAX_ENTRIES)
+		buffer = [...normalized, ...session].slice(-MAX_DIAGNOSTIC_LOG_ENTRIES)
 	} catch {
 		// Storage unavailable/corrupt — start from whatever was already logged
 		// this session rather than failing the whole app bootstrap over it.

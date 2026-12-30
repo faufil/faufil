@@ -45,8 +45,8 @@ function describeBubble(props: MessageBubbleProps) {
 			urgent: props.pending.status !== 'failed' && props.pending.urgent,
 			text: props.pending.text,
 			showMeta: true,
-			// A send in flight or failed keeps the quote it was written with.
-			quote: props.pending.quote ?? undefined,
+			quote: props.pending.quote ?? undefined, // Kept in flight or failed, as the place
+			body: { location: props.pending.location ?? null, mentions: [] },
 			onQuoteClick: undefined,
 			actions: undefined,
 		}
@@ -58,13 +58,13 @@ function describeBubble(props: MessageBubbleProps) {
 		text: props.message.text,
 		showMeta: props.showMeta,
 		quote: props.quote,
+		body: props.message,
 		onQuoteClick: props.onQuoteClick,
 		actions: props.actions,
 	}
 }
 
-// Field messages on the left in grey, Coordination ones on the right in light
-// green. A pending send is always the caller's own, so on the Coordination side.
+// Field messages left in grey, the Coordination's (pending sends too) right in light green.
 export function MessageBubble(props: MessageBubbleProps) {
 	const bubble = describeBubble(props)
 	return (
@@ -88,7 +88,7 @@ export function MessageBubble(props: MessageBubbleProps) {
 					) : (
 						<MessageAttachments messageId={bubble.id} attachments={props.message.attachments} />
 					)}
-					<MessageBody text={bubble.text} message={props.kind === 'sent' ? props.message : null} />
+					<MessageBody text={bubble.text} message={bubble.body} />
 				</div>
 				{bubble.actions?.onReply || bubble.actions?.onShowOnMap ? (
 					<MessageBubbleActions actions={bubble.actions} />

@@ -143,8 +143,8 @@ const CLIPS = {
 		await f.click(btn(p, t('workspace.timeTravel.backToLive')), 0.2); await f.wait(1500); await f.hold(2)
 	} },
 	'13-fonds-de-carte': { view: LARGE, act: async (p, f) => {
-		await f.hold(1); await f.click(btn(p, t('workspace.map.settings')), 0.8)
-		for (const n of ['Streets', 'Positron', 'IgnOrtho', 'IgnPlan'].map((n) => t(`workspace.map.basemap${n}`))) { await f.click(btn(p, n), 0.1); for (let i = 0; i < 6; i++) { await p.clock.runFor(200); await p.waitForTimeout(700) } await f.hold(2) }
+		await f.hold(1); await f.click(p.getByTestId('map-settings-trigger'), 0.8)
+		for (const id of ['streets', 'positron', 'ign-ortho', 'ign-plan']) { await f.click(p.getByTestId(`map-display-basemap-${id}`), 0.1); for (let i = 0; i < 6; i++) { await p.clock.runFor(200); await p.waitForTimeout(700) } await f.hold(2) }
 	} },
 	'14-rechercher-un-lieu': { view: LARGE, act: async (p, f) => {
 		await f.hold(0.8); await f.click(btn(p, t('workspace.mapSearch.open')), 0.3); await f.type('Romeyer', 0.12); await f.wait(1500); await f.hold(1.6)

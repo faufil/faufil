@@ -24,8 +24,6 @@ vi.mock('../map-layers-count', () => ({
 vi.mock('../map-layers-tree-section', () => ({
 	MapLayersTreeSection: () => <div data-testid="layers-tree" />,
 }))
-vi.mock('../position-estimate-toggle', () => ({ PositionEstimateToggle: () => null }))
-vi.mock('../crew-display-toggle', () => ({ CrewDisplayToggle: () => null }))
 const revealMap = vi.fn()
 vi.mock('../workspace-context', () => ({
 	useOptionalOperationWorkspace: () => ({ phoneSheet: { revealMap } }),
@@ -159,11 +157,11 @@ describe('the round buttons over the map', () => {
 		expect(screen.getByTestId('phone-map-controls').style.bottom).toBe('312px')
 	})
 
-	it('open the settings in a panel, where the POI names are a phone choice', () => {
+	it('open « Affichage de la carte » in a panel, where the POI names are a phone choice', () => {
 		renderControls()
-		fireEvent.click(screen.getByRole('button', { name: 'Réglages carte' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Affichage de la carte' }))
 		const panel = screen.getByTestId('phone-map-panel')
-		const poiNames = screen.getByRole('checkbox', { name: 'Afficher les noms des POI' })
+		const poiNames = screen.getByRole('switch', { name: 'Noms des POI' })
 		expect(panel.contains(poiNames)).toBe(true)
 		fireEvent.click(poiNames)
 		expect(localStorage.getItem('faufil-map-show-poi-labels-phone')).toBe('true')

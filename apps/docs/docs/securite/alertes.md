@@ -293,6 +293,16 @@ Faufil, avec votre session ([Notifications envoyées par le serveur](/app-terrai
 - **Sur iPhone** : SOS, Check-in manqué et Perte de signal passent le mode Concentration, avec
   leur son, mais restent muets en mode silencieux. Batterie faible s'affiche sans son.
 
+La notification d'une Alerte ouverte porte deux boutons, sauf pour une batterie faible
+([Les boutons des notifications](/app-terrain/notifications#boutons-des-notifications)) :
+
+- **Prendre en charge** ouvre l'app, après le déverrouillage du téléphone, prend l'Alerte en
+  charge et affiche sa fiche.
+- **Carte** ouvre la **Carte** sur le Moyen de l'Alerte.
+- Sans réseau, l'app dit « Action impossible pour l'instant. Réessayez quand le réseau revient. »
+  et la notification du SOS reste.
+- Si quelqu'un d'autre l'a prise en charge entre-temps, ou si elle est close, l'app le dit.
+
 Rien ne s'affiche pour une Alerte déjà prise en charge, pour celle que vous avez déclenchée
 vous-même, ni quand l'onglet **Alertes** est ouvert. Voir
 [Ce qui fait sonner le téléphone](/app-terrain/notifications#ce-qui-fait-sonner-le-téléphone).

@@ -13,6 +13,21 @@ l'onglet ouvert dans le menu de l'Opération.
 
 [L'onglet Pilotage : les Moyens rangés par Équipe à gauche, leurs positions et leurs traces sur la carte à droite](/img/captures/fr/coordination/pilotage.webp "Chaque Moyen porte la couleur de son statut.")
 
+## Avant et après l'ouverture
+
+Tant que l'Opération est en préparation, un bandeau sous son nom rappelle que les positions du
+terrain arriveront à l'ouverture. Un Admin y trouve **Ouvrir l'Opération**, qui demande une
+confirmation. Si un autre Admin l'ouvre, le bandeau change en 30 secondes au plus.
+
+Pendant l'heure qui suit l'ouverture, le bandeau compte les Moyens qui envoient leur position :
+ceux qui ont au moins une personne ou une balise, et dont un téléphone ou une balise a envoyé une
+position depuis l'ouverture. Un Moyen placé à la main ne compte pas. **Voir les autres** filtre
+Pilotage sur les Moyens qui manquent, marqués « Sans position ». **Tout afficher** retire ce
+filtre.
+
+Le bandeau disparaît quand tous les Moyens envoient leur position, une heure après l'ouverture,
+ou quand vous le fermez. Fermé, il ne revient pas dans ce navigateur pour cette Opération.
+
 ## La carte
 
 Toutes les positions des Moyens de l'Opération, mises à jour en continu. Chaque Moyen porte la
@@ -50,22 +65,37 @@ champ. Échap efface le texte, puis referme le champ.
 
 ### Choisir le fond de carte
 
-Le panneau des réglages de carte propose huit fonds : Rues, Sobre, Nuit, Satellite, Topo, Plan
-IGN (France), Ortho IGN (France) et Humanitaire.
+Le bouton **Affichage de la carte**, en haut à gauche de la carte, ouvre un panneau qui propose
+huit fonds : Rues, Sobre, Nuit, Satellite, Topo, Plan IGN, Ortho IGN et Humanitaire. Le panneau
+reste ouvert quand vous déplacez la carte ou cliquez dessus, pour voir l'effet d'un réglage. Il se
+ferme avec son bouton, la croix ou Échap.
 
 [Les réglages de carte passent d'un fond à l'autre, jusqu'au Plan IGN](/videos/app-coordination/fonds-de-carte.mp4 "15 secondes, sans son.")
 
 [Pilotage sur le fond Ortho IGN : la photo aérienne du Diois sous les Moyens, les POI et les trajets](/img/captures/fr/coordination/photo-aerienne.webp "Photo : IGN")
 
 - Un fond marqué **En ligne** vient d'un service extérieur à votre instance.
-- Le même panneau règle la durée et le lissage de la trace, et affiche ou non le nom des Moyens
-  et des POI.
+- Le même panneau affiche ou non les noms des Moyens, les noms des POI et la position estimée,
+  montre un équipage dispersé par une forme ou un point, et règle la durée et le lissage de la
+  trainée.
+- **Rétablir** remet tous ces réglages à leur valeur par défaut. Il ne touche pas à la 3D.
 - Ces choix restent propres à votre navigateur.
 
 ### Voir le relief en 3D
 
-Cochez **3D** dans les réglages de carte : la carte s'incline et montre le relief. Le curseur
-**Exagération du relief** l'accentue, de ×1 à ×3.
+Cliquez sur **3D**, à droite de la carte sous la boussole. Le bouton tourne le temps de charger
+le relief, puis la carte s'incline sans changer de centre, de zoom ni d'orientation. Un second
+clic pendant le chargement l'annule. Si le relief n'arrive pas en 5 secondes, la carte reste en
+2D et affiche « Relief indisponible ».
+
+- En 3D, deux boutons sous **3D** tournent la carte de 45° à gauche ou à droite. Le bouton du
+  relief ouvre le curseur **Relief**, qui l'accentue de ×1 à ×3.
+- La boussole remet le nord en haut et garde la 3D.
+- En 2D, la carte reste à plat : le clic droit glissé la tourne sans l'incliner. En 3D, elle
+  reste inclinée : aucun geste ne la remet à plat. Cliquez sur **3D** pour revenir en 2D.
+- Sur téléphone, le bouton rond **3D** est au-dessus des autres boutons de la carte. La carte se
+  tourne à deux doigts, et le curseur **Relief** se trouve dans **Affichage de la carte** tant que
+  la carte est en 3D.
 
 - Sur une pente, un clic en 3D tombe loin du point visé. Rien ne s'enregistre donc depuis la vue
   3D :
@@ -83,8 +113,8 @@ Cochez **3D** dans les réglages de carte : la carte s'incline et montre le reli
   l'anneau en pointillés, une Alerte entoure l'anneau d'ondes rouges.
 - Noms masqués, l'étiquette ne montre que l'icône. Le nom revient au survol et à la sélection.
 - Le relief vient de Mapterhorn, un service en ligne, ou du serveur de votre instance s'il le
-  sert. Il n'est demandé que si la case est cochée.
-- La case et l'exagération restent propres à votre navigateur.
+  sert. Il n'est demandé qu'en 3D.
+- La 3D et le relief choisis restent propres à votre navigateur.
 
 ### Lire un marqueur
 
@@ -158,20 +188,23 @@ Si le panneau était en plein écran, il redescend à mi-hauteur.
 
 ### Utiliser la carte
 
-Trois boutons ronds se placent à droite, au-dessus du panneau :
+Des boutons ronds se placent à droite, au-dessus du panneau :
 
-- **Réglages carte** et **Calques** s'ouvrent dans un panneau en bas de l'écran ;
+- **3D**, en haut, incline la carte et montre le relief. Il est vert en 3D ; touchez-le de nouveau
+  pour revenir en 2D ;
+- **Affichage de la carte** et **Calques** s'ouvrent dans un panneau en bas de l'écran. La carte
+  reste visible au-dessus, pour voir l'effet d'un autre fond ;
 - **Centrer sur ma position** centre la carte sur votre téléphone, une fois la position autorisée dans le
   navigateur. Elle n'est ni enregistrée ni envoyée au serveur.
 
-Zoomez à deux doigts. La boussole apparaît quand la carte est tournée ou inclinée : touchez-la pour
-remettre le nord en haut.
+Zoomez et tournez la carte à deux doigts. En 2D, elle reste à plat. La boussole apparaît quand la
+carte est tournée ou inclinée : touchez-la pour remettre le nord en haut, sans quitter la 3D.
 
 La loupe de l'en-tête ouvre la recherche en plein écran : Moyens, POI et lieux. Choisir un résultat
 ferme la recherche et centre la carte dessus.
 
-Les noms des POI sont masqués par défaut. Le réglage « Afficher les noms des POI » les remet sur le
-téléphone, sans changer l'affichage sur un ordinateur.
+Les noms des POI sont masqués par défaut. Le réglage « Noms des POI » les remet sur le téléphone,
+sans changer l'affichage sur un ordinateur.
 
 ### Appui long
 

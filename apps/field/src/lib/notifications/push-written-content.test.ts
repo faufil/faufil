@@ -103,4 +103,68 @@ describe('displayWrittenPush', () => {
 		expect(fetchContent).not.toHaveBeenCalled()
 		expect(shown.map((notification) => notification.title)).toEqual([generic.title, generic.title])
 	})
+
+	// « Répondre » only where the server said the person may write; nothing on an Alerte taken.
+	describe('buttons', () => {
+		const withButtons = { ...generic, category: 'message', buttons: [] }
+		const fil = {
+			messageId: 'm1',
+			targetType: 'asset' as const,
+			targetOrganizationId: null,
+			targetTeamId: null,
+			targetAssetId: 'asset-1',
+		}
+
+		it('adds « Répondre » with the fil to write into', async () => {
+			await displayWrittenPush(push, withButtons, 'message-1', {
+				translate: t,
+				displayPush,
+				fetchContent: async () => ({ ...message, reply: fil }),
+			})
+			expect(shown[0]?.buttons?.map((button) => button.title)).toEqual(['Répondre'])
+			expect(shown[0]?.data).toMatchObject({ reply: fil })
+		})
+
+		it('shows no « Répondre » in a fil the person may not write in', async () => {
+			await displayWrittenPush(push, withButtons, 'message-1', {
+				translate: t,
+				displayPush,
+				fetchContent: async () => ({ ...message, reply: null }),
+			})
+			expect(shown[0]?.buttons).toEqual([])
+			expect(shown[0]?.category).toBeUndefined()
+		})
+
+		it('drops the buttons of an Alerte taken in charge since the push', async () => {
+			const alertGeneric = {
+				family: 'sos',
+				title: 'SOS',
+				body: 'b',
+				data: { target: 'Alerts' },
+				category: 'alert',
+				buttons: [{ id: 'acknowledge' as const, title: 'Prendre en charge' }],
+			} as const
+			await displayWrittenPush(
+				{ logEntryId: 'e2', code: 'ALERT_RAISED' },
+				alertGeneric,
+				'alert-a1',
+				{
+					translate: t,
+					displayPush,
+					fetchContent: async () => ({
+						kind: 'alert',
+						event: 'raised',
+						state: 'acknowledged',
+						cause: 'sos',
+						personName: 'Léa',
+						assetName: 'VSAV 1',
+						distanceMeters: null,
+						expectedAt: null,
+						unhandledMinutes: null,
+					}),
+				},
+			)
+			expect(shown[0]?.buttons).toEqual([])
+		})
+	})
 })

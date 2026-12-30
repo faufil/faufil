@@ -4,12 +4,15 @@
 import {
 	type AlertCause,
 	type NotificationFamily,
+	OPERATION_OPENED_CODE,
+	notificationCategoryOf,
 	notificationFamilyOf,
 	notificationTextStem,
 	parseNotificationFamily,
 } from '@faufil/domain'
 
 import type { FamilyNotification } from '.'
+import { buttonsOf } from './notification-buttons'
 import { bodyOf, optionalFields } from './push-payload-fields'
 
 export interface PushPayload {
@@ -81,10 +84,23 @@ export function pushNotificationContent(
 	const target = NAV_TARGETS.has(payload.target) ? payload.target : 'Me'
 	// The same stem as the server's APNs loc-keys (notification-text.ts).
 	const key = notificationTextStem(payload)
+	const category = notificationCategoryOf(payload)
 	return {
 		title: t(`field.notifications.push.${key}.title`),
 		body: bodyOf(payload, key, t),
-		data: { target, logEntryId: payload.logEntryId },
+		// What a button needs: the Operation it acts in, and the Alerte or the dispatch.
+		data: {
+			target,
+			logEntryId: payload.logEntryId,
+			operationId: payload.operationId,
+			...(payload.alertId ? { alertId: payload.alertId } : {}),
+			...(payload.dispatchId ? { dispatchId: payload.dispatchId } : {}),
+			...(payload.code === OPERATION_OPENED_CODE ? { code: payload.code } : {}), // Its tap
+		},
+		// « Répondre » waits for the server to say this person may write in the fil.
+		...(category
+			? { category, buttons: buttonsOf(category, t).filter((b) => b.id !== 'reply') }
+			: {}),
 		family: payload.family,
 		code: payload.code,
 		...(payload.autoAdvance ? { nextPoint: true } : {}),
@@ -93,10 +109,8 @@ export function pushNotificationContent(
 	}
 }
 
-// `logEntryId` is the idempotency key: the same event can arrive both via
-// the live in-app channel and via server push, and the client shows at most one
-// notification per entry. A small bounded set of recently-seen ids; `has` records-and-tests
-// in one call so the caller renders only on the first sighting.
+// `logEntryId` is the idempotency key: the same event can arrive by the live in-app channel and
+// by push, and is shown once. A small bounded set; `seenBefore` records and tests in one call.
 export function createLogEntryDedup(maxEntries = 200): { seenBefore(logEntryId: string): boolean } {
 	const seen = new Set<string>()
 	const order: string[] = []

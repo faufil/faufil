@@ -260,11 +260,11 @@ jest.mock('../lib/trpc', () => {
 					queryKey: () => ['statuses'],
 				},
 			},
-			// canUnassign's role check; PoiDestinationSheet itself is
-			// mocked out below (`() => null`), so this only needs to not crash the
-			// query, not model any particular role's behavior.
-			// `listMine` also backs AccountInfoCard, rendered only in the
-			// empty (no-assignment) state.
+			// canUnassign's role check, only needs not to crash (PoiDestinationSheet is
+			// mocked below). `listMine` also backs AccountInfoCard, empty state only.
+			instanceAdmin: {
+				amExperimental: { queryOptions: fakeQuery('amExp', () => ({ experimental: false })) },
+			},
 			operationMember: {
 				myRole: { queryOptions: fakeQuery('myRole', () => 'MEMBER' as const) },
 				listMine: { queryOptions: fakeQuery('listMine', () => [membershipFixture]) },

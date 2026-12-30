@@ -76,10 +76,11 @@ export async function fetchUrlSource(
 	directory: string,
 ): Promise<FetchedSource> {
 	switch (source.format) {
-		case 'geojson': {
-			const path = join(directory, 'source.geojson')
+		case 'geojson':
+		case 'gpx': {
+			const path = join(directory, `source.${source.format}`)
 			const result = await fetcher.toFile({ url: source.url }, path, limits)
-			return { path, format: 'geojson', sizeBytes: result.bytes }
+			return { path, format: source.format, sizeBytes: result.bytes }
 		}
 		case 'wfs': {
 			const json = isJsonOutput(source.outputFormat)

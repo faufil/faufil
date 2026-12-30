@@ -1,5 +1,7 @@
 import { ICONS } from '../icons/lucide'
 import { PLAN, PLAN_EN } from '../page-plans'
+import { EXPLICIT_ID, cardText, headingText, setProps } from './gesture-card'
+import { addOutline } from './gesture-outline'
 import { type MdNode, jsxFlow, slug, textOf } from './mdast'
 import { mediaLink } from './media'
 import { transformProblems } from './problems'
@@ -9,14 +11,14 @@ import { transformProblems } from './problems'
 //
 //   ## Côté coordination              → un onglet, « À la coordination »
 //   ::groupe[Préparer]                → un intertitre entre les cartes
-//   ### :icone[plus] Créer les Moyens → une carte, et sa ligne dans la liste des gestes
-//   [Capture](/img/…)                 → l'image de la carte, à côté du texte
+//   ### :icone[plus] Créer les Moyens → une carte, son icône, sa ligne dans la liste des gestes
+//   [Capture](/img/…)                 → l'image de la carte, en haut à côté du texte
 //   **Exemple.** …                    → l'exemple
-//   :::details … :::                  → « Plus de détails », replié
+//   :::details … :::                  → « Plus de détails », replié, qui annonce ses titres ####
 //
 // « À quoi ça sert » garde son titre pour les lecteurs d'écran et les ancres, sans l'afficher.
 // « Sans réseau » et « Limites et problèmes fréquents » se rangent sous « En cas de problème »,
-// chaque élément qui commence par du gras en bloc repliable.
+// chaque élément qui commence par du gras en bloc repliable. Le sommaire : gesture-outline.ts.
 
 type Side = 'coordination' | 'terrain'
 
@@ -28,17 +30,6 @@ const SIDES: Record<string, Side> = {
 }
 const PURPOSE = new Set<string>([PLAN[0], PLAN_EN[0]])
 const TROUBLE = new Set<string>([PLAN[4], PLAN_EN[4], PLAN[5], PLAN_EN[5]])
-const EXAMPLE = /^(Exemple|Example)\s*\.?$/
-const EXPLICIT_ID = /\s*\{#([^}]+)\}\s*$/
-
-const headingText = (node: MdNode) => textOf(node).replace(EXPLICIT_ID, '').trim()
-
-/** Ajoute une classe et, si donné, l'identifiant du nœud HTML produit. */
-function setProps(node: MdNode, props: { className?: string; id?: string }): void {
-	const data = node.data ?? {}
-	const current = (data.hProperties ?? {}) as Record<string, unknown>
-	node.data = { ...data, hProperties: { ...current, ...props } }
-}
 
 /**
  * Fixe l'ancre d'un titre : celle écrite `{#…}`, retirée du texte, sinon celle de son texte.
@@ -53,7 +44,7 @@ function anchorHeading(heading: MdNode): string {
 	return id
 }
 
-/** Retire `:icone[nom]` d'un titre de geste et rend le nom. */
+/** Retire `:icone[nom]` d'un titre de geste et rend le nom, montré devant le titre. */
 function takeIcon(heading: MdNode, file: string): string {
 	const children = heading.children ?? []
 	const index = children.findIndex((c) => c.type === 'textDirective' && c.name === 'icone')
@@ -70,28 +61,17 @@ function takeIcon(heading: MdNode, file: string): string {
 const isDirective = (node: MdNode, type: string, name: string) =>
 	node.type === type && node.name === name
 
-/** `:::details` en bloc repliable, et le paragraphe « Exemple. » repéré pour le thème. */
-function cardNode(node: MdNode): MdNode {
-	if (isDirective(node, 'containerDirective', 'details')) {
-		const content = (node.children ?? []).filter((c) => !c.data?.directiveLabel)
-		return jsxFlow('DocDetails', {}, content)
-	}
-	const [first] = node.children ?? []
-	if (node.type === 'paragraph' && first?.type === 'strong' && EXAMPLE.test(textOf(first).trim())) {
-		setProps(node, { className: 'doc-gesture__example' })
-	}
-	return node
-}
-
-/** Une carte : le titre et le texte, l'image à côté. Sans image, le texte prend la largeur. */
+/** Une carte : l'icône, le titre et le texte, l'image à côté. Sans image, le texte prend la largeur. */
 function gestureCard([heading, ...rest]: MdNode[], file: string): { card: MdNode; link: MdNode } {
 	const icon = takeIcon(heading, file)
 	const id = anchorHeading(heading)
 	const media = rest.find((node) => mediaLink(node))
-	const text = jsxFlow('div', { className: 'doc-gesture__text' }, [
+	const text = cardText(
 		heading,
-		...rest.filter((node) => node !== media).map(cardNode),
-	])
+		icon,
+		rest.filter((node) => node !== media),
+		file,
+	)
 	const card = media
 		? jsxFlow('section', { className: 'doc-gesture doc-gesture--media' }, [
 				text,
@@ -175,5 +155,6 @@ export function transformGestures(tree: MdNode, file: string): void {
 		block.children?.push(...nodes)
 	}
 	transformProblems(blocks.trouble, { titles: TROUBLE, where: file })
+	addOutline(blocks.tabs, blocks.trouble)
 	tree.children = out
 }

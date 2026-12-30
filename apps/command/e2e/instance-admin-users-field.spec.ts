@@ -10,15 +10,15 @@ test.setTimeout(300_000)
 const SLOW_LIST = { timeout: 120_000 }
 
 // Utilisateurs (Gestionnaires d'instance as a view), a user's fiche and Terrain in
-// the shared table. The captures are compared by hand with
-// docs/design-refs/2281-administration-instance/renders/admin-06 to admin-08, in light,
-// dark and English.
+// the shared table. The Terrain captures are compared by hand with
+// docs/design-refs/2832-administration-instance-v2/renders/08-terrain, in light, dark and
+// English; Utilisateurs and the fiche are captured by instance-admin-users-fiche.spec.ts.
 //
 // `signUpTestUser` provisions every e2e user as an Instance Manager, so the spec removes
 // the role from a second user, then names them again.
 const CAPTURE_DIR = path.resolve(
 	__dirname,
-	'../../../docs/design-refs/2281-administration-instance/impl',
+	'../../../docs/design-refs/2832-administration-instance-v2/impl',
 )
 
 async function seed(page: Page, name: string) {
@@ -67,7 +67,10 @@ test('Administration d’instance : Utilisateurs, fiche, Terrain', async ({ page
 	await page.getByRole('menuitem', { name: 'Ouvrir la fiche' }).click()
 	await expect(page).toHaveURL(/\/instance-admin\/users\/[^/?]+$/)
 	await expect(page.getByRole('heading', { name })).toBeVisible()
-	await expect(page.getByText("Ouvrir cette fiche est écrit au Registre d'instance.")).toBeVisible()
+	await expect(
+		page.getByText("L'ouverture de cette fiche est notée au Registre d'instance."),
+	).toBeVisible()
+	await expect(page.getByRole('region', { name: 'Compte' })).toContainText('Dernière session')
 	await expect(page.getByText('Aucune Opération')).toBeVisible()
 	await page.getByRole('button', { name: "Nommer Gestionnaire d'instance" }).click()
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Nommer' }).click()
@@ -80,7 +83,8 @@ test('Administration d’instance : Utilisateurs, fiche, Terrain', async ({ page
 	await page.goto('/instance-admin/users/managers')
 	await expect(page).toHaveURL('/instance-admin/users?view=managers')
 
-	// Terrain: the four usage tiles, then the Trackers with their state chips.
+	// Terrain: the usage band and the versions, then the Trackers by Operation with their
+	// state chips and the search.
 	await page.goto('/instance-admin/field-supervision')
 	await expect(page.getByTestId('field-usage-people')).toBeVisible()
 	await expect(page.getByTestId('field-usage-versions')).toBeVisible()
@@ -91,7 +95,16 @@ test('Administration d’instance : Utilisateurs, fiche, Terrain', async ({ page
 	)
 	await page.getByRole('button', { name: /^Sans position \d+$/ }).click()
 	await expect(page).toHaveURL('/instance-admin/field-supervision?tier=silent')
-	await expect(page.getByRole('table')).toBeVisible()
+	// Each Operation is a section titled by its name, with its own table.
+	const firstGroup = page.getByTestId('tracker-group').first()
+	await expect(firstGroup.getByRole('heading', { level: 3 })).toBeVisible(SLOW_LIST)
+	await expect(firstGroup.getByRole('table')).toBeVisible()
+
+	// The new account has no Tracker in service: the search says why.
+	await page.getByRole('searchbox', { name: 'Nom ou e-mail' }).fill(suffix)
+	const absent = page.getByRole('region', { name: 'Comptes sans Tracker en service' })
+	await expect(absent).toContainText(name, SLOW_LIST)
+	await expect(absent).toContainText('Aucune Opération')
 })
 
 const MODES = [
@@ -101,9 +114,7 @@ const MODES = [
 ] as const
 
 for (const mode of MODES) {
-	test(`Administration d’instance : captures et axe de trois écrans, ${mode.name}`, async ({
-		page,
-	}) => {
+	test(`Administration d’instance : captures et axe de Terrain, ${mode.name}`, async ({ page }) => {
 		const suffix = crypto.randomUUID().slice(0, 8)
 		const name = `Dana Lefèvre ${suffix}`
 		await seed(page, name)
@@ -115,19 +126,9 @@ for (const mode of MODES) {
 			[mode.theme, mode.language] as const,
 		)
 
-		await page.goto('/instance-admin/users')
-		await expect(page.getByRole('table')).toBeVisible(SLOW_LIST)
-		await page.getByRole('searchbox').fill(suffix)
-		await expect(page.getByRole('row')).toHaveCount(2, SLOW_LIST)
-		await capture(page, `admin-06-adminusers-${mode.name}`)
-
-		await page.getByRole('link', { name }).click()
-		await expect(page.getByRole('heading', { name })).toBeVisible()
-		await capture(page, `admin-07-adminuserfiche-${mode.name}`)
-
 		await page.goto('/instance-admin/field-supervision')
-		await expect(page.getByRole('table')).toBeVisible(SLOW_LIST)
-		await capture(page, `admin-08-adminterrain-${mode.name}`)
+		await expect(page.getByRole('table').first()).toBeVisible(SLOW_LIST)
+		await capture(page, `08-terrain-${mode.name}`)
 	})
 }
 

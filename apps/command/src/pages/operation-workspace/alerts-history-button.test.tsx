@@ -1,3 +1,4 @@
+import { INTERNET_ORIGIN } from '@faufil/domain'
 import { createI18nInstance } from '@faufil/i18n'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -48,6 +49,7 @@ function alert(overrides: Partial<AlertRow>): AlertRow {
 		lastCapturedAt: null,
 		lastBatteryLevel: null,
 		soloOutingId: null,
+		origin: INTERNET_ORIGIN,
 		...overrides,
 	}
 }

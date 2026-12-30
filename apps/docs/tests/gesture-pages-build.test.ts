@@ -1,23 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { directiveFromMarkdown } from 'mdast-util-directive'
-import { fromMarkdown } from 'mdast-util-from-markdown'
-import { directive } from 'micromark-extension-directive'
 import { describe, expect, it } from 'vitest'
 import { EN_DIR, FR_DIR, visiblePages } from '../scripts/heading-ids'
 import { transformGestures } from '../src/remark/gestures'
-import type { MdNode } from '../src/remark/mdast'
+import { parseGesturePage as parse } from './gesture-anchors'
 import { isGesturePage } from './gesture-pages'
 
 // Les vraies pages, françaises et anglaises, lues comme le fait la construction du site :
 // un geste sans icône ne se voit qu'au `build`, qu'aucune PR ne lance.
 describe('pages par gestes, construction', () => {
-	const parse = (source: string) =>
-		fromMarkdown(source.replace(/^---\n[\s\S]*?\n---\n?/, ''), {
-			extensions: [directive()],
-			mdastExtensions: [directiveFromMarkdown()],
-		}) as unknown as MdNode
-
 	const files = visiblePages()
 		.flatMap((page) => [join(FR_DIR, page), join(EN_DIR, page)])
 		.filter((path) => existsSync(path))

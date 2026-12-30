@@ -1,0 +1,71 @@
+---
+sidebar_position: 5
+title: Compatible trackers
+icon: radar
+description: Support level, features, protocol and range of each device.
+motsCles: [tracker, GPS, beacon, Traccar, MeshCore, Meshtastic, SPOT, inReach, AirTag, SmartTag, Find Hub]
+share_description: "Phone, radio beacon, GPS unit, satellite device, Bluetooth tag: the devices compatible with Faufil."
+hide_table_of_contents: true
+---
+
+# Compatible trackers
+
+:::caution
+Only the phone is supported today. No date is set for the "Planned" devices.
+:::
+
+<TrackerCatalog />
+
+## Levels {#les-niveaux}
+
+<div className="tracker-levels">
+<div>
+<TrackerBadge level="supported" />
+
+Available in Faufil.
+</div>
+<div>
+<TrackerBadge level="planned" />
+
+Not available yet.
+</div>
+<div>
+<TrackerBadge level="study" />
+
+Support not decided.
+</div>
+<div>
+<TrackerBadge level="unsuitable" />
+
+Position not accessible, or too irregular for tracking.
+</div>
+</div>
+
+## SOS on satellite devices {#sos-des-appareils-satellite}
+
+:::danger
+"Maker only": the SOS goes to the maker's emergency centre. Faufil does not receive it.
+:::
+
+## Bluetooth tags {#étiquettes-bluetooth}
+
+Out of range of their owner's phone, these tags are located by phones that pass nearby. When none
+passes, the position does not change.
+
+[Traccar Relay](https://www.traccar.org/relay/) is an Android app that sends the position of Google
+Find Hub tags to a Traccar server. Connecting Traccar to Faufil is not available from the app
+yet. See [Your own Traccar server](/app-coordination/balises#votre-propre-serveur-traccar).
+
+## Other devices {#autres-appareils}
+
+:::reperes
+
+- **GPS units** [Devices read by Traccar](https://www.traccar.org/devices/).
+- **MeshCore radio beacons** [Example devices](https://docs.meshcore.io/faq/#121-hardware). In
+  France, choose the 868 MHz version.
+- **Meshtastic radio beacons** They can be registered, but receiving positions is not available yet.
+  See [Meshtastic beacons](/app-coordination/balises).
+
+:::
+
+To ask for another device: [hello@faufil.org](mailto:hello@faufil.org).

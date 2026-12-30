@@ -665,6 +665,18 @@
 			"closedTrial": "<strong>L'Opération est clôturée.</strong> Vous pouvez la relire, ou en créer une autre.",
 			"next": "Voir la suite"
 		},
+		"openingBanner": {
+			"preparingTitle": "Opération en préparation",
+			"preparingAdmin": "Les positions du terrain arriveront à l'ouverture.",
+			"preparing": "Les positions du terrain arriveront quand un Admin l'ouvrira.",
+			"preparingAdminLine": "<strong>Opération en préparation.</strong> Les positions du terrain arriveront à l'ouverture.",
+			"preparingLine": "<strong>Opération en préparation.</strong> Les positions du terrain arriveront quand un Admin l'ouvrira.",
+			"opened_zero": "<strong>Opération ouverte.</strong> Aucun Moyen sur {{total}} n'envoie encore sa position.",
+			"opened_one": "<strong>Opération ouverte.</strong> {{count}} Moyen sur {{total}} envoie sa position.",
+			"opened_other": "<strong>Opération ouverte.</strong> {{count}} Moyens sur {{total}} envoient leur position.",
+			"showMissing_one": "Voir l'autre",
+			"showMissing_other": "Voir les {{count}} autres"
+		},
 		"trialOpening": {
 			"end": "L'Opération se terminera <strong>{{when}}, à {{time}}</strong>. Vous pourrez la clôturer avant. Elle ne pourra pas être rouverte, mais vous pourrez en créer une autre.",
 			"assets": "Moyens",
@@ -846,6 +858,13 @@
 		"breadcrumb": "Fil d'Ariane",
 		"skipToContent": "Aller au contenu principal",
 		"help": "Aide"
+	},
+	"whatsNew": {
+		"title": "Nouveautés",
+		"open_one": "Voir",
+		"open_other": "Voir les {{count}} nouveautés",
+		"week": "Semaine du {{date}}",
+		"fullNotes": "Lire les notes de version complètes"
 	},
 	"operationMembers": {
 		"title": "Membres",
@@ -1209,43 +1228,43 @@
 		"table": { "actions": "Actions", "showMore": "Afficher plus" },
 		"navLink": "Administration",
 		"title": "Administration d'instance",
-		"subtitle": "Santé de l'instance, adoption par Organisation et points à traiter. Dernière actualisation il y a {{seconds}} s.",
 		"notAuthorized": "Cette section est réservée aux Gestionnaires d'instance.",
 		"loadError": "Impossible de vérifier vos droits. Réessayez.",
 		"overview": {
+			"refreshed": "Actualisé il y a {{seconds}} s",
 			"attentionSignals": {
 				"title": "À traiter",
 				"summary": "{{total}}",
 				"loading": "Chargement…",
 				"empty": "Rien à traiter.",
 				"silentTrackers": {
-					"title": "{{count}} Trackers sans position sur des Opérations ouvertes",
-					"title_one": "{{count}} Tracker sans position sur une Opération ouverte",
+					"title": "Trackers sans position sur des Opérations ouvertes",
+					"title_one": "Tracker sans position sur une Opération ouverte",
 					"detailSince": "{{operations}} : aucune trame depuis plus de {{age}}",
 					"detailNever": "{{operations}} : aucune trame jamais reçue",
 					"action": "Ouvrir la supervision"
 				},
 				"expiredOrgInvites": {
-					"title": "{{count}} invitations d'Organisation expirées sans réponse",
-					"title_one": "{{count}} invitation d'Organisation expirée sans réponse",
+					"title": "Invitations d'Organisation expirées sans réponse",
+					"title_one": "Invitation d'Organisation expirée sans réponse",
 					"detail": "Émises les {{dates}}, jamais consommées",
 					"action": "Réémettre"
 				},
 				"untreatedFeedback": {
-					"title": "{{count}} retours non traités",
-					"title_one": "{{count}} retour non traité",
+					"title": "Retours non traités",
+					"title_one": "Retour non traité",
 					"detail": "dont {{count}} bugs, le plus ancien il y a {{age}}",
 					"detail_one": "dont {{count}} bug, le plus ancien il y a {{age}}",
 					"action": "Trier les retours"
 				},
 				"orgsWithoutOperation": {
-					"title": "{{count}} Organisations créées sans Opération depuis 14 jours",
-					"title_one": "{{count}} Organisation créée sans Opération depuis 14 jours",
+					"title": "Organisations créées sans Opération depuis 14 jours",
+					"title_one": "Organisation créée sans Opération depuis 14 jours",
 					"action": "Voir la fiche"
 				},
 				"inactiveUsers": {
-					"title": "{{count}} utilisateurs sans session depuis plus de 15 jours",
-					"title_one": "{{count}} utilisateur sans session depuis plus de 15 jours",
+					"title": "Utilisateurs sans session depuis plus de 15 jours",
+					"title_one": "Utilisateur sans session depuis plus de 15 jours",
 					"detail": "Comptes vérifiés mais inactifs, toutes Organisations confondues",
 					"action": "Voir l'annuaire"
 				},
@@ -1283,16 +1302,24 @@
 					"silent_one": "{{count}} Moyen sans position depuis plus de 2 min",
 					"allFresh": "Tous les Moyens sont à jour"
 				}
+			},
+			"openOperations": {
+				"title": "Opérations ouvertes",
+				"seeAll": "Toutes les Opérations",
+				"loading": "Chargement…",
+				"empty": "Aucune Opération ouverte."
 			}
 		},
 		"nav": {
 			"overview": "Vue d'ensemble",
+			"accounts": "Comptes",
+			"activity": "Activité",
+			"open": "Ouvrir le menu",
 			"organizations": "Organisations",
 			"invitations": "Invitations",
 			"operations": "Opérations",
 			"users": "Utilisateurs",
 			"field": "Terrain",
-			"journal": "Journal",
 			"feedback": "Retours",
 			"actions": "Actions",
 			"registry": "Registre d'instance",
@@ -1549,12 +1576,33 @@
 				"alerts": "Alertes",
 				"alertsTraining": "dont {{count}} en Entraînement",
 				"alertsByCause": "{{cause}} : {{real}}, Entraînement : {{training}}",
-				"versions": "Versions",
-				"version": "{{version}} : {{count}}",
+				"versions": "Versions de l'app",
 				"versionsEmpty": "Aucun envoi sur 30 jours",
-				"oldVersions": "Les versions trop anciennes pour envoyer leur journal ne sont pas comptées."
+				"oldVersions": "Les versions trop anciennes pour envoyer leur journal ne sont pas comptées.",
+				"versionPeople_one": "{{count}} personne",
+				"versionPeople_other": "{{count}} personnes"
 			},
 			"title": "Trackers en service",
+			"titleHelp": "Personnes affectées à un Moyen dans une Opération ouverte.",
+			"search": "Nom ou e-mail",
+			"group": {
+				"silent_one": "{{count}} sans position",
+				"silent_other": "{{count}} sans position",
+				"total_one": "{{count}} Tracker",
+				"total_other": "{{count}} Trackers",
+				"showOthers_one": "Voir l'autre",
+				"showOthers_other": "Voir les {{count}} autres"
+			},
+			"absentees": {
+				"title": "Comptes sans Tracker en service",
+				"reason": {
+					"observerWithoutAsset": "Observateur : pas de Moyen",
+					"noAsset": "Aucun Moyen affecté",
+					"operationPreparing": "Opération en préparation",
+					"operationClosed": "Opération clôturée",
+					"noOperation": "Aucune Opération"
+				}
+			},
 			"loading": "Chargement…",
 			"empty": "Aucun Tracker ne correspond.",
 			"filterOrganization": "Organisation",
@@ -1567,7 +1615,6 @@
 				"tier": "État",
 				"tracker": "Tracker",
 				"asset": "Moyen",
-				"operation": "Opération",
 				"lastReceived": "Dernière position",
 				"lag": "Délai"
 			},
@@ -1618,7 +1665,6 @@
 		},
 		"apiKeys": {
 			"navLink": "Clés d'API",
-			"title": "Clés d'API d'instance",
 			"subtitle": "Des clés pour les appels automatiques (par exemple le site faufil.org). Une clé agit au nom de son créateur, mais seulement pour sa permission : tout le reste lui est refusé.",
 			"nameLabel": "Nom de la clé",
 			"namePlaceholder": "Site faufil.org",
@@ -1632,7 +1678,7 @@
 			"loading": "Chargement…",
 			"empty": "Aucune clé d'API.",
 			"revokedBadge": "Révoquée",
-			"neverUsed": "jamais utilisée",
+			"neverUsed": "jamais",
 			"revokeAction": "Révoquer",
 			"revokeConfirmTitle": "Révoquer la clé « {{name}} » ?",
 			"revokeConfirmDescription": "Les appels qui utilisent cette clé seront refusés immédiatement. Cette action est définitive.",
@@ -1647,7 +1693,8 @@
 				"name": "Clé",
 				"key": "Début",
 				"lastUsed": "Dernier usage",
-				"state": "État"
+				"state": "État",
+				"limit": "Limite"
 			},
 			"createdBy": "Créée par {{name}} le {{date}}",
 			"activeBadge": "Active",
@@ -1657,10 +1704,10 @@
 			"expiryDays_other": "{{count}} jours",
 			"rateLimitLabel": "Requêtes par heure",
 			"expiresColumn": "Expire",
-			"expiresOn": "le {{date}}",
 			"neverExpires": "jamais",
 			"perHour": "{{count}} par heure",
-			"unlimited": "sans limite"
+			"unlimited": "sans limite",
+			"unnamed": "Clé sans nom"
 		},
 		"applications": {
 			"navLink": "Applications",
@@ -1703,7 +1750,9 @@
 				"state": "État"
 			},
 			"enabledBadge": "Active",
-			"menuTrigger": "Actions pour {{name}}"
+			"menuTrigger": "Actions pour {{name}}",
+			"empty": "Aucune application.",
+			"clientIdCopied": "Identifiant de {{name}} copié"
 		},
 		"agents": {
 			"navLink": "Agents",
@@ -1726,8 +1775,14 @@
 			"columns": {
 				"agent": "Agent",
 				"access": "Accès",
-				"lastUsed": "Dernière activité"
+				"lastUsed": "Dernière activité",
+				"organizations": "Organisations",
+				"role": "Rôle",
+				"state": "État"
 			},
+			"none": "aucun",
+			"roleVaries": "Selon l'Organisation",
+			"roleIn": "{{name}} : {{role}}",
 			"menu": {
 				"trigger": "Actions pour {{name}}",
 				"open": "Ouvrir la fiche",
@@ -1847,11 +1902,23 @@
 			"errorLastManager": "Impossible de retirer le dernier Gestionnaire d'instance.",
 			"errorAgent": "Un Agent ne peut pas être Gestionnaire d'instance."
 		},
+		"participants": {
+			"count": "{{count}} participants",
+			"count_one": "{{count}} participant"
+		},
+		"freshAssets": {
+			"ratio": "{{fresh}} sur {{total}}",
+			"label": "Moyens à jour : {{fresh}} sur {{total}}",
+			"none": "aucun",
+			"notApplicable": "sans objet"
+		},
 		"operations": {
 			"searchPlaceholder": "Nom de l'Opération",
 			"filterOrganization": "Organisation",
 			"allOrganizations": "Toutes",
 			"statusFilterLabel": "Statut",
+			"openCount": "{{count}} ouvertes",
+			"openCount_one": "{{count}} ouverte",
 			"allStatuses": "Toutes",
 			"status": {
 				"PREPARING": "En préparation",
@@ -1876,8 +1943,8 @@
 				"status": "Statut",
 				"type": "Type",
 				"owningOrganization": "Organisation propriétaire",
-				"members": "Membres",
-				"assets": "Moyens",
+				"participants": "Participants",
+				"freshAssets": "Moyens à jour",
 				"lastActivity": "Dernière activité"
 			},
 			"menu": {
@@ -1953,7 +2020,6 @@
 			"searchPlaceholder": "Nom ou tag",
 			"tierFilterLabel": "Palier",
 			"allTiers": "Toutes",
-			"tagLine": "Tag {{tag}}",
 			"loading": "Chargement…",
 			"noMatch": "Aucune Organisation ne correspond.",
 			"tier": {
@@ -1963,8 +2029,6 @@
 			},
 			"detail": {
 				"back": "Organisations",
-				"createdOn": "Tag {{tag}} · Créée le {{date}}",
-				"createdByInvite": "Tag {{tag}} · Créée le {{date}} par invitation de {{name}}",
 				"trialDeletion": "Suppression prévue le {{date}} : Essai sans Opération ouverte depuis 180 jours.",
 				"notFound": "Organisation introuvable.",
 				"loadError": "Impossible de charger cette Organisation. Réessayez.",
@@ -1976,12 +2040,13 @@
 					"lastSession": "Dernière session"
 				},
 				"never": "jamais",
-				"operations": "Opérations possédées",
+				"operations": "Opérations",
 				"noOperations": "Aucune Opération",
 				"operationColumns": {
 					"name": "Opération",
 					"status": "Statut",
-					"members": "Membres"
+					"members": "Participants",
+					"lastActivity": "Activité"
 				},
 				"space": {
 					"title": "Espace utilisé",
@@ -2013,48 +2078,62 @@
 					"reopens": "Elle pourra de nouveau créer, ouvrir et inviter. Les Opérations clôturées le restent.",
 					"unblockError": "Impossible de débloquer l'Organisation.",
 					"blockedOn": "Bloquée le {{date}}."
+				},
+				"memberCount_one": "{{count}} membre",
+				"memberCount_other": "{{count}} membres",
+				"operationCount_one": "{{count}} Opération",
+				"operationCount_other": "{{count}} Opérations",
+				"summary": "{{members}}, {{operations}}. Dernière activité {{ago}}.",
+				"summaryNoActivity": "{{members}}, {{operations}}. Aucune activité.",
+				"info": {
+					"title": "Informations",
+					"tag": "Tag",
+					"createdAt": "Créée le",
+					"invitedBy": "Invitation de"
 				}
 			},
 			"adoption": {
-				"title": "Adoption par Organisation",
-				"subtitle": "triées par risque",
-				"seeAll": "Toutes les Organisations",
-				"loading": "Chargement…",
 				"empty": "Aucune Organisation pour l'instant.",
 				"never": "jamais",
 				"ago": "il y a {{age}}",
 				"columns": {
 					"organization": "Organisation",
-					"state": "État",
 					"tier": "Palier",
 					"members": "Membres",
 					"operations": "Opérations",
-					"freshAssets": "Moyens à jour",
 					"lastActivity": "Dernière activité",
-					"storage": "Espace"
-				},
-				"freshAssets": {
-					"none": "aucun",
-					"ratio": "{{fresh}} sur {{total}}"
+					"storage": "Espace",
+					"state": "État"
 				},
 				"health": {
-					"neverUsed": "Jamais utilisée depuis la création",
+					"neverUsed": "Jamais utilisée",
 					"incompleteStart": "Démarrage incomplet",
-					"mostlySilentAssets": "Moyens majoritairement muets",
-					"activeInProgress": "Active, Opération ouverte",
+					"mostlySilentAssets": "Moyens sans position",
+					"activeInProgress": "Opération ouverte",
 					"dormant": "En sommeil",
-					"activeDaily": "Active, usage quotidien",
-					"activeOccasional": "Active, usage ponctuel"
+					"activeDaily": "Utilisée ces 24 dernières heures",
+					"activeOccasional": "Utilisée ces 30 derniers jours"
 				},
 				"menu": {
 					"trigger": "Actions pour {{name}}",
 					"openFiche": "Ouvrir la fiche"
+				},
+				"memberCount_one": "{{count}} membre",
+				"memberCount_other": "{{count}} membres",
+				"healthRule": {
+					"neverUsed": "Créée il y a 14 jours ou plus, sans Opération.",
+					"incompleteStart": "Créée il y a moins de 14 jours, sans Opération.",
+					"mostlySilentAssets": "Une Opération ouverte, et moins de la moitié de ses Moyens ont envoyé une position ces 2 dernières minutes.",
+					"activeInProgress": "Au moins une Opération ouverte.",
+					"dormant": "Aucune Opération ouverte, et aucune activité depuis 30 jours ou plus.",
+					"activeDaily": "Aucune Opération ouverte, et une activité ces 24 dernières heures.",
+					"activeOccasional": "Aucune Opération ouverte, et une activité ces 30 derniers jours."
 				}
 			},
 			"directory": {
 				"sortLabel": "Trier par",
 				"sort": {
-					"risk": "Risque",
+					"risk": "À relancer d'abord",
 					"activity": "Activité",
 					"name": "Nom",
 					"storage": "Espace"
@@ -2077,10 +2156,13 @@
 			"agentBadge": "Agent",
 			"unverifiedBadge": "E-mail non vérifié",
 			"noOrganization": "Aucune",
+			"organizationCount_one": "{{count}} Organisation",
+			"organizationCount_other": "{{count}} Organisations",
+			"moreOrganizations_one": "et {{count}} autre",
+			"moreOrganizations_other": "et {{count}} autres",
 			"never": "jamais",
 			"columns": {
 				"name": "Nom",
-				"badges": "Statut",
 				"organizations": "Organisations",
 				"lastSession": "Dernière session"
 			},
@@ -2092,11 +2174,6 @@
 				"back": "Utilisateurs",
 				"notFound": "Utilisateur introuvable.",
 				"loadError": "Impossible de charger cette fiche. Réessayez.",
-				"verified": "E-mail vérifié",
-				"unverified": "E-mail non vérifié",
-				"createdOn": "Créé le {{date}}",
-				"lastSession": "Dernière session {{age}}",
-				"noSession": "Aucune session",
 				"organizations": "Organisations",
 				"noOrganizations": "Aucune Organisation",
 				"organizationColumns": {
@@ -2108,18 +2185,29 @@
 				"operationColumns": {
 					"name": "Opération",
 					"role": "Rôle",
-					"status": "Statut"
+					"status": "Statut",
+					"organization": "Organisation"
 				},
 				"devices": "Appareils",
 				"noDevices": "Aucun appareil enregistré.",
 				"deviceUnknownVersion": "Version inconnue",
 				"deviceLastSeen": "vu {{age}}",
-				"audited": "Ouvrir cette fiche est écrit au Registre d'instance."
+				"audited": "L'ouverture de cette fiche est notée au Registre d'instance.",
+				"dissolvedOrganization": "Organisation dissoute",
+				"account": {
+					"title": "Compte",
+					"email": "E-mail",
+					"verified": "Vérifié",
+					"unverified": "Non vérifié",
+					"createdAt": "Créé le",
+					"lastSession": "Dernière session"
+				}
 			}
 		},
 		"feedback": {
 			"navLink": "Retours",
 			"filterStatus": "Statut",
+			"toSortCount": "{{count}} à trier",
 			"loading": "Chargement…",
 			"empty": "Aucun retour.",
 			"kind": {
@@ -2271,9 +2359,8 @@
 				"1y": "1 an"
 			},
 			"loading": "Chargement…",
-			"notConfigured": "Collecte non configurée. Renseignez NAVIS_NODE_EXPORTER_URL pour suivre la machine qui porte Faufil.",
+			"notConfigured": "Collecte non configurée. Renseignez FAUFIL_NODE_EXPORTER_URL pour suivre la machine qui porte Faufil.",
 			"noData": "Aucun point collecté sur cette période.",
-			"usedOfTotal": "{{used}} Go sur {{total}}",
 			"axis": {
 				"mbps": "{{value}} Mo/s",
 				"gb": "{{value}} Go"
@@ -2294,6 +2381,7 @@
 					"share": "Part de Faufil dans la machine : mémoire {{mem}}, CPU {{cpu}}",
 					"shareUnknown": "Part de Faufil dans la machine : inconnue (la machine n'est pas mesurée)"
 				},
+				"peak": "pic {{value}}",
 				"dbConnectionsOf": "{{open}} sur {{max}}",
 				"figures": {
 					"requests": "Requêtes par minute",
@@ -2306,22 +2394,17 @@
 				}
 			},
 			"disk": {
-				"title": "Disque",
-				"none": "Aucun point de montage suivi n'est visible dans node-exporter."
+				"title": "Disque"
 			},
 			"memory": {
 				"title": "Mémoire"
 			},
 			"cpu": {
-				"title": "CPU",
-				"cores_one": "{{used}} cœur sur {{total}}",
-				"cores_other": "{{used}} cœurs sur {{total}}"
+				"title": "Processeur"
 			},
 			"network": {
 				"title": "Réseau",
-				"rates": "↑ {{up}} Mo/s · ↓ {{down}} Mo/s",
-				"capacityUndeclared": "Débit de la ligne non déclaré (NAVIS_NETWORK_CAPACITY_MBPS).",
-				"capacityShare": "Part de la ligne : ↑ {{up}} · ↓ {{down}}"
+				"capacityUndeclared": "Débit de la ligne non déclaré (FAUFIL_NETWORK_CAPACITY_MBPS)."
 			},
 			"machine": "Machine",
 			"summary": {
@@ -2333,8 +2416,26 @@
 					"memory": "Mémoire utilisée à {{percent}} %.",
 					"cpu": "Processeur occupé à {{percent}} %.",
 					"network": "Ligne réseau occupée à {{percent}} %."
-				}
-			}
+				},
+				"basis": {
+					"mean": "Moyenne des 10 dernières minutes.",
+					"last": "Dernière mesure."
+				},
+				"staleSince": "Aucune mesure depuis {{time}}.",
+				"staleNever": "Aucune mesure reçue."
+			},
+			"now": {
+				"title": "Maintenant",
+				"measuredAt": "mesuré à {{time}}",
+				"peak": "Pic sur {{period}} : {{value}}, à {{time}}",
+				"coresOf_one": "cœur sur {{total}}",
+				"coresOf_other": "cœurs sur {{total}}",
+				"coresValue_one": "{{value}} cœur",
+				"coresValue_other": "{{value}} cœurs",
+				"of": "sur {{total}}"
+			},
+			"evolution": "Évolution",
+			"curvePeak": "pic {{value}}"
 		},
 		"dataPurge": {
 			"title": "Purger l'historique de position",
@@ -2386,7 +2487,6 @@
 				"copyLink": "Copier le lien",
 				"revoke": "Révoquer"
 			},
-			"organizationLine": "Organisation : {{name}}",
 			"linkCopied": "Lien copié",
 			"revokeConfirmTitle": "Révoquer cette invitation ?",
 			"revokeConfirmDescription": "Le lien devient inutilisable tout de suite et ne peut pas être réactivé. Pour inviter à nouveau, créez une autre invitation.",
@@ -2403,7 +2503,9 @@
 				"sendEmailLabel": "Envoyer le lien par e-mail",
 				"submit": "Créer l'invitation"
 			},
-			"errorNotFound": "Cette invitation n'existe plus."
+			"errorNotFound": "Cette invitation n'existe plus.",
+			"resend": "Renvoyer",
+			"resendLabel": "Renvoyer l'invitation à {{email}}"
 		},
 		"secretOnce": {
 			"title": "Clé montrée une seule fois",
@@ -2529,6 +2631,8 @@
 			"unknownAuthor": "Auteur inconnu.",
 			"unknownAsset": "Moyen inconnu.",
 			"badSignature": "Signature invalide.",
+			"unknownStatus": "Statut inconnu dans cette Opération.",
+			"readOnlyRole": "Un Observateur ne change pas le statut d'un Moyen.",
 			"notAssigned": "La personne n'était pas sur ce Moyen à cette heure.",
 			"future": "L'heure du SMS est dans le futur.",
 			"paused": "Moyen en pause : seul le SOS passe.",
@@ -2681,7 +2785,6 @@
 			"beforePause": "Dernière avant la pause",
 			"crew": "Équipage",
 			"aboardSince": "À bord depuis {{time}}",
-			"nobodyAboard": "Personne à bord",
 			"battery": "Batterie",
 			"percent": "{{percent}} %",
 			"lastMessage": "Dernier message",
@@ -3214,7 +3317,7 @@
 				"minimapPerimeter": "Cadre noir : Périmètre de l'Opération",
 				"source": {
 					"dropTitle": "Déposez un fichier ici, ou cliquez pour en choisir un",
-					"dropFormats": "GeoJSON, KML, GeoPackage, shapefile zippé, image PNG ou JPG",
+					"dropFormats": "GeoJSON, KML, GPX, GeoPackage, shapefile zippé, image PNG ou JPG",
 					"or": "ou",
 					"addressLabel": "Adresse d'une source",
 					"formatLabel": "Format",
@@ -3224,6 +3327,7 @@
 						"overpass": "Overpass",
 						"arcgis": "ArcGIS FeatureServer",
 						"vrt": "VRT",
+						"gpx": "GPX",
 						"geopackage": "GeoPackage",
 						"archive": "Zip (shapefile ou GeoPackage)"
 					},
@@ -3276,7 +3380,11 @@
 					"color": "Couleur",
 					"poiTitle": "Des POI et des Zones",
 					"poiBody": "Des points où l'on peut envoyer un Moyen, visibles sur l'App Terrain. Ils forment un lot d'import, que l'on peut masquer ou archiver.",
-					"poiUnavailable": "Réservé aux fichiers GeoJSON ou KML de moins de 2 000 objets.",
+					"poiRefusal": {
+						"too-many": "2 000 objets au plus, cette source en a {{total}}.",
+						"lines-only": "Cette source ne contient que des lignes.",
+						"pmtiles": "Un fichier PMTiles ne s'ajoute qu'en calque."
+					},
 					"visibleForAll": "Le calque sera allumé pour tout le monde. Vous pourrez changer ce réglage ensuite."
 				},
 				"errors": {
@@ -3814,15 +3922,38 @@
 				"tableCopied": "Tableau copié",
 				"tableCopyMinutes": "De ↓ vers → (minutes)",
 				"tableCopyMeters": "De ↓ vers → (mètres)",
-				"tableClose": "Revenir au panneau"
+				"tableClose": "Revenir au panneau",
+				"tabAccess": "Zone d’accès",
+				"areaMinutes": "{{minutes}} min",
+				"areaCount_one": "{{count}} moyen",
+				"areaCount_other": "{{count}} moyens",
+				"areaProgress": "{{done}} sur {{total}}",
+				"checkAll": "Tout cocher",
+				"uncheckAll": "Tout décocher",
+				"areaUnavailable": "Indisponible",
+				"areaVehicle": "Véhicule",
+				"areaLimit": "30 moyens au plus",
+				"areaFollow": "Suivre les moyens",
+				"fromHere": "Mesurer depuis ici",
+				"nearestHere": "Voir qui est le plus proche",
+				"showAccess": "Voir la zone d’accès",
+				"phone": {
+					"nextLeg": "+ {{distance}}",
+					"addPoint": "Ajouter ce point",
+					"addNamed": "Ajouter {{name}}",
+					"aimHere": "Viser ici",
+					"aimNamed": "Viser {{name}}",
+					"copyTable": "Copier le tableau",
+					"copied": "Copié",
+					"nearestOfEach": "Le plus proche de chacun",
+					"empty": "Placer le viseur sur un lieu, puis l'ajouter.",
+					"close": "Fermer la mesure"
+				}
 			},
 			"createAssetHere": "Créer un moyen ici",
 			"createPoiHere": "Créer un POI ici",
-			"trailWindow": "Fenêtre de la trainée",
 			"showTrail": "Voir la trainée",
 			"hideTrail": "Masquer la trainée",
-			"settings": "Réglages carte",
-			"basemap": "Fond de carte",
 			"basemapStreets": "Rues",
 			"basemapPositron": "Sobre",
 			"basemapDark": "Nuit",
@@ -3839,35 +3970,61 @@
 			},
 			"terrain": {
 				"toggle": "3D",
-				"exaggeration": "Exagération du relief",
 				"dragBlocked": "Déplacement impossible en 3D",
 				"switchTo2d": "Passer en 2D",
-				"switchTo2dToAdd": "Passer en 2D pour ajouter ici"
+				"switchTo2dToAdd": "Passer en 2D pour ajouter ici",
+				"view": "Vue 3D",
+				"rotateLeft": "Tourner la carte à gauche",
+				"rotateRight": "Tourner la carte à droite",
+				"adjustRelief": "Régler le relief",
+				"relief": "Relief",
+				"unavailable": "Relief indisponible"
 			},
-			"showAssetLabels": "Afficher les noms des Moyens",
-			"showPoiLabels": "Afficher les noms des POI",
-			"positionEstimate": "Afficher la position estimée",
-			"positionEstimateHelp": {
-				"title": "Position estimée",
-				"body": "Montre où un moyen sans position récente se trouve peut-être."
-			},
-			"dispersedCrew": "Équipage dispersé",
-			"dispersedCrewHelp": {
-				"title": "Équipage dispersé",
-				"body": "Forme : la place de chaque personne quand l'équipage s'est séparé. Point : le centre seul."
+			"display": {
+				"title": "Affichage de la carte",
+				"close": "Fermer",
+				"reset": "Rétablir",
+				"basemap": "Fond de carte",
+				"basemapIgnPlan": "Plan IGN",
+				"basemapIgnOrtho": "Ortho IGN",
+				"onMap": "Sur la carte",
+				"assetLabels": "Noms des Moyens",
+				"poiLabels": "Noms des POI",
+				"positionEstimate": "Position estimée",
+				"positionEstimateHelp": {
+					"title": "Position estimée",
+					"body": "Où peut être un Moyen sans position récente."
+				},
+				"dispersedCrew": "Équipage dispersé",
+				"dispersedCrewHelp": {
+					"title": "Équipage dispersé",
+					"body": "Quand les personnes d'un Moyen sont éloignées : une forme qui les relie, ou un seul point."
+				},
+				"trail": "Trainée",
+				"trailHelp": {
+					"title": "Trainée",
+					"body": "Affichée pour les Moyens sélectionnés, survolés ou en route."
+				},
+				"trailWindow": "Durée",
+				"trailWindowGroup": "Durée de la trainée",
+				"trailSmoothing": "Lissage",
+				"trailSmoothingGroup": "Lissage de la trainée",
+				"trailSmoothingHelp": {
+					"title": "Lissage",
+					"body": "Garde un seul point par intervalle."
+				},
+				"smoothing30s": "30 s",
+				"smoothing1m": "1 min",
+				"smoothing5m": "5 min",
+				"smoothing10m": "10 min",
+				"smoothing30m": "30 min"
 			},
 			"dispersedCrewShape": "Forme",
 			"dispersedCrewPoint": "Point",
 			"dispersedAssetLabel": "{{name}} · dispersé",
 			"crewPlaceSeen": "Vu il y a {{age}}",
 			"positionEstimateLabel": "Estimé, vu il y a {{age}}",
-			"trailSmoothing": "Lissage",
 			"trailSmoothingNone": "Aucun",
-			"trailSmoothing30s": "30s",
-			"trailSmoothing1m": "1m",
-			"trailSmoothing5m": "5m",
-			"trailSmoothing10m": "10m",
-			"trailSmoothing30m": "30m",
 			"markerGroupLabel_one": "{{count}} élément groupé, cliquer pour zoomer",
 			"markerGroupLabel_other": "{{count}} éléments groupés, cliquer pour zoomer",
 			"markerGroupAlarm": "Contient un moyen en alerte",
@@ -3911,6 +4068,7 @@
 			"empty": "Aucun message dans ce fil.",
 			"emptyThreads": "Aucun fil pour l'instant.",
 			"composerPlaceholder": "Message à {{name}}…",
+			"noUserNotice": "Personne ne lira ce message dans l’app.",
 			"send": "Envoyer",
 			"sendToAll": "À tous",
 			"sendToAllLabel": "Envoyer à tous",
@@ -3929,7 +4087,22 @@
 				"deleted": "supprimé",
 				"show": "Voir {{name}} sur la carte"
 			},
+			"place": {
+				"attach": "Joindre un lieu",
+				"search": "Nom ou coordonnées",
+				"clear": "Effacer",
+				"pois": "Points d'intérêt",
+				"assets": "Moyens",
+				"coordinates": "Coordonnées",
+				"distance": "à {{distance}}",
+				"noPosition": "sans position",
+				"none": "Aucun lieu trouvé",
+				"pickOnMap": "Choisir sur la carte",
+				"clickMap": "Cliquez sur la carte",
+				"remove": "Retirer {{name}}"
+			},
 			"mentionShow": "Voir {{name}} sur la carte",
+			"mentionList": "Mentionner un moyen",
 			"cancelReply": "Retirer la citation",
 			"readOnly": "Lecture seule",
 			"writtenAt": "Écrit à {{time}}",
@@ -3943,6 +4116,7 @@
 			"othersCount_other": "{{count}} autres",
 			"unknownMoyen": "Moyen inconnu",
 			"you": "Vous",
+			"nameRemoved": "Nom retiré",
 			"unreadFilter": "Non lus",
 			"yesterday": "Hier",
 			"newMessagesSeparator": "Nouveaux messages",
@@ -4177,20 +4351,15 @@
 			"deleteFootnoteArchiveLink": "Pour simplement ne plus voir ces objets, préférez archiver le lot.",
 			"deleteConfirm": "Supprimer {{count}} objets",
 			"wizard": {
-				"title": "Importer un fichier",
-				"dropTitle": "Déposez un fichier GeoJSON ou KML",
-				"dropSubtitle": "Ou cliquez pour parcourir vos fichiers.",
-				"errorGeneric": "Ce fichier n'a pas pu être lu.",
-				"errorNoUsableFeature": "Ce fichier ne contient aucun point ni polygone exploitable.",
-				"errorTooLarge": "{{count}} objets détectés, au-delà des {{max}} objets autorisés par import.",
+				"title": "Importer des POI et des Zones",
 				"previewHint": "Rien n'est encore créé. Vérifiez que les décomptes correspondent à ce que vous attendez.",
 				"previewPoints": "→ Points d'intérêt",
 				"previewPolygons": "→ Zones",
-				"previewIgnored": "ignorées, pas encore prises en charge",
+				"previewIgnored": "lignes, ignorées",
 				"lotNameHelp": "C'est ce nom qui apparaît dans le contrôle Calques, pour vous et pour les autres coordinateurs.",
 				"attributeMapping": "Correspondance attribut → Type de POI",
 				"attributeNone": "Aucune correspondance",
-				"attributeNoneHelp": "Chaque point importé prendra le Type « {{type}} ».",
+				"allPointsType": "Type de tous les points",
 				"attributeMappingHelp": "Un Type manquant se crée ici depuis la liste, comme dans Paramètres › Types de POI. Une valeur sans correspondance prend le premier Type.",
 				"objectCount_one": "{{count}} objet",
 				"objectCount_other": "{{count}} objets",
@@ -4535,11 +4704,11 @@
 				"soloNoMovementMinutes": "Immobile depuis",
 				"batteryLowThresholdPercent": "Signaler une batterie sous",
 				"teamSms": "Numéro pour les SMS de l'équipe",
-				"teamSmsDescription": "Sans internet, l'App Terrain prépare un SMS vers ce numéro.",
+				"teamSmsDescription": "L'App Terrain n'envoie pas encore de SMS. Vous pouvez couper ce réglage.",
 				"teamSmsNumber": "Numéro",
 				"teamSmsName": "Nom affiché",
 				"teammateSms": "SMS entre équipiers",
-				"teammateSmsDescription": "Sans internet, les équipiers s'écrivent avec leur forfait.",
+				"teammateSmsDescription": "L'App Terrain n'envoie pas encore de SMS. Vous pouvez couper ce réglage.",
 				"unit": {
 					"minutes": "min",
 					"percent": "%"
@@ -4659,6 +4828,7 @@
 			}
 		},
 		"moyenLine": {
+			"noPosition": "Sans position",
 			"lastSeen": "Vu il y a {{age}}",
 			"lastContact": "Dernier contact il y a {{age}}",
 			"enRoute": "En route vers {{name}}",
@@ -4667,6 +4837,7 @@
 			"onSite": "Sur place : {{name}}",
 			"onSiteSince": "Sur place : {{name}}, depuis {{age}}",
 			"lowestBattery": "Batterie la plus basse de l'équipage : {{percent}} %",
+			"noUser": "Sans utilisateur",
 			"alarm": {
 				"sos": "SOS · {{age}}",
 				"check_in_missed": "Check-in manqué · {{age}}",
@@ -4797,6 +4968,84 @@
 		"error": "L'envoi a échoué. Réessayez."
 	},
 	"field": {
+		"beacon": {
+			"sectionTitle": "Sans internet",
+			"linkRow": "Relier une balise",
+			"linkRowSubtitle": "En Bluetooth",
+			"rowLinked": "Balise reliée, batterie {{battery}} %",
+			"rowLinkedNoBattery": "Balise reliée",
+			"rowDisconnected": "Déconnectée depuis {{time}}",
+			"rowToConfigure": "Balise à configurer",
+			"rowTooOld": "Balise à mettre à jour",
+			"lostTitle": "Balise déconnectée",
+			"lostBody": "Depuis {{age}}",
+			"back": "Retour",
+			"chooseTitle": "Relier une balise",
+			"searching": "Recherche en cours",
+			"searchAgain": "Chercher à nouveau",
+			"kindMeshcore": "MeshCore, code 123456",
+			"kindOther": "Meshtastic",
+			"link": "Relier",
+			"linkLabel": "Relier {{name}}",
+			"noneFound": "Aucune balise trouvée. Allumez-la et approchez-la du téléphone.",
+			"prepare": "Préparer une balise",
+			"otherFirmware": "Cette balise n’a pas MeshCore. Installez MeshCore pour la relier.",
+			"install": "Voir comment installer MeshCore",
+			"bluetoothOff": "Le Bluetooth est coupé.",
+			"turnOnBluetooth": "Activer le Bluetooth",
+			"denied": "Faufil n’a pas accès au Bluetooth.",
+			"locationMissing": "Faufil a besoin de la position pour chercher les balises.",
+			"openSettings": "Ouvrir les réglages",
+			"unsupported": "Ce téléphone n’a pas de Bluetooth.",
+			"linkFailed": "La balise ne répond pas. Vérifiez son code, puis réessayez.",
+			"configureTitle": "Configurer cette balise ?",
+			"forOperation": "MeshCore, pour {{operation}}",
+			"change": {
+				"frequency": "Fréquence",
+				"relay": "Relais des autres balises",
+				"region": "Région MeshCore",
+				"channel": "Canal ajouté",
+				"publicPosition": "Position visible par tous"
+			},
+			"mhz": "{{value}} MHz",
+			"yes": "Oui",
+			"no": "Non",
+			"none": "Aucun",
+			"otherOperation": "Une autre Opération",
+			"leavesPublic": "Elle quittera son réseau public.",
+			"configure": "Configurer",
+			"cancel": "Annuler",
+			"failed": "Ça n’a pas marché. Réessayez.",
+			"mineTitle": "Ma balise",
+			"linkedBluetooth": "Reliée en Bluetooth",
+			"disconnectedSince": "Déconnectée depuis {{time}}",
+			"badge": {
+				"ready": "Prête",
+				"toConfigure": "À configurer",
+				"update": "À mettre à jour",
+				"disconnected": "Déconnectée"
+			},
+			"row": {
+				"type": "Type",
+				"battery": "Batterie",
+				"channel": "Canal",
+				"frequency": "Fréquence",
+				"program": "Programme",
+				"lastCheck": "Dernière vérification",
+				"batteryAt": "Batterie à {{time}}"
+			},
+			"percent": "{{value}} %",
+			"tooOldHint": "Trop ancien pour Faufil",
+			"reachHint": "Allumez la balise et approchez-la du téléphone.",
+			"howToUpdate": "Voir comment la mettre à jour",
+			"checkAgain": "Vérifier à nouveau",
+			"remove": "Retirer cette balise",
+			"removeTitle": "Retirer cette balise ?",
+			"removeBody": "Sans ses anciens réglages, elle garde le canal de l’Opération.",
+			"removeRestore": "Retirer et remettre ses réglages",
+			"removeOnly": "Retirer seulement",
+			"notInRange": "La balise n’est pas à portée : ses réglages n’ont pas été remis."
+		},
 		"refresh": "Rafraîchir",
 		"mapSearch": {
 			"open": "Rechercher",
@@ -5254,7 +5503,8 @@
 			"myTeam": "Votre équipe",
 			"nobodyElse": "Personne d’autre sur le terrain.",
 			"noPosition": "Sans position",
-			"showOnMap": "Voir sur la carte"
+			"showOnMap": "Voir sur la carte",
+			"noUser": "Sans utilisateur"
 		},
 		"messages": {
 			"empty": {
@@ -5312,15 +5562,25 @@
 			"receivedAt": "Reçu à {{time}}",
 			"receivedOn": "Reçu le {{date}} à {{time}}",
 			"deletedAuthor": "Compte supprimé",
+			"nameRemoved": "Nom retiré",
 			"dismissFailed": "Ignorer ce message refusé",
 			"pausedPositionNotice": "En Pause, ce message partira sans position.",
+			"mention": { "list": "Mentionner un moyen" },
 			"place": {
 				"myPosition": "Ma position",
 				"distance": "à {{distance}}",
 				"authorAt": "Position de l’auteur à {{time}}",
 				"paused": "en Pause",
 				"noPosition": "Position inconnue",
-				"backToMessages": "Retour aux Messages"
+				"backToMessages": "Retour aux Messages",
+				"attach": "Joindre un lieu",
+				"searchPlaceholder": "Nom ou coordonnées",
+				"chooseOnMap": "Choisir sur la carte",
+				"pois": "Points d’intérêt",
+				"assets": "Moyens",
+				"seenAt": "vu à {{time}}",
+				"attachPoint": "Joindre ce point",
+				"remove": "Retirer {{name}}"
 			},
 			"attachment": {
 				"photos_one": "Photo",
@@ -5340,7 +5600,7 @@
 				"close": "Fermer"
 			},
 			"files": {
-				"attach": "Joindre une photo ou un PDF",
+				"attach": "Joindre une photo, un PDF ou un lieu",
 				"takePhoto": "Prendre une photo",
 				"choosePhoto": "Choisir une photo",
 				"choosePdf": "Choisir un PDF",
@@ -5370,6 +5630,30 @@
 			}
 		},
 		"notifications": {
+			"actions": {
+				"acknowledge": "Prendre en charge",
+				"map": "Carte",
+				"reply": "Répondre",
+				"accept": "Accepter",
+				"route": "Itinéraire",
+				"arrived": "Je suis arrivé",
+				"open": "Ouvrir",
+				"send": "Envoyer",
+				"replyPlaceholder": "Votre réponse",
+				"otherOperation": "Cette notification concerne une autre Opération.",
+				"goToOperation": "Ouvrir cette Opération"
+			},
+			"answer": {
+				"replySent": "Réponse envoyée",
+				"accepted": "Destination acceptée",
+				"queued": "Partira au retour du réseau",
+				"signedOut": "Non envoyé. Ouvrez Faufil pour vous reconnecter.",
+				"notSent": "Non envoyé. Ouvrez Faufil pour réessayer.",
+				"cannotReply": "Vous ne pouvez pas répondre dans ce fil.",
+				"destinationChanged": "Cette destination a changé entre-temps.",
+				"alertTaken": "Cette Alerte était déjà prise en charge.",
+				"alertChanged": "Cette Alerte a changé entre-temps."
+			},
 			"arrivalTitle": "Arrivée : {{poiName}}",
 			"urgentMessageTitle": "Urgent · {{author}}",
 			"mission": {
@@ -5423,6 +5707,10 @@
 				"urgentMessage": {
 					"title": "Urgent : nouveau message",
 					"body": "Vous avez reçu un message urgent."
+				},
+				"operationOpened": {
+					"title": "Opération ouverte",
+					"body": "Ouvrez Faufil pour envoyer votre position."
 				},
 				"sosLifted": {
 					"title": "SOS levé",
@@ -5633,7 +5921,8 @@
 			"pushStateLabel": "État",
 			"pushStateNoProvider": "Aucun canal disponible sur cet appareil",
 			"pushStateNotAnnounced": "Canal disponible mais non proposé par le serveur",
-			"pushStateAwaitingPermission": "En attente d’autorisation",
+			"pushStateRegistering": "Inscription en cours",
+			"pushStateRetrying": "Inscription impossible, nouvel essai automatique : {{message}}",
 			"pushStateRegistered": "{{channel}} · {{address}}",
 			"pushStateError": "Erreur : {{message}}"
 		},
@@ -5653,28 +5942,28 @@
 		},
 		"sos": {
 			"button": "SOS",
-			"sentButton": "Envoyé",
+			"sentButton": "Reçu",
 			"queuedButton": "En attente",
-			"sentOpenLabel": "SOS envoyé, ouvrir",
+			"sentOpenLabel": "SOS reçu, ouvrir",
 			"queuedOpenLabel": "SOS en attente de réseau, ouvrir",
 			"buttonLabel": "Envoyer un SOS",
 			"buttonHint": "Maintenir appuyé 3 secondes pour envoyer un SOS",
 			"queuedTitle": "SOS en attente de réseau",
 			"queuedBody": "Il partira dès que le réseau revient. Votre position est de nouveau suivie.",
-			"sentTitle": "SOS envoyé",
-			"sentBody": "La coordination est prévenue.",
+			"sentTitle": "SOS reçu",
+			"sentBody": "La coordination est prévenue",
 			"acknowledgedTitle": "SOS pris en charge",
-			"acknowledgedBody": "Quelqu’un s’en occupe.",
+			"acknowledgedBody": "Quelqu’un s’en occupe",
 			"refusedTitle": "SOS non envoyé",
 			"refusedBody": "Le serveur l’a refusé. Prévenez la coordination autrement.",
 			"dismiss": "Fermer",
 			"lift": "Lever le SOS",
 			"liftConfirmTitle": "Lever le SOS ?",
-			"liftConfirmBody": "L’alerte sera fermée pour tout le monde.",
+			"liftConfirmBody": "L’alerte sera fermée pour tout le monde",
 			"liftConfirm": "Oui, lever",
 			"liftCancel": "Annuler",
 			"liftFailed": "Impossible de lever le SOS pour l’instant. Réessayez quand le réseau revient.",
-			"unconfirmed": "Dernier état reçu du serveur.",
+			"unconfirmed": "Dernier état reçu du serveur",
 			"holdTitle": "Maintenez appuyé",
 			"holdRemaining": "encore {{seconds}} s pour envoyer le SOS",
 			"holdUnit": "s",
@@ -5683,7 +5972,86 @@
 			"shortTitle": "Maintenez 3 s pour envoyer",
 			"shortBody": "SOS non envoyé",
 			"sendingTitle": "Envoi du SOS…",
-			"sendingBody": "Gardez l’application ouverte."
+			"sendingBody": "Gardez l’application ouverte.",
+			"blockedButton": "Non parti",
+			"blockedOpenLabel": "SOS non parti, ouvrir",
+			"pendingTitle": "SOS pas encore reçu",
+			"pendingAttempt": "{{sending}}, essai {{attempt}}",
+			"blockedTitle": "SOS non parti",
+			"blockedBody": "Il partira dès que le réseau revient",
+			"receivedAtTitle": "SOS reçu à {{time}}",
+			"acknowledgedByBody": "{{name}} s’en occupe",
+			"rowInternet": "Internet",
+			"rowReceived": "Reçu par internet"
+		},
+		"receivedRecords": {
+			"unknownTeammate": "Équipier inconnu",
+			"sosTitle": "SOS · {{name}}",
+			"sosBody": {
+				"sms": "Reçu par SMS. Pas encore transmis à la Coordination.",
+				"beacon": "Reçu par la balise. Pas encore transmis à la Coordination."
+			},
+			"receivedBy": {
+				"sms": "Reçu par SMS",
+				"beacon": "Reçu par la balise"
+			},
+			"unverified": "Non vérifié"
+		},
+		"sends": {
+			"title": "Envois",
+			"channels": "Moyens d’envoi",
+			"recent": "Envois récents",
+			"none": "Rien d’envoyé depuis 24 h",
+			"internet": "Internet",
+			"via": {
+				"wifi": "Wi-Fi",
+				"cellular": "Données mobiles",
+				"offline": "Pas de réseau",
+				"sms": "SMS",
+				"beacon": "Balise",
+				"satellite": "Satellite"
+			},
+			"sending": {
+				"wifi": "Envoi en Wi-Fi",
+				"cellular": "Envoi en données",
+				"offline": "Envoi…",
+				"sms": "SMS à vérifier",
+				"beacon": "Envoi par la balise",
+				"satellite": "Envoi par satellite"
+			},
+			"received": "Reçu",
+			"waiting_one": "{{count}} envoi en attente",
+			"waiting_other": "{{count}} envois en attente",
+			"openLabel": "{{state}}. Ouvrir les envois",
+			"rowSending": "Pas encore reçu",
+			"rowWaiting": "Attend internet",
+			"rowFailed": "Refusé par le serveur",
+			"rowWaitingServer": "Attend le serveur",
+			"rowReceivedBy": {
+				"wifi": "Reçu en Wi-Fi à {{time}}",
+				"cellular": "Reçu en données mobiles à {{time}}",
+				"offline": "Reçu à {{time}}",
+				"sms": "Reçu par SMS à {{time}}",
+				"beacon": "Reçu par la balise à {{time}}",
+				"satellite": "Reçu par satellite à {{time}}"
+			},
+			"serverDown": "Serveur injoignable",
+			"quoted": "« {{text}} »",
+			"kind": {
+				"poi-create": "Point",
+				"asset-set-status": "Statut",
+				"poi-mark-arrived": "Arrivée",
+				"poi-acknowledge": "Dépêche vue",
+				"poi-unassign": "Dépêche quittée",
+				"poi-self-assign": "Dépêche prise",
+				"message-send": "Message",
+				"sos-raise": "SOS",
+				"solo-check-in": "Check-in",
+				"solo-end": "Fin de la Sortie en solo",
+				"solo-extend": "Sortie en solo prolongée",
+				"tour-advance": "Tournée",
+				"records-deposit": "Fiches d’équipiers"
+			}
 		},
 		"alerts": {
 			"loadFailed": "Impossible de charger les alertes pour l’instant.",

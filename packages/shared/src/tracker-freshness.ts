@@ -34,7 +34,7 @@ export function freshnessTier(
 // rather than reading as "never seen" — the two only look the same once a Tracker has
 // been silent for the *whole* lookback window, far past what "muet" already means.
 // A device below this battery percentage reads as "batterie faible". Configurable via
-// NAVIS_TRACKER_LOW_BATTERY_PERCENT, same posture as the freshness thresholds.
+// FAUFIL_TRACKER_LOW_BATTERY_PERCENT, same posture as the freshness thresholds.
 
 export interface TrackerFreshnessConfig {
 	warningSeconds: number

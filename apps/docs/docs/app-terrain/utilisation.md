@@ -51,7 +51,8 @@ vos destinations.
 
 :::reperes[Où sont les boutons]
 
-- **En haut** Le nom de l'opération à gauche, le **SOS** à droite.
+- **En haut** Le nom de l'opération à gauche, avec l'icône du moyen d'envoi utilisé, le **SOS** à
+  droite.
 - **En dessous, à gauche** **Affichage de la carte**, puis la **loupe**, qui ouvre la recherche
   (un lieu, un moyen, un POI).
 - **En bas** **Ajouter un POI**, **Partir en solo** et **Centrer sur ma position**.
@@ -113,6 +114,24 @@ chacun avec sa photo.
 Sur la carte, **Liaison perdue** (**Réessayer**) rejoint le bandeau d'état du bas, en tête : en
 haut, il cacherait le SOS. Sur les autres onglets, il reste en haut de l'écran.
 
+### Voir par où part un envoi {#voir-par-où-part-un-envoi}
+
+Le nom de l'opération, en haut de la carte, montre chaque envoi à sa place : un point, un
+message, un statut, une arrivée. Une position ne s'y affiche pas.
+
+- **Au repos**, l'icône à côté du nom donne le moyen utilisé : Wi-Fi en bleu, données mobiles en
+  vert canard, une icône barrée sans réseau.
+- **Pendant l'envoi**, le nom laisse place à **« Envoi en Wi-Fi »** ou **« Envoi en données »**.
+- **Reçu**, en vert pendant 2 secondes, veut dire que le serveur a confirmé l'envoi, jamais
+  seulement qu'il est parti.
+- **« 3 envois en attente »**, en orange, veut dire que rien ne peut partir. Ils partent dès que
+  le réseau revient. Avec l'icône Wi-Fi ou données, le réseau est là mais le serveur ne répond
+  pas : **Envois** dit alors **Serveur injoignable**.
+- **Pendant un SOS**, le nom reste affiché. Le panneau du SOS dit où il en est.
+
+Touchez le nom pour ouvrir **Envois** : les moyens d'envoi, puis chaque envoi en cours, en attente
+ou reçu dans les dernières 24 heures, avec son heure et son état.
+
 ### Aller plus loin {#aller-plus-loin}
 
 - [SOS](/securite/sos) et [Partir en solo](/securite/partir-en-solo)
@@ -146,7 +165,9 @@ En **Indisponible**, le statut passe en orange, avec **Reprendre**.
 **Sur le terrain** liste les autres moyens de votre organisation : d'abord **Votre équipe**, puis
 chaque équipe sous son nom, puis **Sans équipe**. Chaque ligne donne le statut et l'équipage.
 Touchez une ligne pour voir le moyen sur la carte. Un moyen sans position affiche **Sans
-position**.
+position**. Un moyen où personne n'est affecté affiche **Sans utilisateur** à la place de
+l'équipage, dans la liste comme dans sa fiche sur la carte. Personne n'y reçoit les messages
+dans l'app.
 
 ## Messages
 
@@ -163,6 +184,40 @@ réseau revient.
 Un message envoyé au moins 2 minutes après avoir été écrit, faute de réseau, garde son heure
 d'écriture. Sous la bulle : **« 17:31 · Écrit à 14:02 »**. Touchez l'heure pour voir l'heure
 d'écriture et l'heure de réception.
+
+### Joindre un lieu {#joindre-un-lieu}
+
+1. **Touchez le trombone, puis Joindre un lieu.**
+2. **Choisissez le lieu :**
+   - **Ma position** : votre dernière position connue, sans nouveau relevé. Grisée pendant une
+     Pause ou sans position.
+   - **Choisir sur la carte** : déplacez la carte sous le viseur, puis touchez **Joindre ce
+     point**. Le SOS reste accessible.
+   - Un point d'intérêt ou un moyen de votre organisation, du plus proche au plus loin. Un moyen
+     en Pause ou sans position est grisé.
+   - Un nom ou des coordonnées tapés dans la recherche.
+3. **Touchez Envoyer.** Le texte est facultatif et des photos peuvent accompagner le lieu.
+
+Un message porte un seul lieu. La croix le retire. Les lecteurs du fil voient le lieu tel qu'il
+était à l'envoi : joindre un moyen leur montre sa position de ce moment.
+
+Sans réseau, la liste vient des données gardées sur le téléphone, et le message attend avec son
+lieu, même si l'app est fermée entre-temps.
+
+### Mentionner un moyen {#mentionner-un-moyen}
+
+1. **Tapez `@` en début de mot.** La liste des moyens s'ouvre au-dessus du champ, avec l'équipe de
+   chacun.
+2. **Continuez avec le début d'un mot du nom** : `@pat` propose « Patrouille col des Caux » et
+   « Patrouille Romeyer ». Les accents et les majuscules ne comptent pas.
+3. **Touchez le moyen.** Son nom apparaît en couleur dans le champ.
+
+Les lecteurs du fil touchent le nom pour voir le moyen sur la carte. Modifier le nom dans le champ
+en fait un texte ordinaire.
+
+Le moyen mentionné n'est pas prévenu et ne voit pas le message s'il n'est pas dans le fil. Une
+mention ne contient pas de position : un moyen en Pause peut être mentionné. Sans réseau, la liste
+vient des données gardées sur le téléphone et le message part plus tard avec ses mentions.
 
 ## Plus
 
@@ -182,7 +237,7 @@ d'écriture et l'heure de réception.
   réglage du téléphone. Le choix reste après une déconnexion.
 - **Aide et maintenance** **Aide** ouvre cette documentation. **Diagnostic** donne la
   journalisation, l'export des journaux et les versions. **Signaler un problème** écrit à
-  l'équipe Faufil. Dans une Opération d'essai, **Signaler un usage abusif** écrit à
+  l'équipe qui gère le serveur. Dans une Opération d'essai, **Signaler un usage abusif** écrit à
   hello@faufil.org, voir [Opération d'essai](/app-terrain/suivi-position#opération-dessai).
   **Compte et données** permet de
   [télécharger ses données](#télécharger-mes-données), d'effacer les données locales ou de
@@ -241,5 +296,6 @@ local, la ligne n'apparaît pas : le téléphone n'a pas d'adresse web à ouvrir
 
 [Signaler un problème : le type Bug, le message, Joindre le journal de diagnostic et Envoyer](/img/captures/fr/terrain/envoyer-un-retour.webp)
 
-Ce retour va à **l'équipe Faufil**, qui édite le logiciel. Un message écrit dans un fil, lui, va
-à la coordination de votre opération.
+Ce retour va à l'équipe qui gère le serveur : **l'équipe Faufil** sur faufil.app, votre
+Gestionnaire d'instance sur une instance auto-hébergée. Un message écrit dans un fil, lui, va à la
+coordination de votre opération.

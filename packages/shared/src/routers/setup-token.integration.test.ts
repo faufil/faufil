@@ -49,9 +49,9 @@ describe('setup.createFirstAdmin and its token', () => {
 		expect(createFirstAccount).toHaveBeenCalledOnce()
 	})
 
-	it('takes NAVIS_SETUP_TOKEN when it is set, and only that', async () => {
+	it('takes FAUFIL_SETUP_TOKEN when it is set, and only that', async () => {
 		const generated = setupToken()
-		vi.stubEnv('NAVIS_SETUP_TOKEN', 'operator-chosen-token-123')
+		vi.stubEnv('FAUFIL_SETUP_TOKEN', 'operator-chosen-token-123')
 
 		await expect(caller.setup.createFirstAdmin(input(generated))).rejects.toThrowError(
 			'SETUP_TOKEN_INVALID',

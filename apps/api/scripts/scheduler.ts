@@ -4,7 +4,7 @@
 //
 //   pnpm --filter @faufil/api scheduler
 //
-// A job's output goes straight to this container's log (`./deploy/navis logs scheduler`);
+// A job's output goes straight to this container's log (`./deploy/faufil logs scheduler`);
 // a failing job is logged and never stops the loop or the other jobs.
 
 import { spawn } from 'node:child_process'

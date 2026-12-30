@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { NAV_STRUCTURE, activeSubTab, isNavPathActive, isTabActive } from './instance-admin-nav'
-
-function tab(key: (typeof NAV_STRUCTURE)[number]['key']) {
-	const found = NAV_STRUCTURE.find((entry) => entry.key === key)
-	if (!found) throw new Error(`no tab ${key}`)
-	return found
-}
+import { NAV_ENTRIES, NAV_GROUPS, activeNavEntry, isNavPathActive } from './instance-admin-nav'
 
 describe('isNavPathActive', () => {
 	it('matches /instance-admin exactly, not as a prefix of every other route', () => {
@@ -21,51 +15,60 @@ describe('isNavPathActive', () => {
 	})
 })
 
-describe('NAV_STRUCTURE', () => {
-	it('has the eight sections, in order', () => {
-		expect(NAV_STRUCTURE.map((entry) => entry.key)).toEqual([
+describe('NAV_GROUPS', () => {
+	it('lists the entries in menu order', () => {
+		expect(NAV_ENTRIES.map((entry) => entry.labelKey.replace('instanceAdmin.nav.', ''))).toEqual([
 			'overview',
 			'organizations',
-			'operations',
+			'invitations',
 			'users',
+			'operations',
 			'field',
-			'journal',
+			'feedback',
+			'actions',
+			'registry',
+			'agents',
+			'applications',
+			'apiKeys',
+			'health',
+			'data',
+		])
+		expect(NAV_GROUPS.map((group) => group.key)).toEqual([
+			'main',
+			'accounts',
+			'activity',
 			'access',
 			'server',
 		])
 	})
-
-	it('gives every sub-tab of a multi-entry section an icon', () => {
-		for (const entry of NAV_STRUCTURE) {
-			if (entry.subTabs.length < 2) continue
-			for (const subTab of entry.subTabs) expect('icon' in subTab && subTab.icon).toBeTruthy()
-		}
-	})
 })
 
-describe('activeSubTab', () => {
+describe('activeNavEntry', () => {
+	const active = (pathname: string) => activeNavEntry(pathname)?.to
+
 	it('picks Invitations, not Organisations, on the invitations page', () => {
-		expect(
-			activeSubTab(tab('organizations'), '/instance-admin/organizations/invitations')?.to,
-		).toBe('/instance-admin/organizations/invitations')
+		expect(active('/instance-admin/organizations/invitations')).toBe(
+			'/instance-admin/organizations/invitations',
+		)
 	})
 
-	it('keeps Organisations active on an Organization fiche', () => {
-		expect(activeSubTab(tab('organizations'), '/instance-admin/organizations/abc-123')?.to).toBe(
-			'/instance-admin/organizations',
+	it('keeps an entry active on its fiches', () => {
+		expect(active('/instance-admin/organizations/abc-123')).toBe('/instance-admin/organizations')
+		expect(active('/instance-admin/users/42')).toBe('/instance-admin/users')
+		expect(active('/instance-admin/access/agents/a1')).toBe('/instance-admin/access/agents')
+		expect(active('/instance-admin/operations/o1/journal')).toBe('/instance-admin/operations')
+		expect(active('/instance-admin/field-supervision/o1/a1')).toBe(
+			'/instance-admin/field-supervision',
 		)
 	})
 
 	it('picks Données, not Santé, under Serveur', () => {
-		expect(activeSubTab(tab('server'), '/instance-admin/server/data')?.to).toBe(
-			'/instance-admin/server/data',
-		)
-		expect(activeSubTab(tab('server'), '/instance-admin/server')?.to).toBe('/instance-admin/server')
+		expect(active('/instance-admin/server/data')).toBe('/instance-admin/server/data')
+		expect(active('/instance-admin/server')).toBe('/instance-admin/server')
 	})
 
-	it('keeps Utilisateurs active on the Gestionnaires d’instance view and a user fiche', () => {
-		expect(isTabActive(tab('users'), '/instance-admin/users/managers')).toBe(true)
-		expect(isTabActive(tab('users'), '/instance-admin/users/42')).toBe(true)
-		expect(isTabActive(tab('organizations'), '/instance-admin/users')).toBe(false)
+	it('picks the Vue d’ensemble only on the root', () => {
+		expect(active('/instance-admin')).toBe('/instance-admin')
+		expect(active('/instance-admin/journal/actions')).toBe('/instance-admin/journal/actions')
 	})
 })

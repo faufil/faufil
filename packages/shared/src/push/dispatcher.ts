@@ -2,13 +2,14 @@
 // recipients per `code` (the allowlist), their devices, a signal-minimal categorical payload
 // per channel. Always dispatches (no client presence tracking); the client dedups by
 // `logEntryId`. Best-effort: a transient error is dropped; a dead address is pruned.
-import { isCriticalFamily, notificationFamilyOf } from '@faufil/domain'
+import { isCriticalFamily, isOperationOpening, notificationFamilyOf } from '@faufil/domain'
 
 import { sendAlertEmails } from '../alert-email'
 import { reportBackgroundFailure } from '../background-task'
 import { listDevicesForUsers, pruneDeviceAddress } from '../routers/device'
 import { type NotificationKeys, collapseKeyFor, notificationKeysOf } from './collapse-keys'
 import { type DeviceDeliveryDeps, createDeviceDelivery } from './device-delivery'
+import { operationOpenedPayload } from './operation-opened-push'
 import { type PersonalNoticeOf, personalNoticeFor, personalNoticePayload } from './personal-notice'
 import { pushSourceBus } from './push-source'
 import { type DispatchLogEntry, resolveRecipients } from './resolve-recipients'
@@ -16,8 +17,7 @@ import { sosLiftedNoticeOf } from './sos-lifted-notice'
 import type { NotificationPayload, NotificationRenderMode } from './transport'
 import { pushTransportsFromEnv } from './transports'
 
-// The client navigation target a code's categorical notification opens — a tab, never a
-// nominative destination. Defaults to the "Me" tab.
+// The tab a code's notification opens, never a nominative destination. Defaults to "Me".
 const NAV_TARGET_BY_CODE: Record<string, string> = {
 	ASSIGNMENT_CHANGED: 'Me',
 	// The Moi tab is the crew's mission/status hub; every categorical alert opens it.
@@ -44,14 +44,13 @@ export function renderModeFor(entry: DispatchLogEntry): NotificationRenderMode {
 	return isCriticalFamily(notificationFamilyOf(entry)) ? 'critical' : 'alert'
 }
 
-// Build the signal-minimal, categorical payload — zero nominative data.
-// `lookedUp` comes from `DispatcherDeps.keysOf`, for keys that need a read.
+// The signal-minimal, categorical payload, zero nominative data. `lookedUp`: `keysOf`'s keys.
 export function buildNotificationPayload(
 	entry: DispatchLogEntry,
 	lookedUp: NotificationKeys = {},
 ): NotificationPayload {
 	const { collapseKey = collapseKeyFor(entry), ...ids } = lookedUp
-	return {
+	const payload: NotificationPayload = {
 		code: entry.code,
 		operationId: entry.operationId,
 		logEntryId: entry.id,
@@ -63,6 +62,7 @@ export function buildNotificationPayload(
 		...withoutUndefined(ids),
 		...(entry.autoAdvance ? { autoAdvance: true } : {}),
 	}
+	return isOperationOpening(entry) ? operationOpenedPayload(payload) : payload
 }
 
 function withoutUndefined<T extends object>(value: T): Partial<T> {

@@ -166,12 +166,12 @@ export function TrackingSessionList({ person }: { person: ReplayPerson }) {
 	return (
 		<>
 			<div className="flex flex-wrap items-baseline justify-between gap-3">
-				<h3 className="flex items-baseline gap-2 text-lg font-semibold">
+				<h2 className="flex items-baseline gap-2 text-lg font-semibold">
 					{t(`${key}.title`)}
 					<span className="text-sm font-normal tabular-nums text-muted-foreground">
 						{sessions.length}
 					</span>
-				</h3>
+				</h2>
 				<SendingLegend />
 			</div>
 			{first?.isLoading || first?.isError ? (

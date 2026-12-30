@@ -25,7 +25,9 @@ test('Administration d’instance : déclarer et désactiver une application', a
 
 	await page.goto('/instance-admin/access/applications')
 	await expect(page.getByRole('heading', { name: 'Applications' })).toBeVisible()
-	await expect(page.getByText('faufil-qgis')).toBeVisible()
+	const qgis = page.getByRole('row').filter({ hasText: 'QGIS' })
+	await expect(qgis.getByText('Logiciel installé')).toBeVisible()
+	await expect(page.getByText('faufil-qgis')).toHaveCount(0)
 
 	const name = `Tableau ${Date.now()}`
 	await page.getByRole('button', { name: 'Déclarer une application' }).click()
@@ -55,7 +57,9 @@ test('Administration d’instance : déclarer et désactiver une application', a
 	await expect(page.getByText(/^fcs_/)).toHaveCount(0)
 
 	const row = page.getByRole('row').filter({ hasText: name })
+	await expect(row.getByText('Site web')).toBeVisible()
 	await row.getByRole('button', { name: `Actions pour ${name}` }).click()
+	await expect(page.getByRole('menuitem', { name: "Copier l'identifiant" })).toBeVisible()
 	await page.getByRole('menuitem', { name: 'Désactiver' }).click()
 	const dialog = page.getByRole('alertdialog')
 	await expect(dialog.getByText(/refusée dès son prochain appel/)).toBeVisible()

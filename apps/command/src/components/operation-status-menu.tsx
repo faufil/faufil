@@ -1,8 +1,6 @@
 import type { OperationStatus, OperationType } from '@faufil/domain'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
 import {
@@ -12,12 +10,12 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { HelpHint } from '@/components/ui/help-hint'
-import { useTRPC } from '@/lib/trpc'
 
 import { useOperationCloseWarnings } from './operation-close-warnings'
 import { OPERATION_STATUS_CLASSES } from './operation-meta'
 import { OperationStatusChangeDialog } from './operation-status-change-dialog'
 import { useTrialOpening } from './trial-opening-notice'
+import { useOperationStatusUpdate } from './use-operation-status-update'
 
 interface OperationStatusMenuProps {
 	operationId: string
@@ -36,22 +34,11 @@ export function OperationStatusMenu({
 	canChange,
 }: OperationStatusMenuProps) {
 	const { t } = useTranslation()
-	const trpc = useTRPC()
-	const queryClient = useQueryClient()
 	const [pendingStatus, setPendingStatus] = useState<OperationStatus | null>(null)
 	const trialOpening = useTrialOpening(operationId, canChange && status === 'PREPARING')
 	const closeWarnings = useOperationCloseWarnings(operationId, pendingStatus === 'CLOSED')
 
-	const updateStatus = useMutation(
-		trpc.operation.update.mutationOptions({
-			onSuccess: (_, variables) => {
-				queryClient.invalidateQueries({
-					queryKey: trpc.operation.get.queryKey({ id: operationId }),
-				})
-				if (variables.status) toast(t(`operations.statusChangedToast.${variables.status}`))
-			},
-		}),
-	)
+	const updateStatus = useOperationStatusUpdate(operationId)
 
 	const nextAction =
 		status === 'PREPARING'

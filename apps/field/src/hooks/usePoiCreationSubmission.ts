@@ -15,6 +15,7 @@ import { IDLE, type PoiCreationPayload, type PoiCreationState } from '../lib/poi
 import { type PoiCreateEntry, hasOutstandingEntries } from '../lib/poi-outbox'
 import { classifySendFailure } from '../lib/poi-outbox-drain'
 import { readPoiOutbox } from '../lib/poi-outbox-store'
+import { recordDelivered } from '../lib/sent-log-store'
 import { type ToastQueueState, dismissToast, enqueueToast } from '../lib/toast-queue'
 import { useTRPC } from '../lib/trpc'
 import { mapColors } from '../theme/map-colors'
@@ -144,10 +145,9 @@ export function usePoiCreationSubmission({
 				{ id: clientId, operationId, ...payload },
 				{
 					onSuccess: (created) => {
-						// A true success has never left a trace in the outbox for this
-						// pipeline; drop the registration `registerSending` made above rather
-						// than leaving a `sending` entry nothing will ever resolve.
+						// Drop `registerSending`'s entry above: nothing else would resolve it.
 						void outbox.discardSending(clientId)
+						void recordDelivered({ id: clientId, operationId, kind: 'poi-create' })
 						setPendingPois((pendings) => settlePendingPoi(pendings, clientId, created.id))
 						failedCreationsRef.current.delete(clientId)
 						// A retry that worked makes its own warning false — it must go even if

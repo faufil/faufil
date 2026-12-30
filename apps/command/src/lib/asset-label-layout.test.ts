@@ -155,4 +155,30 @@ describe('layoutMarkerLabels', () => {
 		})
 		expect(placements.get('a')).toEqual({ dx: 0, dy: 20 + 10 + 8, side: 'bottom' })
 	})
+
+	// « Mesurer »: a name that would cover a marker goes, the value beside it stays.
+	it('falls back to the compact width when the whole label finds no room', () => {
+		const fenced = [
+			anchor({ id: 'm', x: 100, y: 100, width: 120, compactWidth: 30 }),
+			...[
+				[100, 124],
+				[100, 76],
+				[150, 100],
+				[50, 100],
+				[100, 144],
+				[100, 56],
+				[100, 164],
+				[100, 36],
+			].map(([x, y], index) => anchor({ id: `n${index}`, x, y, width: 1, height: 1 })),
+		]
+		const placement = layoutMarkerLabels(fenced, { badgeRadius: 4 }).get('m')
+		expect(placement?.compact).toBe(true)
+	})
+
+	it('keeps the whole label when it fits', () => {
+		const placement = layoutMarkerLabels([
+			anchor({ id: 'm', x: 100, y: 100, width: 120, compactWidth: 30 }),
+		]).get('m')
+		expect(placement?.compact).toBeUndefined()
+	})
 })

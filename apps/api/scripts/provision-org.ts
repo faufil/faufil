@@ -64,14 +64,14 @@ async function main(): Promise<void> {
 	}
 
 	// Resolve the activation-link origin before creating anything or sending
-	// mail. In production a missing NAVIS_WEB_ORIGIN is a hard stop (no silent
+	// mail. In production a missing FAUFIL_WEB_ORIGIN is a hard stop (no silent
 	// cleartext-localhost link to a real customer); local dev still needs no config.
 	let resetRedirectTo: string
 	try {
-		// Exception: this guard needs to know whether NAVIS_WEB_ORIGIN was *set at all*
+		// Exception: this guard needs to know whether FAUFIL_WEB_ORIGIN was *set at all*
 		// (server-config would hand back its localhost default), so it reads the raw value.
 		const webOrigin = resolveProvisionWebOrigin({
-			webOrigin: process.env.NAVIS_WEB_ORIGIN,
+			webOrigin: process.env.FAUFIL_WEB_ORIGIN,
 			isProduction: process.env.NODE_ENV === 'production',
 		})
 		// `context=activation` lets the App PC screen greet a brand-new admin instead of talking

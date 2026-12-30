@@ -55,7 +55,7 @@ chance to patch before details are public.
 **In scope:**
 
 - This repository: `apps/api`, `apps/command`, `apps/field`, and all `packages/*`.
-- The self-hosted install in `deploy/` (`./deploy/navis`, its Compose file and Caddy
+- The self-hosted install in `deploy/` (`./deploy/faufil`, its Compose file and Caddy
   configuration).
 - Authentication, authorization, and permission-scoping logic (organization and
   operation roles, cross-organization visibility, tier gating).

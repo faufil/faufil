@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { isNotificationAction } from '@faufil/domain'
+
 import { notificationProvider } from '../lib/notifications'
+import { keepInAppAction } from '../lib/notifications/in-app-action'
 import type { NotificationData } from '../lib/notifications/types'
 
-// Widened from a 'Messages'-only target now that a second notification
-// kind (POI arrival) exists, each targeting a different tab. 'Map' added
-// for the mission notification's contextual tap (a POI mission opens the route on
-// the Map tab). Kept as a closed union rather than a raw string so `extractTarget`
-// below can't hand back some unrelated `data.target` value MainTabs doesn't know
-// how to navigate to.
+// The tabs a notification opens, a closed union so `extractTarget` below can't hand back a
+// `data.target` value MainTabs doesn't know how to navigate to.
 export type NotificationNavigationTarget = 'Messages' | 'Me' | 'Map' | 'Alerts'
 
 function extractTarget(data: NotificationData | undefined): NotificationNavigationTarget | null {
@@ -35,6 +34,12 @@ export function useNotificationNavigation() {
 
 	// Also the app's own message for a notification shown app open.
 	const open = useCallback((data: NotificationData | undefined) => {
+		// A button: the screen that does its gesture takes it (useNotificationActions.ts). « Ouvrir »
+		// is a tap (useOperationOpenedNotification.ts).
+		if (isNotificationAction(data?.action) && data?.action !== 'open') {
+			void keepInAppAction(data)
+			return
+		}
 		const resolved = extractTarget(data)
 		// The Journal entry the push speaks of: the Alerte to open.
 		const logEntryId = typeof data?.logEntryId === 'string' ? data.logEntryId : null

@@ -31,6 +31,10 @@
     "message": "Administer",
     "description": "The label for category 'Administrer' in sidebar 'main'"
   },
+  "sidebar.main.category.Votre serveur": {
+    "message": "Your server",
+    "description": "The label for category 'Votre serveur' in sidebar 'main'"
+  },
   "sidebar.main.category.Aide": {
     "message": "Help",
     "description": "The label for category 'Aide' in sidebar 'main'"
@@ -78,10 +82,6 @@
   "sidebar.main.doc.Vocabulaire": {
     "message": "Vocabulary",
     "description": "The label for the doc item 'Vocabulaire' in sidebar 'main', linking to the doc concepts/vocabulaire"
-  },
-  "sidebar.main.doc.Notes de version": {
-    "message": "Release notes",
-    "description": "The label for the doc item 'Notes de version' in sidebar 'main', linking to the doc ressources/notes-de-version"
   },
   "sidebar.main.category.Développeurs": {
     "message": "Developers",

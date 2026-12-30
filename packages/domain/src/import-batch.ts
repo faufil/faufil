@@ -2,9 +2,9 @@ import { z } from 'zod'
 
 import { zoneGeometrySchema } from './zone'
 
-// CONTEXT.md, Lot d'import: the provenance of a GeoJSON/KML
-// import, grouping the POI/Zones it created for display, masking and reversal
-// — nothing else. Never a generic manual grouping concept.
+// CONTEXT.md, Lot d'import: the provenance of an import into POI and Zones,
+// grouping what it created for display, masking and reversal — nothing else. The
+// server reads every source as GeoJSON: `kml` is kept for a KML file only.
 export const importFormatSchema = z.enum(['geojson', 'kml'])
 export type ImportFormat = z.infer<typeof importFormatSchema>
 
@@ -27,9 +27,8 @@ export const importBatchPoiFeatureSchema = z.object({
 })
 export type ImportBatchPoiFeature = z.infer<typeof importBatchPoiFeatureSchema>
 
-// A polygon feature, already converted to GeoJSON client-side (KML → GeoJSON,
-// `@tmcw/togeojson` or equivalent, per the issue's own wizard spec) — the
-// server only ever receives GeoJSON. Zones share a single Type across the
+// A polygon feature, as the server read it from the source (GeoJSON in WGS84,
+// one Zone per part of a multi-part polygon). Zones share a single Type across the
 // whole batch (see `createImportBatchInputSchema.zoneTypeId` below), unlike
 // POI which maps per source attribute value.
 export const importBatchZoneFeatureSchema = z.object({

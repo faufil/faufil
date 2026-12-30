@@ -11,7 +11,7 @@ import { MAX_LONG_TEXT_LENGTH, MAX_SHORT_TEXT_LENGTH } from './text-bounds'
 // ---------------------------------------------------------------------------
 // Geometry (GeoJSON Point / LineString / Polygon, WGS84 [lon, lat])
 
-const MAX_VERTICES = 5000
+export const LAYER_MAX_VERTICES = 5000
 
 const lonSchema = z.number().finite().min(-180).max(180)
 const latSchema = z.number().finite().min(-90).max(90)
@@ -31,7 +31,7 @@ export const layerPointGeometrySchema = z.object({
 export const layerLineGeometrySchema = z.object({
 	type: z.literal('LineString'),
 	// A line needs two distinct endpoints at least.
-	coordinates: z.array(positionSchema).min(2).max(MAX_VERTICES),
+	coordinates: z.array(positionSchema).min(2).max(LAYER_MAX_VERTICES),
 })
 
 export const layerPolygonGeometrySchema = z.object({
@@ -43,7 +43,7 @@ export const layerPolygonGeometrySchema = z.object({
 			z
 				.array(positionSchema)
 				.min(4)
-				.max(MAX_VERTICES)
+				.max(LAYER_MAX_VERTICES)
 				.refine(isClosedRing, { message: 'ring-not-closed' }),
 		)
 		.min(1),

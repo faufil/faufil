@@ -12,6 +12,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { UserMenuLink } from '@/components/user-menu-link'
+import * as WhatsNew from '@/components/whats-new/whats-new-account'
 import { useSignOut } from '@/lib/use-sign-out'
 import { useTheme } from '@/lib/use-theme'
 
@@ -25,15 +26,19 @@ export function UserMenu({ user, isInstanceManager, extraItems }: UserMenuProps)
 	const { t } = useTranslation()
 	const { theme, toggleTheme } = useTheme()
 	const handleSignOut = useSignOut()
+	const triggerRef = WhatsNew.useTriggerRef()
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<button
+					ref={triggerRef}
 					type="button"
 					className="flex max-w-48 items-center gap-2 rounded-lg p-1 text-sm hover:bg-muted"
 				>
-					<PersonAvatar name={user.name || user.email} image={user.image} />
+					<WhatsNew.AvatarDot>
+						<PersonAvatar name={user.name || user.email} image={user.image} />
+					</WhatsNew.AvatarDot>
 					<span className="truncate font-medium">{user.name || user.email}</span>
 				</button>
 			</DropdownMenuTrigger>
@@ -58,6 +63,7 @@ export function UserMenu({ user, isInstanceManager, extraItems }: UserMenuProps)
 					{theme === 'dark' ? <Sun /> : <Moon />}
 					{theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
 				</DropdownMenuItem>
+				<WhatsNew.MenuItem />
 				{extraItems}
 				<DropdownMenuSeparator />
 				<DropdownMenuItem variant="destructive" onSelect={handleSignOut}>

@@ -19,6 +19,8 @@ export interface LabelAnchor {
 	priority?: number
 	/** Rayon propre du marqueur, badges compris ; défaut `badgeRadius`. */
 	markerRadius?: number
+	/** Sans le nom (la valeur de « Mesurer » seule) : essayée quand l'étiquette entière n'a pas de place. */
+	compactWidth?: number
 }
 
 /** Côté (par rapport à la pastille) où l'étiquette a trouvé sa place. */
@@ -29,6 +31,7 @@ export interface LabelPlacement {
 	dx: number
 	dy: number
 	side: LabelSide
+	compact?: boolean // Placée à `compactWidth` : le nom est masqué
 }
 
 export interface LabelLayoutOptions {
@@ -36,15 +39,9 @@ export interface LabelLayoutOptions {
 	badgeRadius?: number
 	/** Espace libre entre la pastille et l'étiquette (px). */
 	gap?: number
-	/**
-	 * Marge de sécurité autour de chaque boîte lors des tests de collision (px) : deux noms
-	 * qui se frôlent restent difficiles à lire, on leur impose un blanc minimal.
-	 */
+	/** Marge autour de chaque boîte (px) : deux noms qui se frôlent restent illisibles. */
 	padding?: number
-	/**
-	 * Nombre de « rangées » supplémentaires testées en haut et en bas quand les positions
-	 * de base sont prises — ce qui permet à trois Moyens alignés d'étager leurs noms.
-	 */
+	/** Rangées de plus testées en haut et en bas : trois Moyens alignés étagent leurs noms. */
 	extraRows?: number
 	/**
 	 * Boîtes écran fixes à éviter en plus des marqueurs étiquetés : les piles repliées
@@ -142,9 +139,8 @@ function servingOrder(anchors: readonly LabelAnchor[]): LabelAnchor[] {
  * Place les étiquettes de manière à ce qu'aucune n'en recouvre une autre ni la pastille d'un
  * marqueur voisin. Algorithme glouton « premier candidat libre » : chaque étiquette essaie
  * ses positions dans l'ordre de préférence et prend la première qui ne heurte rien de déjà
- * posé. Une étiquette qui ne trouve aucune place est absente du résultat : l'appelant ne la
- * rend pas (le nom reste accessible au survol, qui est prioritaire, et par la liste des
- * Moyens) — mieux qu'un empilement illisible.
+ * posé, puis à `compactWidth`. Une étiquette sans place est absente : l'appelant ne la rend
+ * pas (le nom reste au survol et dans la liste des Moyens), mieux qu'un empilement illisible.
  */
 export function layoutMarkerLabels(
 	anchors: readonly LabelAnchor[],
@@ -165,32 +161,35 @@ export function layoutMarkerLabels(
 		id: anchor.id,
 		box: rect(anchor.x, anchor.y, 2 * radiusOf(anchor), 2 * radiusOf(anchor), 0),
 	}))
-	for (const obstacle of resolved.obstacles) {
-		badges.push({
-			id: '',
-			box: rect(obstacle.x, obstacle.y, obstacle.width, obstacle.height, 0),
-		})
+	for (const { x, y, width, height } of resolved.obstacles) {
+		badges.push({ id: '', box: rect(x, y, width, height, 0) })
 	}
 
 	const placements = new Map<string, LabelPlacement>()
 	const placedBoxes: Rect[] = []
-
-	for (const anchor of servingOrder(anchors)) {
-		for (const candidate of candidatesFor(anchor, resolved)) {
+	// The first free place of `anchor` at `width`, its box with it.
+	const place = (anchor: LabelAnchor, width: number) => {
+		const sized = { ...anchor, width }
+		for (const candidate of candidatesFor(sized, resolved)) {
 			const box = rect(
 				anchor.x + candidate.dx,
 				anchor.y + candidate.dy,
-				anchor.width,
+				width,
 				anchor.height,
 				resolved.padding,
 			)
-			const hitsBadge = badges.some((badge) => badge.id !== anchor.id && overlaps(box, badge.box))
-			if (hitsBadge) continue
-			if (placedBoxes.some((placed) => overlaps(box, placed))) continue
-			placements.set(anchor.id, { dx: candidate.dx, dy: candidate.dy, side: candidate.side })
-			placedBoxes.push(box)
-			break
+			if (badges.some((badge) => badge.id !== anchor.id && overlaps(box, badge.box))) continue
+			if (!placedBoxes.some((placed) => overlaps(box, placed))) return { candidate, box }
 		}
+		return null
+	}
+	for (const anchor of servingOrder(anchors)) {
+		const whole = place(anchor, anchor.width)
+		const found = whole ?? (anchor.compactWidth ? place(anchor, anchor.compactWidth) : null)
+		if (!found) continue
+		const { dx, dy, side } = found.candidate
+		placements.set(anchor.id, whole ? { dx, dy, side } : { dx, dy, side, compact: true })
+		placedBoxes.push(found.box)
 	}
 
 	return placements

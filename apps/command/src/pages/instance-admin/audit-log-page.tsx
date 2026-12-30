@@ -7,6 +7,7 @@ import { FilterBar } from '@/components/filter-bar'
 import { Button } from '@/components/ui/button'
 import { useTRPC } from '@/lib/trpc'
 
+import { AdminPageHeader } from './admin-page-header'
 import { InlineSelect } from './inline-select'
 import { useRegistryColumns } from './registry-columns'
 
@@ -58,6 +59,7 @@ export function AuditLogPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader title={t('instanceAdmin.nav.registry')} />
 			<FilterBar
 				selects={
 					<>

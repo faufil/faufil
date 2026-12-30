@@ -9,21 +9,18 @@ import { TeamRoster } from './TeamRoster'
 import { Text } from './Text'
 
 let mockRosterRows: unknown[] = []
+const mockQuery = (queryKey: string[], rows: unknown[]) => ({
+	queryKey,
+	queryFn: () => Promise.resolve(rows),
+	initialData: rows,
+})
 
-// TeamRoster's live updates now come from `useFieldRealtimeEvent`
-// registering against `FieldRealtimeProvider`'s context, not a direct
-// `useSubscription` call — rendered here with no surrounding Provider, so the
-// hook silently no-ops (its own comment) and there's nothing left to mock out.
+// Live updates come from `useFieldRealtimeEvent`, which no-ops without its Provider.
 jest.mock('../lib/trpc', () => ({
 	useTRPC: () => ({
 		assignment: {
-			listMyOrganizationRoster: {
-				queryOptions: () => ({
-					queryKey: ['roster'],
-					queryFn: () => Promise.resolve(mockRosterRows),
-					initialData: mockRosterRows,
-				}),
-			},
+			listMyOrganizationRoster: { queryOptions: () => mockQuery(['roster'], mockRosterRows) },
+			listMyOrganizationUncrewedAssets: { queryOptions: () => mockQuery(['uncrewed'], []) },
 		},
 	}),
 }))

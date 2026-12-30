@@ -5,31 +5,31 @@
 // reusing the api image, or a host cron.
 //
 //   pnpm --filter @faufil/api sweep:operation-history-retention
-//
 // In prod, via the running pod's env/secrets/DB (no new network surface):
 //   kubectl exec deploy/api -n navis -- pnpm --filter @faufil/api sweep:operation-history-retention
 //
-// The sweep itself (the pure, tested per-Operation anonymization) lives in
-// @faufil/shared; this file is only the process wrapper — invoke, report, close
-// the pool, exit. Its stdout ("scanned N, anonymized M") is the platform-level
-// trace the issue asks for — visible via `kubectl logs`/the CronJob's Job
-// history, same visibility contract as purge-device-debug-logs.ts, deliberately
-// not written into any Operation's own Journal (a sweep run isn't an event that
-// concerns any one Operation's crew).
+// The sweeps live in @faufil/shared; this file invokes, reports, closes the pool. Its
+// stdout is the platform-level trace (`kubectl logs`), never an Operation's Journal.
 
 import { pool } from '@faufil/db'
-import { sweepExpiredOperationHistory, sweepExpiredTrialOrganizations } from '@faufil/shared'
+import {
+	purgeStaleDetectedDevices,
+	sweepExpiredOperationHistory,
+	sweepExpiredTrialOrganizations,
+} from '@faufil/shared'
 
 async function main(): Promise<void> {
 	const { scanned, anonymized, caughtUp } = await sweepExpiredOperationHistory()
 	console.log(
 		`[sweep:operation-history-retention] scanned ${scanned} eligible operation(s), anonymized ${anonymized}, caught up ${caughtUp} already anonymized operation(s)`,
 	)
-	// Même tâche planifiée : Organisations d'essai clôturées depuis 180 jours.
+	// Essais clôturés depuis 180 jours ; Appareils détectés, 7 jours.
 	const trial = await sweepExpiredTrialOrganizations()
 	console.log(
 		`[sweep:operation-history-retention] scanned ${trial.scanned} trial organization(s), deleted ${trial.deleted}`,
 	)
+	const detected = await purgeStaleDetectedDevices()
+	console.log(`[sweep:operation-history-retention] erased ${detected} detected device(s)`)
 }
 
 main()

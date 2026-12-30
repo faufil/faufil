@@ -62,7 +62,7 @@ services:
   node-exporter:
     # Source de l'onglet "Serveur" de l'Administration d'instance : disque,
     # mémoire, CPU et réseau de la machine. L'API le lit toutes les minutes via
-    # NAVIS_NODE_EXPORTER_URL (voir apps/api/.env.example). Jamais joignable depuis
+    # FAUFIL_NODE_EXPORTER_URL (voir apps/api/.env.example). Jamais joignable depuis
     # internet : le port n'est publié que sur la boucle locale de l'hôte (l'API tourne
     # sur l'hôte en dev). Sans publication, une API lancée dans ce même réseau Compose
     # le joint par http://node-exporter:9100. Montages hôte en lecture seule, aucun secret.

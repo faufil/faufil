@@ -16,6 +16,7 @@ import {
 import { TRPCError } from '@trpc/server'
 
 import type { RealtimeEvent } from '../realtime-events'
+import { withOrigins } from '../record-origin-read'
 
 // Message attachments as `message.list`, `message.threads`,
 // `message.send` and the realtime event carry them, and the join made by `message.send`.
@@ -53,11 +54,11 @@ export function toMessageAttachment(
 	}
 }
 
-// One query for every Message of the page, in upload order.
-export async function withAttachments<T extends { id: string }>(
+// One query for every Message of the page, in upload order. Its Origine comes along.
+export async function withAttachments<T extends { id: string; relayedRecordId?: string | null }>(
 	rows: T[],
 	options: { hideNames: boolean },
-): Promise<Array<T & { attachments: MessageAttachment[] }>> {
+) {
 	const byMessage = new Map<string, MessageAttachment[]>()
 	if (rows.length > 0) {
 		const files = await db
@@ -77,7 +78,7 @@ export async function withAttachments<T extends { id: string }>(
 			byMessage.set(file.messageId, list)
 		}
 	}
-	return rows.map((row) => ({ ...row, attachments: byMessage.get(row.id) ?? [] }))
+	return withOrigins(rows.map((row) => ({ ...row, attachments: byMessage.get(row.id) ?? [] })))
 }
 
 function sameTarget(

@@ -16,8 +16,8 @@ the bottom of the menu, under **Analysis**, just above Settings.
 
 :::caution Work in progress
 Replay is currently **hidden by default** in the navigation: it is work in progress, not yet
-offered to all Organizations. If you need it, ask your Faufil contact to turn it on for your
-account.
+offered to all Organizations. An Instance Manager always sees it. If you need it on faufil.app,
+write to [hello@faufil.org](mailto:hello@faufil.org).
 :::
 
 :::reperes[Who has access]

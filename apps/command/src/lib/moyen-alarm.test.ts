@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { alarmsByAsset, gravestAlarm, isAttenuated, isMoyenAlarmCause } from './moyen-alarm'
+import { alarmsByAsset, gravestAlarm, isMoyenAlarmCause } from './moyen-alarm'
 
 const NOW = Date.parse('2026-12-20T12:00:00Z')
 const ago = (minutes: number) => new Date(NOW - minutes * 60_000)
@@ -20,13 +20,6 @@ describe('moyen alarm', () => {
 		expect(gravestAlarm(missed, sos)).toBe(sos)
 		expect(gravestAlarm(lost, missed)).toBe(missed)
 		expect(gravestAlarm({ ...missed, openedAt: ago(5) }, missed)).toBe(missed)
-	})
-
-	it('never fades a Moyen in alarm, whoever else is selected', () => {
-		expect(isAttenuated(true, false, false)).toBe(true)
-		expect(isAttenuated(true, false, true)).toBe(false)
-		expect(isAttenuated(false, false, false)).toBe(false)
-		expect(isAttenuated(true, true, false)).toBe(false)
 	})
 
 	it('keeps one open alarm per Moyen, ignoring battery_low and closed Alertes', () => {

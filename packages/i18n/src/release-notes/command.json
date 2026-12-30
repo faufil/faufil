@@ -1,0 +1,42 @@
+[
+	{
+		"week": "2026-12-28",
+		"lines": [
+			{
+				"icon": "ruler",
+				"fr": "Mesurez des distances et comparez les temps de trajet entre moyens",
+				"en": "Measure distances and compare travel times between Assets"
+			},
+			{
+				"icon": "smartphone",
+				"fr": "Ouvrez Faufil Coordination sur un téléphone",
+				"en": "Open Faufil Coordination on a phone"
+			},
+			{
+				"icon": "at-sign",
+				"fr": "Mentionnez un moyen dans un message avec @",
+				"en": "Mention an Asset in a message with @"
+			}
+		]
+	},
+	{
+		"week": "2026-12-21",
+		"lines": [
+			{
+				"icon": "layers",
+				"fr": "Affichez la carte en 3D avec le relief",
+				"en": "Show the map in 3D with relief"
+			},
+			{
+				"icon": "user",
+				"fr": "Consultez les trajets passés d’un moyen dans sa fiche",
+				"en": "See an Asset’s past trips in its details"
+			},
+			{
+				"icon": "user-plus",
+				"fr": "Importez des moyens depuis un fichier CSV ou Excel",
+				"en": "Import Assets from a CSV or Excel file"
+			}
+		]
+	}
+]

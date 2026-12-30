@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { clickRowAction } from './asset-row-helpers'
 import { dragOnto } from './drag-helpers'
+import { openOperation } from './open-operation'
 import { createOrganizationInDialog } from './organization-helpers'
 import { createAsset, loginAsNewUser } from './test-helpers'
 
@@ -101,7 +102,7 @@ test('debug positions dialog shows raw per-reading data, with its unfiltered bad
 	await expect(page.getByTestId('pool-member-row')).toHaveCount(0)
 	// Exiting edit mode is now a distinct button.
 	await page.getByRole('button', { name: 'Terminer', exact: true }).click()
-
+	openOperation(operationId)
 	await reportPosition(page, operationId, { lat: 48.8566, lon: 2.3522, accuracy: 10 })
 	await reportPosition(page, operationId, { lat: 48.86, lon: 2.36, accuracy: 8 })
 

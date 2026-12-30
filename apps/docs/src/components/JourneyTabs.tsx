@@ -17,7 +17,7 @@ import Icon from './Icon'
 // Une fois la page chargée, un seul est visible : celui de l'ancre (`#coordination`), sinon le
 // premier.
 
-type TabProps = { id: string; label: string; icon: string; children: ReactNode }
+type TabProps = { id: string; label: string; icon?: string; children: ReactNode }
 
 /** Un onglet ; son contenu est du Markdown ordinaire. */
 export function JourneyTab(_props: TabProps): ReactNode {
@@ -62,7 +62,7 @@ export function JourneyTabs({ children }: { children: ReactNode }): ReactNode {
 							select(props.id)
 						}}
 					>
-						<Icon name={props.icon} />
+						{props.icon && <Icon name={props.icon} />}
 						{props.label}
 					</a>
 				))}

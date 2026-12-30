@@ -9,18 +9,22 @@ import {
 	type ReactNode,
 	isValidElement,
 	useEffect,
+	useMemo,
 	useState,
 } from 'react'
 import '../css/gestures.css'
+import DocTroubleMore from './DocTroubleMore'
+import { DocDetails, DocGestureIcon } from './GestureCard'
 import Icon from './Icon'
+import type { Side } from './gesture-entries'
+import { usePublishOutline } from './gesture-page'
 
 // Pages par gestes (maquette docs/design-refs/1925-refonte-doc, écrans 10 à 12), produites
 // par `src/remark/gestures.ts`. Sans JavaScript, les deux onglets s'affichent l'un sous l'autre,
 // chacun sous son titre du plan, et les onglets sont des liens vers ces titres. Une fois la page
 // chargée, un seul est visible : celui qui contient l'ancre de l'adresse, sinon « Sur le terrain »
-// sur un téléphone et « À la coordination » ailleurs.
+// sur un téléphone et « À la coordination » ailleurs. L'onglet ouvert choisit le sommaire.
 
-type Side = 'coordination' | 'terrain'
 type TabProps = { side: Side; anchor: string; children: ReactNode }
 
 const PHONE = '(max-width: 600px)'
@@ -52,7 +56,9 @@ export function DocGestureTab(_props: TabProps): ReactNode {
 	return null
 }
 
-export function DocGestures({ children }: { children: ReactNode }): ReactNode {
+export function DocGestures({ outline, children }: { outline?: string; children: ReactNode }) {
+	const sommaire = useMemo(() => (outline ? JSON.parse(outline) : { tabs: [] }), [outline])
+	const publish = usePublishOutline()
 	const tabs = Children.toArray(children).filter(isValidElement) as ReactElement<TabProps>[]
 	const sides = tabs.map((tab) => tab.props.side)
 	const [active, setActive] = useState<Side | null>(null)
@@ -72,6 +78,10 @@ export function DocGestures({ children }: { children: ReactNode }): ReactNode {
 		const phone = window.matchMedia(PHONE).matches && list.includes('terrain')
 		setActive((current) => current ?? (phone ? 'terrain' : list[0]))
 	}, [hash, sideList])
+
+	useEffect(() => {
+		if (active) publish({ outline: sommaire, side: active })
+	}, [active, sommaire, publish])
 
 	// Défile une fois l'onglet visible : avant, l'élément visé est encore masqué.
 	useEffect(() => {
@@ -160,23 +170,10 @@ export function DocGestureGroup({ title }: { title: string }): ReactNode {
 	return <p className="doc-gestures__group">{title}</p>
 }
 
-/** « Plus de détails », replié. Une ancre qui vise son contenu l'ouvre (`DocGestures`). */
-export function DocDetails({ children }: { children: ReactNode }): ReactNode {
-	return (
-		<details className="doc-details">
-			<summary>
-				<Icon name="chevron-right" className="doc-details__chevron" />
-				{translate({ id: 'faufil.gestures.details', message: 'More details' })}
-			</summary>
-			<div className="doc-details__body">{children}</div>
-		</details>
-	)
-}
-
 /** « En cas de problème » : sans réseau, puis limites, en blocs repliables. */
-export function DocTrouble({ children }: { children: ReactNode }): ReactNode {
+export function DocTrouble({ id, children }: { id?: string; children: ReactNode }): ReactNode {
 	return (
-		<section className="doc-trouble">
+		<section id={id} className="doc-trouble">
 			<p className="doc-trouble__title" aria-hidden="true">
 				{translate({ id: 'faufil.gestures.trouble', message: 'If something goes wrong' })}
 			</p>
@@ -191,6 +188,8 @@ export const GESTURE_COMPONENTS = {
 	DocGestureList,
 	DocGestureLink,
 	DocGestureGroup,
+	DocGestureIcon,
 	DocDetails,
 	DocTrouble,
+	DocTroubleMore,
 }

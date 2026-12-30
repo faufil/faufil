@@ -1,0 +1,20 @@
+{
+	"name": "@faufil/meshcore",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"version": "0.0.0",
+	"description": "MeshCore companion protocol, radio settings and trial, in plain TypeScript",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@faufil/domain": "workspace:*"
+	},
+	"devDependencies": {
+		"typescript": "^5.7.2",
+		"vitest": "^2.1.8"
+	}
+}

@@ -58,6 +58,8 @@ export const messageSchema = z.object({
 	// consumer is gone, the reply composer's citation-widened
 	// audience — "Répondre" is a plain context quote now, it decides nothing.
 	isDescending: z.boolean(),
+	// The retention sweep removed the author: read « Nom retiré », not « Compte supprimé ».
+	authorNameRemoved: z.boolean(),
 	attachments: z.array(attachment.messageAttachmentSchema), // Same audience as the Message
 	location: location.messageLocationSchema.nullable(), // Frozen at writing
 	mentions: z.array(location.messageMentionSchema), // A marker only

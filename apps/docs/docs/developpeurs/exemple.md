@@ -28,5 +28,7 @@ Trail des Crêtes (ACTIVE, EDITOR)
 
 ## Le script
 
+Il est aussi [dans le dépôt](https://github.com/faufil/faufil/tree/main/examples/api-client), sur GitHub.
+
 ```js file=examples/api-client/list-operations.mjs
 ```

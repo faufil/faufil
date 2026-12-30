@@ -23,6 +23,7 @@ import {
 	canReadMessage,
 	canWriteMessage,
 	createMessageInputSchema,
+	dataOriginSchema,
 	generateId,
 	messageJournalContent,
 	messageSchema,
@@ -31,8 +32,10 @@ import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
 import { requireOperationEditScope } from '../authorization'
+import { runInBackground } from '../background-task'
 import { requireRow } from '../db-helpers'
 import { LOG_EVENT_CODE_LEVEL } from '../log-levels'
+import { replyToMessage } from '../meshcore/replies'
 import { resolveSendWrittenAt } from '../message-written-at'
 import { withAuthorImage } from '../profile-image'
 import { realtimeEventBus } from '../realtime-events'
@@ -168,6 +171,7 @@ function bumpLevel(level: LogEntryLevel): LogEntryLevel {
 const messageRowSchema = messageSchema.extend({
 	authorName: z.string().nullable(),
 	authorImage: z.string().nullable(),
+	origin: dataOriginSchema, // Internet, SMS or beacon
 })
 
 const messageListInputSchema = z.discriminatedUnion('kind', [
@@ -189,9 +193,8 @@ const messageListInputSchema = z.discriminatedUnion('kind', [
 ])
 
 export const messageRouter = router({
-	// The list of fils visible to the caller — "Tous" always, the Organization
-	// fil only in a multi-Organization Operation, a fil per Team
-	// and per Asset the caller can read.
+	// The list of fils visible to the caller: "Tous" always, the Organization fil only in a
+	// multi-Organization Operation, a fil per Team and per Asset the caller can read.
 	threads: protectedProcedure
 		// Without `unreadScope`, the field's rule (every readable message not
 		// written by the caller), so App Terrain builds already installed are fixed;
@@ -322,9 +325,8 @@ export const messageRouter = router({
 			})
 		}),
 
-	// One fil's history (`kind: 'target'`), or — App Terrain's fused stream —
-	// every fil currently addressed to the caller merged and time-ordered
-	// (`kind: 'mine'`).
+	// One fil's history (`kind: 'target'`), or (App Terrain's fused stream) every fil currently
+	// addressed to the caller merged and time-ordered (`kind: 'mine'`).
 	list: protectedProcedure
 		.input(messageListInputSchema)
 		.output(z.array(messageRowSchema))
@@ -519,6 +521,7 @@ export const messageRouter = router({
 			if (isReplay) return row
 
 			realtimeEventBus.emit('event', { type: 'message.created', ...row })
+			void runInBackground('meshcore.reply', { messageId: row.id }, () => replyToMessage(row))
 
 			logSystemEvent({
 				operationId: row.operationId,
@@ -579,12 +582,10 @@ export const messageRouter = router({
 			}
 		}),
 
-	// Per-recipient read indicator, aggregated by Moyen (a Moyen is "read" as
-	// soon as one of its current crew has read it), detail by
-	// person still available. The recipient set is computed live from the
-	// target's *current* Assets, not a guest list snapshotted at send time —
-	// same "who could have read this is a live question" precedent as the
-	// former `broadcast.recipients`.
+	// Per-recipient read indicator, aggregated by Moyen (a Moyen is "read" as soon as one of its
+	// current crew has read it), detail by person still available. The recipient set is computed
+	// live from the target's *current* Assets, not a guest list snapshotted at send time: same
+	// "who could have read this is a live question" precedent as the former `broadcast.recipients`.
 	recipients: protectedProcedure
 		.input(z.object({ messageId: z.string().uuid() }))
 		.output(

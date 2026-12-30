@@ -113,8 +113,7 @@ export const realtimeRouter = router({
 							case 'poi.created':
 							case 'poi.updated':
 							case 'poi.deleted':
-							// A bulk import/lot deletion, same "no extra
-							// authorization boundary" as the other poi.* cases above.
+							// A bulk import/lot deletion, no extra boundary like the poi.* cases above.
 							case 'poi.batchChanged':
 							case 'poiAssignment.created':
 							case 'poiAssignment.acknowledged':
@@ -125,6 +124,7 @@ export const realtimeRouter = router({
 							case 'poiAssignment.arrived':
 							// The crew reloads its Tournée on this, no extra boundary.
 							case 'tour.changed':
+							case 'meshcore.replies': // Payload-free, `meshcore.pendingReplies` checks access
 								yield event
 								break
 

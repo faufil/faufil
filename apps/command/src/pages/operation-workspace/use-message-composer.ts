@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type RefObject, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { trimWithMentions } from '@faufil/domain'
 import { type MessageDrafts, useThreadDraft } from './message-drafts'
 import { quoteForReply } from './message-reply'
 import { COMPOSER_MAX_HEIGHT_PX } from './messages-composer'
@@ -12,8 +13,7 @@ import {
 import type { MessageRow } from './messages-row-types'
 import type { OutgoingMessage } from './use-pending-sends'
 
-// The open fil's composer: its draft (text, Urgent, quoted message), sending it,
-// and « Répondre » from the conversation.
+// The open fil's composer: its draft, sending it, and « Répondre » from the conversation.
 export function useMessageComposer({
 	drafts,
 	target,
@@ -31,7 +31,7 @@ export function useMessageComposer({
 }) {
 	const { t } = useTranslation()
 	const threadDraft = useThreadDraft(drafts, target)
-	const { text, urgent, replyTo, files } = threadDraft
+	const { text, urgent, replyTo, files, location, mentions } = threadDraft
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `text` is read via the DOM ref, but is exactly what should re-trigger the measurement
 	useLayoutEffect(() => {
@@ -42,9 +42,10 @@ export function useMessageComposer({
 	}, [text, composerRef])
 
 	function send() {
-		// With files, the text is optional.
-		if (!canSend || (!text.trim() && files.length === 0)) return
-		sendMessage(target, { text: text.trim(), urgent, quote: replyTo, files })
+		// With files or a place, the text is optional.
+		if (!canSend || (!text.trim() && files.length === 0 && !location)) return
+		const sent = trimWithMentions(text, mentions)
+		sendMessage(target, { ...sent, urgent, quote: replyTo, files, location })
 		threadDraft.clear()
 	}
 

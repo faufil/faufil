@@ -1,10 +1,11 @@
 import { db, eq, pool, positions, trackers } from '@faufil/db'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import { resolveAssetPauseIntervals } from '../position-report'
+import { mqttClient } from '../realtime'
+import { openedOperationWithAssetAs } from '../testing/opened-operation'
 import {
 	createCaller,
-	createOperationWithAssetAs,
 	createOrganizationAs,
 	signUpAndAuthenticate,
 	waitFor,
@@ -58,7 +59,7 @@ describe('tracker reception after unbind', () => {
 	it('answers NOT_FOUND and records nothing once the device is unbound', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const device = await createDevice(ctx, org.id)
 		const { trackerId } = await caller.organizationTracker.bind({
@@ -77,8 +78,8 @@ describe('tracker reception after unbind', () => {
 	it('feeds only the new Moyen after unbind then bind to another one', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const first = await createOperationWithAssetAs(ctx, org.id)
-		const second = await createOperationWithAssetAs(ctx, org.id)
+		const first = await openedOperationWithAssetAs(ctx, org.id)
+		const second = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const device = await createDevice(ctx, org.id)
 		const { trackerId } = await caller.organizationTracker.bind({
@@ -103,7 +104,7 @@ describe('tracker reception during a Pause', () => {
 	it('drops a nodeId reading captured during the Pause and keeps one captured before it', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const device = await createDevice(ctx, org.id)
 		await caller.organizationTracker.bind({
@@ -131,7 +132,7 @@ describe('tracker reception during a Pause', () => {
 	it('drops a secret reading captured during the Pause without an error', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
 		const secret = crypto.randomUUID()
 		const trackerId = crypto.randomUUID()
 		await db.insert(trackers).values({
@@ -168,7 +169,7 @@ describe('organizationTracker.bind checks', () => {
 
 		const other = await signUpAndAuthenticate()
 		const otherOrg = await createOrganizationAs(other.ctx)
-		const { operation, asset } = await createOperationWithAssetAs(other.ctx, otherOrg.id)
+		const { operation, asset } = await openedOperationWithAssetAs(other.ctx, otherOrg.id)
 		await expect(
 			createCaller(other.ctx).organizationTracker.bind({
 				organizationTrackerId: device.id,
@@ -181,8 +182,8 @@ describe('organizationTracker.bind checks', () => {
 	it('ends a binding left on a closed Operation and binds to the next one', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const closed = await createOperationWithAssetAs(ctx, org.id)
-		const next = await createOperationWithAssetAs(ctx, org.id)
+		const closed = await openedOperationWithAssetAs(ctx, org.id)
+		const next = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const device = await createDevice(ctx, org.id)
 		const { trackerId: firstId } = await caller.organizationTracker.bind({
@@ -212,8 +213,8 @@ describe('organizationTracker.bind checks', () => {
 	it('still refuses a second binding while the first Operation is not closed', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const org = await createOrganizationAs(ctx)
-		const first = await createOperationWithAssetAs(ctx, org.id)
-		const second = await createOperationWithAssetAs(ctx, org.id)
+		const first = await openedOperationWithAssetAs(ctx, org.id)
+		const second = await openedOperationWithAssetAs(ctx, org.id)
 		const caller = createCaller(ctx)
 		const device = await createDevice(ctx, org.id)
 		await caller.organizationTracker.bind({
@@ -231,27 +232,27 @@ describe('organizationTracker.bind checks', () => {
 	})
 })
 
-describe('tracker reception by secret', () => {
-	async function seedFake(ctx: Context) {
-		const org = await createOrganizationAs(ctx)
-		const { operation, asset } = await createOperationWithAssetAs(ctx, org.id)
-		const secret = crypto.randomUUID()
-		const trackerId = crypto.randomUUID()
-		await db.insert(trackers).values({
-			id: trackerId,
-			operationId: operation.id,
-			kind: 'fake',
-			label: 'Faux moyen',
-			secretHash: hashTrackerSecret(secret),
-			assetId: asset.id,
-		})
-		const device = createCaller({
-			session: null,
-			headers: new Headers({ 'x-tracker-secret': secret }),
-		})
-		return { asset, trackerId, device }
-	}
+async function seedFake(ctx: Context) {
+	const org = await createOrganizationAs(ctx)
+	const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
+	const secret = crypto.randomUUID()
+	const trackerId = crypto.randomUUID()
+	await db.insert(trackers).values({
+		id: trackerId,
+		operationId: operation.id,
+		kind: 'fake',
+		label: 'Faux moyen',
+		secretHash: hashTrackerSecret(secret),
+		assetId: asset.id,
+	})
+	const device = createCaller({
+		session: null,
+		headers: new Headers({ 'x-tracker-secret': secret }),
+	})
+	return { asset, trackerId, device }
+}
 
+describe('tracker reception by secret', () => {
 	it('keeps moving a fake Moyen that is not in Pause', async () => {
 		const { ctx } = await signUpAndAuthenticate()
 		const { asset, device } = await seedFake(ctx)
@@ -268,5 +269,50 @@ describe('tracker reception by secret', () => {
 			device.tracker.report({ ...reading(new Date()), accuracy: 8 }),
 		).rejects.toMatchObject({ code: 'UNAUTHORIZED' })
 		expect(await positionsOf(asset.id)).toHaveLength(0)
+	})
+})
+
+describe('the same tracker reading sent twice', () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
+	function publishesOf(calls: unknown[][], trackerId: string) {
+		return calls.filter(([topic]) => String(topic).endsWith(`/tracker-${trackerId}`))
+	}
+
+	it('by secret, stores one row and broadcasts once', async () => {
+		const { ctx } = await signUpAndAuthenticate()
+		const { asset, trackerId, device } = await seedFake(ctx)
+		const sent = { ...reading(new Date()), accuracy: 8 }
+		const publish = vi.spyOn(mqttClient, 'publishAsync')
+
+		await device.tracker.report(sent)
+		await device.tracker.report(sent)
+
+		expect(await positionsOf(asset.id)).toHaveLength(1)
+		expect(publishesOf(publish.mock.calls, trackerId)).toHaveLength(1)
+	})
+
+	it('by node id, keeps the first row even when the second has other coordinates', async () => {
+		const { ctx } = await signUpAndAuthenticate()
+		const org = await createOrganizationAs(ctx)
+		const { operation, asset } = await openedOperationWithAssetAs(ctx, org.id)
+		const caller = createCaller(ctx)
+		const device = await createDevice(ctx, org.id)
+		const { trackerId } = await caller.organizationTracker.bind({
+			organizationTrackerId: device.id,
+			operationId: operation.id,
+			assetId: asset.id,
+		})
+		const capturedAt = new Date()
+		const publish = vi.spyOn(mqttClient, 'publishAsync')
+
+		await caller.tracker.reportByNode({ nodeId: device.nodeId, ...reading(capturedAt) })
+		await caller.tracker.reportByNode({ nodeId: device.nodeId, ...reading(capturedAt), lat: 48.9 })
+
+		const rows = await positionsOf(asset.id)
+		expect(rows.map((row) => row.lat)).toEqual([48.85])
+		expect(publishesOf(publish.mock.calls, trackerId)).toHaveLength(1)
 	})
 })

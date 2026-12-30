@@ -14,6 +14,7 @@ import type { ThreadTarget } from './messages-panel-helpers'
 import type { AssetPositionRow } from './messages-row-types'
 import { threadNature } from './messages-thread-helpers'
 import { ThreadAvatar } from './messages-thread-list'
+import { useAssetHasNoUser } from './no-user'
 
 interface MessagesConversationHeaderProps {
 	target: ThreadTarget
@@ -29,13 +30,14 @@ interface MessagesConversationHeaderProps {
 
 // The header's context line, derived from what the Workspace already holds
 // (teams/assets/positions), never a new query. `null` for the Organisation fil, which the
-// maquette leaves blank. A plain function, not a hook: `t` is passed in.
+// maquette leaves blank. A plain function, not a hook: `t` and « Sans utilisateur » passed in.
 export function resolveContextLine(
 	target: ThreadTarget,
 	teams: Array<TeamRow>,
 	assets: Array<AssetRow>,
 	positionByAssetId: Map<string, AssetPositionRow>,
 	t: (key: string, options?: Record<string, unknown>) => string,
+	noUser = false,
 ): string | null {
 	if (target.targetType === 'operation') {
 		// Two independent counts can't each pluralize inside one interpolated
@@ -52,8 +54,9 @@ export function resolveContextLine(
 		const asset = assets.find((a) => a.id === target.targetAssetId)
 		const team = asset?.teamId ? teams.find((tm) => tm.id === asset.teamId) : undefined
 		const position = target.targetAssetId ? positionByAssetId.get(target.targetAssetId) : undefined
-		const tier = getPresenceTier(position?.lastCapturedAt)
-		const presence = presenceCompactLabel(t, tier, position?.lastCapturedAt)
+		const presence = noUser
+			? t('workspace.moyenLine.noUser')
+			: presenceCompactLabel(t, getPresenceTier(position?.lastCapturedAt), position?.lastCapturedAt)
 		return team
 			? t('workspace.messages.context.asset', { teamName: team.name, presence })
 			: t('workspace.messages.context.assetNoTeam', { presence })
@@ -74,7 +77,8 @@ export function MessagesConversationHeader({
 }: MessagesConversationHeaderProps) {
 	const { t } = useTranslation()
 	const nature = threadNature(target)
-	const contextLine = resolveContextLine(target, teams, assets, positionByAssetId, t)
+	const noUser = useAssetHasNoUser(target.targetAssetId)
+	const contextLine = resolveContextLine(target, teams, assets, positionByAssetId, t, noUser)
 	const crew = useAssetLook(target.targetAssetId)?.crew // Stacked on the right
 	// The search field is folded behind the magnifier button by
 	// default, giving the transcript the space back; toggling the button

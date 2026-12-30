@@ -14,6 +14,7 @@ import { useTRPC } from '@/lib/trpc'
 
 import { useActionColumns } from './action-columns'
 import { ActionsFilterSelects, HideSessionsToggle } from './action-filters'
+import { AdminPageHeader } from './admin-page-header'
 
 const key = 'instanceAdmin.recentActions'
 
@@ -42,6 +43,7 @@ export function RecentActionsPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader title={t('instanceAdmin.nav.actions')} />
 			<FilterBar
 				search={{
 					value: state.q,

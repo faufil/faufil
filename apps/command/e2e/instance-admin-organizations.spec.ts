@@ -11,13 +11,12 @@ test.setTimeout(300_000)
 const SLOW_LIST = { timeout: 120_000 }
 
 // Organisations, an Organisation's fiche, Invitations and Opérations in the shared
-// table. The captures are compared by hand with docs/design-refs/2281-administration-instance/
-// renders/admin-02 to admin-05, in light, dark and English.
-//
+// table. The captures are compared by hand with docs/design-refs/2832-administration-instance-v2/
+// renders/04-organisations, 05-fiche-organisation, 06-invitations and 20-organisations-sombre.
 // `loginAsNewUser` provisions its e2e user as an Instance Manager.
 const CAPTURE_DIR = path.resolve(
 	__dirname,
-	'../../../docs/design-refs/2281-administration-instance/impl',
+	'../../../docs/design-refs/2832-administration-instance-v2/impl',
 )
 
 async function seed(page: Page, prefix: string, operationName: string) {
@@ -99,9 +98,9 @@ test('Administration d’instance : Organisations, fiche, Invitations, Opératio
 	// Opérations: the name search, and status chips counted by the server.
 	await page.goto('/instance-admin/operations')
 	await page.getByRole('searchbox', { name: "Nom de l'Opération" }).fill(suffix)
+	await page.getByRole('button', { name: /^En préparation 1$/ }).click(SLOW_LIST) // opens on the open ones
 	await expect(page.getByRole('row')).toHaveCount(2, SLOW_LIST)
 	await expect(page.getByRole('row').nth(1)).toContainText(operationName)
-	await expect(page.getByRole('button', { name: /^En préparation 1$/ })).toBeVisible()
 	await page.getByRole('button', { name: /^Clôturées 0$/ }).click()
 	await expect(page).toHaveURL('/instance-admin/operations?status=CLOSED')
 	await expect(page.getByText('Aucune Opération.')).toBeVisible(SLOW_LIST)
@@ -129,13 +128,14 @@ for (const mode of MODES) {
 
 		// The invitations window hides the table behind it: that screen waits for the window.
 		const screens = [
-			{ file: 'admin-02-adminorgs', url: '/instance-admin/organizations', ready: 'table' },
+			{ file: '04-organisations', url: '/instance-admin/organizations', ready: 'table' },
+			{ file: '06-invitations', url: '/instance-admin/organizations/invitations', ready: 'table' },
 			{
-				file: 'admin-04-admininvitations',
+				file: '06-invitations-fenetre',
 				url: '/instance-admin/organizations/invitations?create=true',
 				ready: 'dialog',
 			},
-			{ file: 'admin-05-adminoperations', url: '/instance-admin/operations', ready: 'table' },
+			{ file: '07-operations', url: '/instance-admin/operations', ready: 'table' },
 		] as const
 		for (const screen of screens) {
 			await page.goto(screen.url)
@@ -148,7 +148,7 @@ for (const mode of MODES) {
 		await page.getByRole('searchbox').fill(suffix)
 		await page.getByRole('link', { name: new RegExp(`Secours du Val ${suffix}`) }).click()
 		await expect(page.getByRole('table').first()).toBeVisible()
-		await capture(page, `admin-03-adminorgfiche-${mode.name}`)
+		await capture(page, `05-fiche-organisation-${mode.name}`)
 	})
 }
 

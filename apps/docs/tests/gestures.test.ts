@@ -2,84 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { transformGestures } from '../src/remark/gestures'
 import type { MdNode } from '../src/remark/mdast'
 import pageModel from '../src/remark/page-model'
+import {
+	CAPTURE,
+	attr,
+	details,
+	find,
+	gesture,
+	heading,
+	icon,
+	image,
+	page,
+	para,
+	props,
+	root,
+	strong,
+	text,
+} from './mdast-builders'
 
-// Pages par gestes : le greffon lit des arbres Markdown déjà analysés, écrits ici à la
-// main comme remark les produit.
-
-const text = (value: string): MdNode => ({ type: 'text', value })
-const strong = (value: string): MdNode => ({ type: 'strong', children: [text(value)] })
-const para = (...children: MdNode[]): MdNode => ({ type: 'paragraph', children })
-const heading = (depth: number, ...children: MdNode[]): MdNode => ({
-	type: 'heading',
-	depth,
-	children,
-})
-const icon = (name: string): MdNode => ({
-	type: 'textDirective',
-	name: 'icone',
-	children: [text(name)],
-})
-const gesture = (name: string, title: string) => heading(3, icon(name), text(` ${title}`))
-const image = (url: string) => para({ type: 'link', url, title: null, children: [text('Capture')] })
-const steps = (...items: string[]): MdNode => ({
-	type: 'list',
-	ordered: true,
-	children: items.map((value) => ({ type: 'listItem', children: [para(text(value))] })),
-})
-const details = (...children: MdNode[]): MdNode => ({
-	type: 'containerDirective',
-	name: 'details',
-	children,
-})
-const group = (title: string): MdNode => ({
-	type: 'leafDirective',
-	name: 'groupe',
-	children: [text(title)],
-})
-const root = (...children: MdNode[]): MdNode => ({ type: 'root', children })
-const attr = (node: MdNode | undefined, name: string) =>
-	node?.attributes?.find((a) => a.name === name)?.value
-const props = (node: MdNode | undefined) => node?.data?.hProperties as Record<string, string>
-const find = (node: MdNode, name: string): MdNode[] => [
-	...(node.name === name ? [node] : []),
-	...(node.children ?? []).flatMap((c) => find(c, name)),
-]
-
-const CAPTURE = '/img/captures/fr/coordination/creer-un-moyen.webp'
-
-function page(): MdNode {
-	return root(
-		heading(1, text('Moyens et équipes')),
-		heading(2, text('À quoi ça sert')),
-		para(text('Un Moyen est suivi.')),
-		heading(2, text('Côté coordination')),
-		group('Préparer'),
-		gesture('plus', 'Créer les Moyens {#créer-les-moyens-et-les-équipes}'),
-		para(text('Un par personne.')),
-		steps('Ouvrez Paramètres.', 'Cliquez sur Créer.'),
-		image(CAPTURE),
-		para(strong('Exemple.'), text(' Patrouille Archiane.')),
-		details(para(text('Supprimer une Équipe garde ses Moyens.'))),
-		gesture('list', 'Lire la liste'),
-		para(text('Une ligne par Moyen.')),
-		heading(2, text('Côté terrain')),
-		gesture('user', 'Voir son Moyen'),
-		heading(2, text('Sans réseau')),
-		{
-			type: 'list',
-			ordered: false,
-			children: [
-				{ type: 'listItem', children: [para(strong('Pas de réseau.'), text(' Réessayez.'))] },
-			],
-		},
-		heading(2, text('Limites et problèmes fréquents')),
-		{
-			type: 'list',
-			ordered: false,
-			children: [{ type: 'listItem', children: [para(strong('Refusé.'), text(' Un Éditeur.'))] }],
-		},
-	)
-}
+// Pages par gestes : le greffon lit des arbres Markdown déjà analysés (`mdast-builders.ts`).
 
 describe('pages par gestes', () => {
 	it('range « Côté coordination » et « Côté terrain » dans deux onglets, à leur place', () => {
@@ -114,7 +54,9 @@ describe('pages par gestes', () => {
 			'doc-gesture doc-gesture--media',
 			'doc-gesture',
 		])
-		const title = find(cards[0], 'div')[0].children?.[0]
+		const [head] = find(cards[0], 'div')[0].children ?? []
+		const [badge, title] = head.children ?? []
+		expect([badge.name, attr(badge, 'name')]).toEqual(['DocGestureIcon', 'plus'])
 		expect(props(title).id).toBe('créer-les-moyens-et-les-équipes')
 		expect(title?.children?.map((c) => c.value)).toEqual(['Créer les Moyens'])
 	})

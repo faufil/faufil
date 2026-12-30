@@ -9,11 +9,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { persistKnownSosOperation } from './known-sos'
 import type { OutboxTrpcClient } from './outbox-send'
+import { type SosReceipt, receiptOf } from './sos-receipt'
 import type { ActiveAlertView } from './sos-state'
 
 const OWN_SOS_STORAGE_KEY = 'faufil-field-own-sos'
 
-export interface OwnSos {
+export interface OwnSos extends SosReceipt {
 	operationId: string
 	alertId: string
 	acknowledged: boolean
@@ -43,6 +44,7 @@ export async function raiseAndKeepSos(
 			alertId: alert.id,
 			acknowledged: alert.state === 'acknowledged',
 			savedAt: Date.now(),
+			...receiptOf(alert),
 		})
 	} catch {
 		// Best-effort, like known-sos.ts: the next server answer writes it again.
@@ -60,6 +62,8 @@ export async function loadOwnSos(): Promise<OwnSos | null> {
 			alertId: parsed.alertId,
 			acknowledged: parsed.acknowledged === true,
 			savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : 0,
+			...(typeof parsed.receivedAt === 'number' ? { receivedAt: parsed.receivedAt } : {}),
+			...(typeof parsed.by === 'string' ? { by: parsed.by } : {}),
 		}
 	} catch {
 		return null
@@ -79,6 +83,7 @@ export function ownSosFromAlerts(
 		alertId: alert.id,
 		acknowledged: alert.state === 'acknowledged',
 		savedAt,
+		...receiptOf(alert),
 	}
 }
 

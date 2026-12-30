@@ -74,7 +74,7 @@ function overlaps(a: Box, b: Box): boolean {
 }
 
 // The « Position au » banner sits top centre: none of the map's own buttons
-// (Réglages carte, Calques, zoom) may cover it, in the past or live.
+// (Affichage de la carte, Calques, zoom) may cover it, in the past or live.
 test('the Rejeu banner is not covered by the map buttons', async ({ page }) => {
 	const { operationId } = await setUpReplayOperation(page)
 	const box = await openReplay(page, operationId)
@@ -88,7 +88,7 @@ test('the Rejeu banner is not covered by the map buttons', async ({ page }) => {
 	const bannerBox = await banner.boundingBox()
 	if (!bannerBox) throw new Error('the Rejeu banner has no bounding box')
 	const controls = [
-		page.getByRole('button', { name: 'Réglages carte' }),
+		page.getByRole('button', { name: 'Affichage de la carte' }),
 		...(await page.getByRole('button', { name: 'Calques', exact: true }).all()),
 		page.locator('.maplibregl-ctrl-top-right'),
 	]

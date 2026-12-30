@@ -44,7 +44,10 @@ export const ICONS: Record<string, IconNode> = {
 		['path', { d: 'M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2' }],
 		['path', { d: 'M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16' }],
 	],
+	check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+	'chevron-down': [['path', { d: 'm6 9 6 6 6-6' }]],
 	'chevron-right': [['path', { d: 'm9 18 6-6-6-6' }]],
+	cloud: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }]],
 	'circle-pause': [
 		['circle', { cx: '12', cy: '12', r: '10' }],
 		['line', { x1: '10', x2: '10', y1: '15', y2: '9' }],

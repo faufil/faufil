@@ -7,16 +7,16 @@ import { LayersCountBadge, useShownLayerCount } from './map-layers-count'
 import { MapLayersTreeSection } from './map-layers-tree-section'
 import { useOptionalOperationWorkspace } from './workspace-context'
 
+// After « Affichage de la carte » at 16px: 16px + its 36px + an 8px gap.
 const TRIGGER_CLASS =
-	// Design: réglages sits at left:16px (top-4 left-4), Calques at left:60px,
-	// 16px + this button's own 36px (size-9) + an 8px gap.
 	'absolute top-4 left-[60px] z-40 flex size-9 items-center justify-center rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 hover:bg-accent'
 
-// The map's « Calques » button, beside Réglages. In the
-// Calques tab it opens and closes the panel; from any other tab it opens a
-// floating window with the same tree. Badge: Calques and Sources shown on this
-// map. The public space has no workspace and no tree to manage, so no button.
-export function MapLayersPopover({ operationId }: { operationId: string }) {
+// The map's « Calques » button. In the Calques tab it opens and closes the panel; from any
+// other tab a floating window with the same tree, which `onOpen` tells « Affichage de la
+// carte » to make way for. Badge: Calques and Sources shown on this map. The public space
+// has no workspace and no tree to manage, so no button.
+export function MapLayersPopover(props: { operationId: string; onOpen?: () => void }) {
+	const { operationId, onOpen } = props
 	const { t } = useTranslation()
 	const workspace = useOptionalOperationWorkspace()
 	const shownCount = useShownLayerCount(operationId)
@@ -46,7 +46,7 @@ export function MapLayersPopover({ operationId }: { operationId: string }) {
 	}
 
 	return (
-		<Popover>
+		<Popover onOpenChange={(open) => open && onOpen?.()}>
 			<PopoverTrigger asChild>
 				<button
 					type="button"

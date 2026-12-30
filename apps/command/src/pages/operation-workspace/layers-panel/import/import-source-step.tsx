@@ -18,11 +18,12 @@ const ADDRESS_FORMATS = [
 	'overpass',
 	'arcgis',
 	'vrt',
+	'gpx',
 	'geopackage',
 	'archive',
 ] as const
 
-// Step 1 — drop a file (GeoJSON, KML, GeoPackage, zipped shapefile, PNG or JPG),
+// Step 1 — drop a file (GeoJSON, KML, GPX, GeoPackage, zipped shapefile, PNG or JPG),
 // or paste the address of a source.
 export function ImportSourceStep({
 	operationId,
@@ -95,7 +96,7 @@ export function ImportSourceStep({
 				ref={fileInputRef}
 				type="file"
 				data-testid="layer-import-file"
-				accept=".geojson,.json,.kml,.gpkg,.zip,.png,.jpg,.jpeg"
+				accept=".geojson,.json,.kml,.gpx,.gpkg,.zip,.png,.jpg,.jpeg"
 				className="hidden"
 				onChange={(event) => {
 					const file = event.target.files?.[0]

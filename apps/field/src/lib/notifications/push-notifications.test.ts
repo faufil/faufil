@@ -1,7 +1,7 @@
 // device-address.ts persists through AsyncStorage — mocked here the same way
 // active-operation.test.ts does, since it isn't globally mocked in jest.setup.js.
 jest.mock('@react-native-async-storage/async-storage', () => {
-	let store: Record<string, string> = {}
+	const store: Record<string, string> = {}
 	return {
 		__esModule: true,
 		default: {
@@ -14,9 +14,6 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 				delete store[key]
 				return Promise.resolve()
 			}),
-			__clear: () => {
-				store = {}
-			},
 		},
 	}
 })
@@ -48,7 +45,7 @@ describe('startPush', () => {
 		const unavailable = fakeProvider('unifiedpush', false)
 		const { deps: d, registered } = deps({
 			providers: [unavailable.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -59,7 +56,10 @@ describe('startPush', () => {
 
 	it('skips a provider whose channel the server does not announce', async () => {
 		const fake = fakeProvider('apns')
-		const { deps: d } = deps({ providers: [fake.provider], announcedChannels: ['unifiedpush'] })
+		const { deps: d } = deps({
+			providers: [fake.provider],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
+		})
 		startPush(d)
 		await tick()
 		expect(fake.startCalls).toBe(0)
@@ -70,7 +70,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, registered } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -90,7 +90,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, registered } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -108,7 +108,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, deregistered } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -124,7 +124,7 @@ describe('startPush', () => {
 		await persistPushRegistration({ channel: 'apns', address: 'apns-token-old' })
 		const { deps: d, deregistered } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -139,7 +139,7 @@ describe('startPush', () => {
 		})
 		const { deps: d, deregistered } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -150,7 +150,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, displayed } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -164,7 +164,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, displayed } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -189,7 +189,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, displayed } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()
@@ -203,7 +203,7 @@ describe('startPush', () => {
 		const fake = fakeProvider('unifiedpush')
 		const { deps: d, displayed } = deps({
 			providers: [fake.provider],
-			announcedChannels: ['unifiedpush'],
+			fetchAnnouncedChannels: async () => ['unifiedpush'],
 		})
 		startPush(d)
 		await tick()

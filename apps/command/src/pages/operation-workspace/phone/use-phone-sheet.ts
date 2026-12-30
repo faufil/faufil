@@ -1,4 +1,6 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+
+import type { MeasureEntries } from '../map-measure/measure-entries'
 
 import type { useMapLocate } from '../use-map-locate'
 import type { SheetHeight } from './phone-sheet'
@@ -14,7 +16,20 @@ export function usePhoneSheet() {
 		() => setSheetHeight((height) => (height === 'high' ? 'medium' : height)),
 		[],
 	)
-	return { sheetHeight, setSheetHeight, revealMap, mapInset, setMapInset }
+	// « Mesurer » open: held here, so a tab of the bottom bar closes it, on either side of 768 px.
+	const [measureOpen, setMeasureOpen] = useState(false)
+	// « Mesurer »'s entries, written by the map at each render, read by the selection's « ⋯ » when it opens.
+	const measureEntries = useRef<MeasureEntries | null>(null)
+	return {
+		sheetHeight,
+		setSheetHeight,
+		revealMap,
+		mapInset,
+		setMapInset,
+		measureOpen,
+		setMeasureOpen,
+		measureEntries,
+	}
 }
 
 export type PhoneSheet = ReturnType<typeof usePhoneSheet>

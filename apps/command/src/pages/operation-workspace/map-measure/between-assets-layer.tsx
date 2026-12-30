@@ -89,10 +89,13 @@ const LinkLabel = memo(function LinkLabel(props: {
 	)
 })
 
-/** Must be a child of <MapLibreMap>. */
-export function BetweenAssetsLayer({ between }: { between: BetweenAssets }) {
+const NO_PAIRS: BetweenAssets['pairs'] = []
+
+/** Must be a child of <MapLibreMap>. `thin`: the fine lines between every pair, not on a phone. */
+export function BetweenAssetsLayer({ between, thin }: { between: BetweenAssets; thin: boolean }) {
 	const now = useNow()
-	const { hovered, nearest, pairs } = between
+	const { hovered, nearest } = between
+	const pairs = thin ? between.pairs : NO_PAIRS
 	// On the parts that change, not on `between`: a new object at every render of the map.
 	const labelled = useMemo(() => labelledLinks({ hovered, nearest }), [hovered, nearest])
 	const data = useMemo(() => linesGeoJSON({ hovered, pairs }, labelled), [hovered, pairs, labelled])

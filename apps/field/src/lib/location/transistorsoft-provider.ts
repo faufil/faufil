@@ -3,9 +3,9 @@
 // builds with no license key; a production license is a separate future decision,
 // not required to build or verify this provider.
 //
-// `ready()` must only be called once per app lifecycle (transistorsoft's own
-// requirement) — memoized here so the LocationProvider interface's `start()`/
-// `stop()` stay simple and idempotent from the caller's side.
+// `ready()` is called by sdk-ready.ts: once at startup, and again on Android when the
+// screen was destroyed while the process lived on, so the LocationProvider interface's
+// `start()`/`stop()` stay simple and idempotent from the caller's side.
 
 import { Platform } from 'react-native'
 
@@ -18,38 +18,23 @@ import { Platform } from 'react-native'
 // `TypeError: Cannot read property 'Always' of undefined` on the named-import
 // version of this code.
 import BackgroundGeolocation, {
-	type HttpEvent,
 	type Location,
 	type Subscription,
 } from 'react-native-background-geolocation'
 
 import { sdkBatteryLevelPercent, sdkSensorValueOrNull } from '@faufil/domain'
-import { loadActiveOperationId } from '../active-operation'
-import { getAuthToken, loadCachedToken } from '../auth-client'
 import { reportDeviceEvent } from '../device-event'
 
 import { isFieldDebugLoggingEnabled } from '../field-debug'
-import { persistLastReportedAt } from '../last-report'
-import { recordRequestFailed, recordRequestSucceeded } from '../liaison-store'
-import { loadMissionContext } from '../mission-context'
-import { loadStoredSelection, resolveProfile } from '../server-profile'
-import { loadSoloOuting } from '../solo-outing-store'
-import { loadTrialGuard, showsTrialIndicator } from '../trial-guard-store'
-import {
-	fieldDebugLog,
-	fieldDebugLogReading,
-	getFieldDebugLog,
-	summarizeLicenseStatus,
-} from './debug-log'
+import { fieldDebugLog, fieldDebugLogReading } from './debug-log'
+import { logSoloReading, resetSoloReadingTrace } from './reading-trace'
 import { SOLO_AWAKE_FIX_INTERVAL_MS, type SdkRuntimeState, buildSdkConfig } from './sdk-config'
-import { ensureServiceNotificationChannel } from './service-notification'
+import { EMPTY_RUNTIME, acceptedCount, createSdkReadiness } from './sdk-ready'
+
+// headless-task.ts reads the `http` event exactly as the foreground listener does.
+export { acceptedCount }
 import type { BatteryOptimizationStatus, LocationProvider } from './types'
 
-// L'ingestion REST du service HTTP natif. Versionnée : l'URL est persistée
-// dans la config native des appareils déployés, la renommer les laisserait en rade.
-const POSITION_SYNC_PATH = '/api/v1/position'
-
-let readyPromise: Promise<boolean> | null = null
 let locationSubscription: Subscription | null = null
 let heartbeatSubscription: Subscription | null = null
 let connectivitySubscription: Subscription | null = null
@@ -70,15 +55,6 @@ let attachGeneration = 0
 // side effect of mounting.
 let acquisitionPaused = false
 
-// `buildSdkConfig`'s runtime half, seeded at cold start, kept for every `reset()`.
-const EMPTY_RUNTIME: SdkRuntimeState = {
-	url: null,
-	token: null,
-	operationId: null,
-	paused: false,
-	soloAwake: false,
-	trialIndicator: false,
-}
 let runtime: SdkRuntimeState = EMPTY_RUNTIME
 // Serializes the `reset()` calls a quick start/end of a Sortie could otherwise interleave.
 let configChain: Promise<void> = Promise.resolve()
@@ -94,52 +70,6 @@ function detachSubscriptions(): void {
 	connectivitySubscription = null
 	motionSubscription?.remove()
 	motionSubscription = null
-}
-
-// The three fields the native HTTP service needs to work with no JS
-// running at all: where to POST, with which credential, and for which Operation.
-//
-// They are read from the SAME persisted sources the headless task already relies on
-// (AsyncStorage / Keychain, all plain functions rather than hooks) because the moment
-// they matter most is precisely the moment there is no React tree to ask: a cold start
-// that stops at the login screen, or a JS process the OS restarted headless.
-//
-// The ordering is load-bearing. `ready({reset: true})` re-applies its literal on every
-// cold start; anything written only by `setConfig` is wiped there. Seeding must therefore
-// happen BEFORE `ready()`, not after it — pushing these afterwards would leave a window
-// (however short) where the SDK holds `autoSync` with no URL, and would leave them gone
-// entirely on any start that never reaches an authenticated screen.
-async function loadPersistedSyncConfig(): Promise<SdkRuntimeState> {
-	try {
-		const [selection, operationId, missionContext] = await Promise.all([
-			loadStoredSelection(),
-			loadActiveOperationId(),
-			// The Pause state has to be seeded too, from the same persisted context
-			// the headless task reads. Without it, a cold start during a Pause would resume
-			// uploading until React mounted and said otherwise.
-			loadMissionContext(),
-		])
-		// The in-memory token cache is empty in a freshly (re)started process — App.tsx
-		// awaits this same call at boot, but a headless restart never runs App.tsx.
-		await loadCachedToken()
-		// The phone's own copy of the running Sortie: `ready({reset: true})`
-		// would otherwise drop the awake settings on every cold start.
-		const soloOuting = operationId ? await loadSoloOuting(operationId) : null
-		const trialGuard = operationId ? await loadTrialGuard(operationId) : null
-		return {
-			url: `${resolveProfile(selection).apiUrl}${POSITION_SYNC_PATH}`,
-			token: getAuthToken(),
-			operationId,
-			paused: missionContext?.assetStatus?.code === 'unavailable',
-			soloAwake: soloOuting !== null,
-			trialIndicator: showsTrialIndicator(trialGuard),
-		}
-	} catch (error) {
-		// Never let a storage read failure stop `ready()`: tracking without native sync
-		// is degraded, tracking not starting at all is a silent outage.
-		console.warn('[transistorsoftProvider] could not seed native sync config', error)
-		return EMPTY_RUNTIME
-	}
 }
 
 // iOS has no time-based interval: while a Sortie keeps the SDK awake, ask
@@ -193,126 +123,23 @@ function applyRuntimeConfig(): Promise<void> {
 	return configChain
 }
 
-// « le serveur a-t-il RETENU ce lot ? », lu dans le corps de la réponse.
-//
-// Un rejet définitif répond 2xx (Pause, pas d'Assignment), donc
-// `event.success` ne veut plus dire « position retenue ». S'y fier ferait avancer le
-// chronomètre pendant une Pause, ce qui est exactement une régression déjà livrée : la
-// notification annoncerait des transmissions fraîches alors que rien n'est enregistré.
-//
-// Tolérant par construction : un corps absent, illisible ou d'une forme inattendue compte
-// pour zéro accepté. Se tromper dans ce sens fige le chronomètre, ce qui se voit ; se
-// tromper dans l'autre le fait mentir, ce qui ne se voit pas.
-//
-// Exportée pour que headless-task.ts applique exactement la même lecture à
-// l'événement headless `http` (mêmes champs `success`/`responseText`, source unique).
-export function acceptedCount(responseText: string | null | undefined): number {
-	if (!responseText) return 0
-	try {
-		const body = JSON.parse(responseText) as { accepted?: unknown }
-		return typeof body.accepted === 'number' && body.accepted > 0 ? body.accepted : 0
-	} catch {
-		return 0
-	}
-}
+// Cold start: the module adopts the persisted Pause bit and runtime, so the very first
+// `requestNativeStart()` (a screen mounting before any pause/resume gesture) already knows not
+// to start acquisition back up. A recreated interface reuses the live state instead.
+const readiness = createSdkReadiness({
+	seeded(state) {
+		acquisitionPaused = state.paused
+		runtime = state
+	},
+	current: () => runtime,
+	afterReady: applyAwakeState,
+})
+const { ensureReady } = readiness
 
-// What the device sends and what the server does with it, in the field debug log.
-function logSyncHttpEvent(event: HttpEvent, accepted: number): void {
-	if (event.success && accepted > 0) {
-		fieldDebugLog(`Sync HTTP ${event.status} — ${accepted} position(s) retenue(s)`)
-	} else if (event.success) {
-		// 2xx with nothing accepted: Pause, no Assignment, invalid reading. The body carries the
-		// reason, which is the useful part.
-		fieldDebugLog(`Sync HTTP ${event.status} — lot ignoré : ${event.responseText}`)
-	} else {
-		fieldDebugLog(`Sync HTTP ÉCHEC ${event.status} — ${event.responseText}`)
-	}
-}
-
-// Subscribed once to `BackgroundGeolocation.onHttp`, in `ensureReady()`.
-function handleSyncHttpEvent(event: HttpEvent): void {
-	// The Liaison ("does the exchange really work?") used to be fed by the
-	// send outcomes of `position-report.ts`. That code is gone, so it is wired here to
-	// its exact replacement: position uploads stay the free, permanent heartbeat
-	// of the Liaison. The HTTP outcome is what counts: a batch ignored during a Pause still proves
-	// the network round trip works, which is the question asked.
-	if (event.success) recordRequestSucceeded()
-	else recordRequestFailed()
-
-	// The "last transmission" mark is written here, at module level, rather than
-	// in the `onReportAccepted` subscription of the React hook `usePositionTracking`, which only
-	// runs while `MainTabs` is mounted. This subscription lives from the first resolved
-	// `ensureReady()` for the rest of the process, including a live JS thread whose current
-	// screen never mounted that hook. A frozen or absent JS thread: see headless-task.ts
-	// (Android) and `pendingRecordCount` in active-operation-status.ts (honest fallback,
-	// typically iOS).
-	const accepted = acceptedCount(event.responseText)
-	if (event.success && accepted > 0) void persistLastReportedAt(new Date())
-	if (isFieldDebugLoggingEnabled()) logSyncHttpEvent(event, accepted)
-}
-
-// Resolves to whether the plugin was already tracking at readiness time —
-// `app.stopOnTerminate: false` means `ready()` auto-resumes tracking from a
-// previous session on its own, so a naive unconditional `start()` call right
-// after races against that auto-resume's own in-flight native start and throws
-// "Waiting for previous start action to complete". Confirmed against a real
-// device run: force-killing and relaunching the app (not a clean `stop()`)
-// reproduces this. `start()` now re-reads that state live via
-// `getState()` instead of trusting this resolved value, which is memoized for
-// the whole process lifetime and goes stale after any stop()/start() cycle.
-function ensureReady(): Promise<boolean> {
-	if (!readyPromise) {
-		// `logger` is only included when field debug logging is on
-		// (undefined otherwise), so the SDK's own default log level/volume is
-		// left untouched for everyone else. Verbose native logging is what
-		// surfaces the SDK's own license-validation lines (no dedicated JS
-		// query API exists for that state), read via `logger.getLog()` — see
-		// debug-log.ts and ProfileScreen's export action.
-		// The sync fields are READ from storage before `ready()` (see
-		// `loadPersistedSyncConfig`). The SDK notification's channel is created first.
-		readyPromise = ensureServiceNotificationChannel()
-			.then(loadPersistedSyncConfig)
-			.then((sync) => {
-				// Seed the module's own Pause bit from the same
-				// persisted source `http.autoSync` below already reads, so the very first
-				// `requestNativeStart()` this process makes (a screen mounting before any
-				// explicit pause/resume gesture has run) already knows not to start
-				// acquisition back up if the last known state was Paused.
-				acquisitionPaused = sync.paused
-				runtime = sync
-				// `reset: true` makes `ready()` apply this config on every launch instead of
-				// the one the SDK persisted natively from a previous run (which is how a device
-				// kept showing the SDK's `[CHANGEME]` placeholder in the Android
-				// background-permission dialog). The runtime-mutable fields are
-				// rehydrated from storage above rather than lost. So is the Sortie en
-				// solo: a cold start in the middle of one comes back awake.
-				return BackgroundGeolocation.ready({ reset: true, ...buildSdkConfig(sync) })
-			})
-			.then(async (state) => {
-				await applyAwakeState().catch((error: unknown) =>
-					console.warn('[transistorsoftProvider] awake start failed', error),
-				)
-				// Reads back whatever's already in the native log at this point (this
-				// very `ready()` call is the startup event whose license validation
-				// we're summarizing) rather than waiting for a later export — an
-				// explicit verdict written into the log itself, not a pointer asking
-				// the tester to go find and interpret a native log line on their own.
-				if (isFieldDebugLoggingEnabled()) {
-					const startupLog = await getFieldDebugLog()
-					fieldDebugLog(
-						`BackgroundGeolocation prêt (enabled=${state.enabled}) — ${summarizeLicenseStatus(startupLog)}`,
-					)
-				}
-				// La remontée devenant native, le journal de terrain est le
-				// SEUL endroit où l'on voit encore ce que l'appareil envoie et ce que le
-				// serveur en fait : plus aucun code JS n'est sur le chemin d'envoi. Abonné une
-				// fois ici (pas par appelant), et silencieux tant que le journal verbeux de
-				// position n'est pas activé.
-				BackgroundGeolocation.onHttp(handleSyncHttpEvent)
-				return state.enabled
-			})
-	}
-	return readyPromise
+// For the root component (index.js): its unmount and its mount in the same process.
+export const sdkInterfaceLifecycle = {
+	mounted: readiness.interfaceMounted,
+	unmounted: readiness.interfaceUnmounted,
 }
 
 // The single decision of "should this process ask the native
@@ -372,16 +199,10 @@ export function toReading(location: Location) {
 	}
 }
 
-// Shared by `requestPermission()` (prompts, then reads the answer) and
-// `getPermissionState()` (never prompts, just reads) below — both resolve the
-// same native `AuthorizationStatus` down to the same two-value contract this
-// app actually branches on. Typed as a plain `number` rather than the
-// `AuthorizationStatus` union itself: `requestPermission()` and
-// `getProviderState().status` resolve it through two different declaration
-// paths in the vendor's own types (the flat legacy `declarations/` ambient
-// module vs. the newer `@transistorsoft/background-geolocation-types`
-// package) that don't agree on the exact literal type — see this file's own
-// opening comment on the package's types being unreliable.
+// Shared by `requestPermission()` (prompts) and `getPermissionState()` (only reads): the
+// native `AuthorizationStatus` down to the two values this app branches on. A plain
+// `number`, because the vendor's two declaration paths (legacy `declarations/` and
+// `@transistorsoft/background-geolocation-types`) disagree on the literal type.
 function toPermissionState(status: number): 'granted' | 'denied' {
 	const { AuthorizationStatus } = BackgroundGeolocation
 	return status === AuthorizationStatus.Always || status === AuthorizationStatus.WhenInUse
@@ -438,6 +259,7 @@ export const transistorsoftProvider: LocationProvider = {
 					(location) => {
 						const reading = toReading(location)
 						fieldDebugLogReading('location', reading)
+						if (runtime.soloAwake) logSoloReading(location, 'location')
 						onLocation(reading)
 					},
 					(error) => console.warn('[transistorsoftProvider] onLocation error', error),
@@ -445,6 +267,7 @@ export const transistorsoftProvider: LocationProvider = {
 				heartbeatSubscription = BackgroundGeolocation.onHeartbeat((event) => {
 					const reading = toReading(event.location)
 					fieldDebugLogReading('heartbeat', reading)
+					if (runtime.soloAwake) logSoloReading(event.location, 'heartbeat')
 					onLocation(reading)
 					// The foreground half of the Journal heartbeat line. Its twin lives in
 					// headless-task.ts, for when the OS has killed this process — between them
@@ -603,6 +426,7 @@ export const transistorsoftProvider: LocationProvider = {
 		await ensureReady()
 		if (runtime.soloAwake === awake) return
 		runtime = { ...runtime, soloAwake: awake }
+		if (!awake) resetSoloReadingTrace()
 		if (isFieldDebugLoggingEnabled()) {
 			fieldDebugLog(
 				awake ? 'Sortie en solo : suivi tenu éveillé' : 'Sortie en solo : suivi habituel',

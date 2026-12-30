@@ -12,7 +12,7 @@ export const PASSWORD = 'correct-horse-battery-staple'
 export const CLIENT_ID = QGIS_APPLICATION_CLIENT_ID
 export const ALL_SCOPES =
 	'operations:read layers:read layers:write positions:read places:read offline_access'
-// NAVIS_WEB_ORIGIN's default: the App Coordination's login and consent pages.
+// FAUFIL_WEB_ORIGIN's default: the App Coordination's login and consent pages.
 export const COORDINATION_ORIGIN = 'http://localhost:5173'
 
 // RFC 6238 with Better Auth's defaults (SHA-1, 6 digits, 30 s).

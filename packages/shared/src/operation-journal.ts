@@ -1,8 +1,5 @@
-// Extends Journal coverage: `operation.update` wrote nothing to the
-// Journal before this. Split out of `routers/operation.ts` (which was
-// growing past its file-size budget) as its own cohesive unit — same "pure
-// function + its test" shape as `apps/command/src/lib/` and
-// `poi-assignment-arrival.ts` — rather than left inline.
+// What `operation.update` writes to the Journal, split out of `routers/operation.ts` as a
+// pure function and its test.
 //
 // Server-written Journal descriptions are hardcoded French, same precedent
 // as assignment.ts/zone.ts, independent of the client's i18n strings (which
@@ -111,6 +108,7 @@ export function logOperationUpdateJournal(input: {
 			actorId: input.actorId,
 			code: 'OPERATION_STATUS_CHANGED',
 			description: statusDescription,
+			newStatusCode: input.changes.status, // `ACTIVE`: the crew's phones ring
 			visibility: 'OPERATION',
 		})
 	}

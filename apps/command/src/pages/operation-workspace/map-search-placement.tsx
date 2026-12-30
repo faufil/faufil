@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 // The map search is a button after the top-left buttons (Affichage at 16px, Calques
-// at 60px, 36px wide, map-settings-popover.tsx, map-layers-popover.tsx; Mesurer at 104px
+// at 60px, 36px wide, map-display/map-display-panel.tsx, map-layers-popover.tsx; Mesurer at 104px
 // when offered, map-measure/), at every width. A click opens the field in its place, stretching
 // right up to 22rem and never over maplibre's zoom control (top-right, 10px margin, 29px wide).
 // Below 12rem of free strip before the zoom, it opens across the top of the map instead. The

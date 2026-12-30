@@ -9,6 +9,8 @@ import type { FetchedSource } from './source'
 const MAX_SOURCE_FEATURES = 300_000
 // OpenStreetMap's driver exposes five layers; the others carry relations that are not geometries we keep.
 const OSM_KEPT_LAYERS = new Set(['points', 'lines', 'multipolygons'])
+// GPX's driver also exposes `route_points` and `track_points`, which repeat every point of a trace.
+const GPX_KEPT_LAYERS = new Set(['waypoints', 'routes', 'tracks'])
 
 // The Operation's Périmètre, a WGS84 box, or null when it has none.
 export async function perimeterOf(operationId: string): Promise<Perimeter | null> {
@@ -34,7 +36,8 @@ function keptLayers(format: LayerImportFormat, infos: GdalLayerInfo[]): GdalLaye
 			info.hasGeometry &&
 			// -1 = the driver cannot count without reading (OpenStreetMap): keep it.
 			info.featureCount !== 0 &&
-			(format !== 'overpass' || OSM_KEPT_LAYERS.has(info.name)),
+			(format !== 'overpass' || OSM_KEPT_LAYERS.has(info.name)) &&
+			(format !== 'gpx' || GPX_KEPT_LAYERS.has(info.name)),
 	)
 }
 

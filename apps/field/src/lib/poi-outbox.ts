@@ -7,6 +7,7 @@ import type {
 
 import type { PoiCreationPayload } from './poi-creation-flow'
 import { type QueuedAttachment, isAttachmentLaneEntry } from './queued-attachment'
+import type { RecordsDepositEntry } from './received-records/deposit'
 import type { SoloExtendEntry } from './solo-extend'
 import { pickNext } from './sos-priority'
 import type { TourAdvanceEntry } from './tour-advance-outbox'
@@ -176,6 +177,7 @@ export type OutboxEntry =
 	| MessageSendEntry
 	| SosRaiseEntry
 	| TourAdvanceEntry
+	| RecordsDepositEntry
 
 // Upgrades a `message-send` entry read straight out of storage
 // (poi-outbox-store.ts's own `JSON.parse`, which vouches for nothing) to the
@@ -207,6 +209,7 @@ const ALWAYS_ACCEPTED_KINDS: ReadonlySet<OutboxEntry['kind']> = new Set([
 	'sos-raise',
 	'solo-check-in',
 	'solo-end',
+	'records-deposit',
 ])
 
 export type OverflowOutcome =
@@ -241,6 +244,8 @@ function naturalKeyOf(entry: OutboxEntry): string | null {
 		// A second « Naviguer » from the same point, before the first went out.
 		case 'tour-advance':
 			return `tour-advance:${entry.assetId}:${entry.fromDispatchId ?? ''}`
+		case 'records-deposit': // One deposits every record waiting, and one more for a SOS
+			return `records-deposit:${entry.operationId}:${entry.sos}`
 		// Each « Tout va bien » is kept: the next deadline answered while the first
 		// answer still waits for coverage is a second Check-in. Each extension adds up.
 		case 'solo-check-in':

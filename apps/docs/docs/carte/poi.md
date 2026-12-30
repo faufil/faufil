@@ -86,8 +86,9 @@ Trois autres chemins créent un POI :
 
 [La fenêtre Modifier le POI : le nom Source du Rays, le Type Point d'eau, la case Dangereux](/img/captures/fr/coordination/creer-un-poi.webp)
 
-Un lot de POI peut aussi venir d'un fichier GeoJSON ou KML, depuis l'onglet **Calques**
-(**Importer**).
+Un lot de POI peut aussi venir d'un fichier (GeoJSON, KML, GeoPackage, shapefile zippé) ou
+d'une adresse (WFS par exemple), depuis l'onglet **Calques** (**Importer**), voir
+[Importer un fichier ou une adresse](/carte/calques#importer-un-fichier-ou-une-adresse).
 
 La case **Dangereux** prend la valeur du Type choisi, puis reste modifiable point par point.
 Changer le Type d'un POI existant ne la change pas.

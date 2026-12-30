@@ -43,11 +43,11 @@ describe('SosBanner', () => {
 		expect(renderer.toJSON()).toBeNull()
 	})
 
-	it('says the SOS waits for the network, and does not claim it left', async () => {
+	it('says the SOS is not received yet, and does not claim it was', async () => {
 		const { renderer } = await render({ kind: 'queued' })
 		const out = texts(renderer)
-		expect(out).toContain('SOS en attente de réseau')
-		expect(out).not.toContain('SOS envoyé')
+		expect(out).toContain('SOS pas encore reçu')
+		expect(out).not.toContain('SOS reçu')
 		expect(renderer.root.findAllByProps({ testID: 'sos-lift' })).toHaveLength(0)
 	})
 
@@ -58,7 +58,7 @@ describe('SosBanner', () => {
 
 	it('lifts only after a confirmation', async () => {
 		const { renderer, onLift } = await render({ kind: 'sent', alertId: 'a1' })
-		expect(texts(renderer)).toContain('SOS envoyé')
+		expect(texts(renderer)).toContain('SOS reçu')
 		await act(async () => {
 			renderer.root.findByProps({ testID: 'sos-lift' }).props.onPress()
 		})

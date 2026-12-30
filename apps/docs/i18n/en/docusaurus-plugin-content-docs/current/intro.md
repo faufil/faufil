@@ -43,6 +43,16 @@ With Faufil Coordination, in the browser.
 4. [Turn on SOS](/securite/sos#activer)
 
 </Journey>
+<Journey icon="server" title="You are installing the server" to="/auto-hebergement">
+
+With Docker, on your own machine.
+
+1. [Check the requirements](/auto-hebergement/prerequis)
+2. [Install Faufil](/auto-hebergement/installation)
+3. [Connect the Field App](/auto-hebergement/applications#app-terrain)
+4. [Set up backups](/auto-hebergement/sauvegardes)
+
+</Journey>
 </Journeys>
 
 <HomeSections sections={['/securite', '/equipe', '/carte', '/pilotage', '/apres']} />

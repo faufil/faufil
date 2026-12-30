@@ -2,28 +2,36 @@ import { BellRing } from 'lucide-react'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { MentionCandidate, MessageMention } from '@faufil/domain'
+
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
 import type { QuotePreview } from './message-reply'
 import * as Files from './messages-composer-files'
+import { ComposerField } from './messages-composer-mentions'
 import { ComposerReadOnly, ComposerReplyQuote } from './messages-composer-parts'
+import { type AttachProps, AttachSlots, AttachedRows, hasContent } from './messages-composer-place'
 import { ComposerSendButton } from './messages-composer-send'
 import { ComposerConsumptionLink } from './messages-consumption-link'
 import type { MessageLockedReason } from './messages-panel-helpers'
+import { ComposerNoUser } from './no-user'
 
 // The field grows up to this height (~6 lines), then scrolls: the thread stays in view.
 export const COMPOSER_MAX_HEIGHT_PX = 144
 
-interface MessagesComposerProps {
+interface MessagesComposerProps extends AttachProps {
 	composerRef: RefObject<HTMLTextAreaElement | null>
 	threadLabel: string
 	draft: string
-	onDraftChange: (value: string) => void
+	onDraftChange: (value: string, mentions: MessageMention[]) => void
+	// `@` mentions a Moyen: where the names are in `draft`, and the Moyens offered.
+	mentions?: MessageMention[]
+	mentionCandidates?: readonly MentionCandidate[]
 	urgent: boolean
 	onUrgentChange: (value: boolean) => void
 	isBroadcastThread?: boolean // The Opération-wide fil's send button says « À tous »
+	targetAssetId?: string | null // A Moyen's fil: a notice above the field when nobody is assigned
 	sendText?: string // A labelled send button (« Envoyer à 3 moyens »)
 	// The message being answered, and how to drop it (the cross, or Échap).
 	replyTo?: QuotePreview | null
@@ -32,10 +40,9 @@ interface MessagesComposerProps {
 	onSend: () => void
 	isSending: boolean
 	lockedReason: MessageLockedReason | null
-	attachments?: Files.ComposerAttachments // The fil's files and refusal lines.
 }
 
-// One line: paperclip, growing field, « Urgent », send. The fil's name is the
+// One line: paperclip, place, growing field, « Urgent », send. The fil's name is the
 // placeholder; under the card only « Voir la consommation » after a space refusal.
 export function MessagesComposer(props: MessagesComposerProps) {
 	const { draft, urgent, replyTo, onCancelReply, isSending, lockedReason, attachments } = props
@@ -43,7 +50,7 @@ export function MessagesComposer(props: MessagesComposerProps) {
 	if (lockedReason) return <ComposerReadOnly reason={lockedReason} />
 	if (attachments?.isDropTarget) return <Files.ComposerDropZone />
 
-	const hasText = draft.trim() !== '' || (attachments?.files.length ?? 0) > 0
+	const sendable = hasContent(draft, props)
 	function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
 		if (event.key === 'Escape' && replyTo && onCancelReply) {
 			event.preventDefault()
@@ -55,23 +62,24 @@ export function MessagesComposer(props: MessagesComposerProps) {
 
 	return (
 		<div className="p-2">
-			<div className="rounded-xl border bg-card focus-within:border-primary">
+			<div className="relative rounded-xl border bg-card focus-within:border-primary">
+				<ComposerNoUser assetId={props.targetAssetId} />
 				{replyTo && onCancelReply ? (
 					<ComposerReplyQuote quote={replyTo} onCancel={onCancelReply} />
 				) : null}
-				<Files.ComposerFileLists attachments={attachments} />
+				<AttachedRows attachments={attachments} place={props.place} />
 				<div className="flex items-end gap-1 p-1">
-					<Files.ComposerAttachSlot attachments={attachments} />
-					<Textarea
-						ref={props.composerRef}
-						value={draft}
-						onChange={(event) => props.onDraftChange(event.target.value)}
+					<AttachSlots {...props} />
+					<ComposerField
+						composerRef={props.composerRef}
+						text={draft}
+						mentions={props.mentions ?? []}
+						candidates={props.mentionCandidates}
+						onChange={props.onDraftChange}
 						onKeyDown={handleKeyDown}
 						onPaste={(event) => Files.pasteFiles(event, attachments)}
 						placeholder={t('workspace.messages.composerPlaceholder', { name: props.threadLabel })}
-						rows={1}
-						className="min-h-8 min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
-						style={{ maxHeight: COMPOSER_MAX_HEIGHT_PX }}
+						maxHeight={COMPOSER_MAX_HEIGHT_PX}
 					/>
 					<Button
 						type="button"
@@ -89,8 +97,8 @@ export function MessagesComposer(props: MessagesComposerProps) {
 						{t('workspace.messages.urgent')}
 					</Button>
 					<ComposerSendButton
-						hasText={hasText}
-						toAll={!!props.isBroadcastThread && hasText}
+						hasText={sendable}
+						toAll={!!props.isBroadcastThread && sendable}
 						sendText={props.sendText}
 						isSending={isSending}
 						onSend={props.onSend}

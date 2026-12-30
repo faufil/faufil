@@ -1,11 +1,11 @@
 import { LAYER_IMPORT_FEATURE_THRESHOLD, type LayerImportSummary } from '@faufil/domain'
 
-// What the import wizard offers for a summarised source.
-// Up to 2 000 objects a source can become Objets de calque; above that, a
-// Calque lié in read-only, unless « Ne garder que les objets du Périmètre » brings it back
-// under the threshold. The POI/Zones lot (§5) only reads GeoJSON and KML files,
-// in the browser, up to the same 2 000.
+import { type PoiZonesRefusal, poiZonesRefusalOf } from './poi-zones-refusal'
 
+// What the import wizard offers for a summarised source. Up to 2 000 objects a source can
+// become Objets de calque; above that, a Calque lié in read-only, unless « Ne garder que les
+// objets du Périmètre » brings it back under. A POI and Zones lot takes any source the
+// server read, up to 2 000 objects with at least a point or a polygon.
 export interface ImportPlan {
 	// The source becomes a Calque lié (read-only, converted by the server).
 	linked: boolean
@@ -13,13 +13,13 @@ export interface ImportPlan {
 	objectCount: number
 	// « Ne garder que les objets du Périmètre » can be offered, with this count.
 	perimeterOffer: number | null
-	// The « Des POI et des Zones » destination can be picked.
-	poiAndZonesAvailable: boolean
+	// Why « Des POI et des Zones » is greyed out, null when it can be picked.
+	poiZonesRefusal: PoiZonesRefusal | null
 }
 
 export function planImport(
 	summary: LayerImportSummary,
-	options: { perimeterOnly: boolean; isFile: boolean; fileName: string },
+	options: { perimeterOnly: boolean },
 ): ImportPlan {
 	const inPerimeter = summary.inPerimeterCount
 	const trimmed = options.perimeterOnly && inPerimeter !== null
@@ -29,22 +29,18 @@ export function planImport(
 		summary.asLinkedLayer && inPerimeter !== null && inPerimeter <= LAYER_IMPORT_FEATURE_THRESHOLD
 			? inPerimeter
 			: null
-	const lower = options.fileName.toLowerCase()
-	const readableInBrowser =
-		options.isFile &&
-		(lower.endsWith('.geojson') || lower.endsWith('.json') || lower.endsWith('.kml'))
 	return {
 		linked,
 		objectCount,
 		perimeterOffer,
-		poiAndZonesAvailable: readableInBrowser && !linked && !summary.asLinkedLayer,
+		poiZonesRefusal: poiZonesRefusalOf(summary, objectCount),
 	}
 }
 
 export type DroppedFileKind = 'vector' | 'image' | 'unsupported'
 
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg']
-const VECTOR_EXTENSIONS = ['.geojson', '.json', '.kml', '.gpkg', '.zip']
+const VECTOR_EXTENSIONS = ['.geojson', '.json', '.kml', '.gpx', '.gpkg', '.zip']
 
 export function droppedFileKind(fileName: string): DroppedFileKind {
 	const lower = fileName.toLowerCase()

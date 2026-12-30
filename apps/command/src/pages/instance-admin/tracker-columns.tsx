@@ -1,6 +1,6 @@
 import { formatAge } from '@faufil/i18n'
 import { Link } from '@tanstack/react-router'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal, Radio } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { DataTableColumn } from '@/components/data-table'
@@ -14,7 +14,7 @@ import {
 import type { FreshnessTier } from '@/lib/filter-trackers'
 import type { FreshnessRow } from '@/lib/tracker-freshness'
 
-import { AdminPerson, NAME_LINK } from './admin-person'
+import { AdminPersonAvatar, NAME_LINK } from './admin-person'
 import { formatAgo } from './admin-pills'
 
 const key = 'instanceAdmin.supervision'
@@ -39,11 +39,37 @@ function useTrackerName() {
 	return (row: FreshnessRow) => row.trackerName ?? t(`${key}.unknownTracker`)
 }
 
-// (mockup admin-08) — the columns of « Trackers en service ».
+// (mockup admin-08) One Operation's columns; a Tracker without a user shows a beacon.
 export function useTrackerColumns(): DataTableColumn<FreshnessRow>[] {
 	const { t } = useTranslation()
 	const trackerName = useTrackerName()
 	return [
+		{
+			key: 'tracker',
+			header: t(`${key}.columns.tracker`),
+			cell: (row) => (
+				<span className="flex max-w-64 items-center gap-2">
+					{row.userId ? (
+						<AdminPersonAvatar name={trackerName(row)} image={row.trackerImage} size={24} />
+					) : (
+						<span
+							aria-hidden
+							className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+						>
+							<Radio className="size-3.5" />
+						</span>
+					)}
+					<Link {...trackerDetail(row)} className={NAME_LINK}>
+						{trackerName(row)}
+					</Link>
+				</span>
+			),
+		},
+		{
+			key: 'asset',
+			header: t(`${key}.columns.asset`),
+			cell: (row) => <span className="block max-w-48 truncate">{row.assetName}</span>,
+		},
 		{
 			key: 'tier',
 			header: t(`${key}.columns.tier`),
@@ -55,32 +81,6 @@ export function useTrackerColumns(): DataTableColumn<FreshnessRow>[] {
 						style={{ backgroundColor: TIER_COLOR[row.tier] }}
 					/>
 					{t(`${key}.tier.${row.tier}`)}
-				</span>
-			),
-		},
-		{
-			key: 'tracker',
-			header: t(`${key}.columns.tracker`),
-			cell: (row) => (
-				<AdminPerson name={trackerName(row)} image={row.trackerImage} className="max-w-56">
-					<Link {...trackerDetail(row)} className={NAME_LINK}>
-						{trackerName(row)}
-					</Link>
-				</AdminPerson>
-			),
-		},
-		{
-			key: 'asset',
-			header: t(`${key}.columns.asset`),
-			cell: (row) => <span className="block max-w-48 truncate">{row.assetName}</span>,
-		},
-		{
-			key: 'operation',
-			header: t(`${key}.columns.operation`),
-			cell: (row) => (
-				<span className="flex max-w-72 flex-col">
-					<span className="truncate font-medium">{row.operationName}</span>
-					<span className="truncate text-xs text-muted-foreground">{row.organizationName}</span>
 				</span>
 			),
 		},

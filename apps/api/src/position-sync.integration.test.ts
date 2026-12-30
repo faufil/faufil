@@ -13,6 +13,7 @@
 
 import { and, assets, auth, db, eq, logEntries, pool, positions, sessions } from '@faufil/db'
 import { type Context, appRouter, createCallerFactory, mqttClient } from '@faufil/shared'
+import { openOperationAs } from '@faufil/shared/src/testing/opened-operation'
 import type { Session, User } from 'better-auth'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -42,7 +43,7 @@ async function signUpWithBearerToken() {
 // Une Opération, un Moyen et une Assignment active pour l'appelant : le décor minimal
 // pour qu'une position soit ingérable. Sans lui il n'y a pas de chemin nominal à tester,
 // ce qui manquait quand la première version de la route ne stockait rien.
-async function assignedOperation() {
+async function assignedOperation({ open = true } = {}) {
 	const { userId, token, ctx } = await signUpWithBearerToken()
 	const caller = createCaller(ctx)
 
@@ -71,7 +72,7 @@ async function assignedOperation() {
 		statusId: activeStatus.id,
 	})
 	await caller.assignment.assign({ operationId: operation.id, userId, assetId: asset.id })
-
+	if (open) await openOperationAs(ctx, operation.id) // en préparation, aucune position gardée
 	return {
 		userId,
 		token,
@@ -580,6 +581,51 @@ describe('POST /api/v1/position — Opération clôturée', () => {
 			token,
 		)
 		expect(res.body).toMatchObject({ accepted: 1, ignored: 0 })
+	})
+})
+
+describe('POST /api/v1/position — Opération pas encore ouverte', () => {
+	it('ignore tout relevé en préparation, en 2xx avec la raison, sans rien accepter', async () => {
+		const { operationId, token } = await assignedOperation({ open: false })
+		const location = [sdkLocation(operationId, { timestamp: new Date().toISOString() })]
+
+		const res = await post({ location }, token)
+
+		expect(res.status).toBe(200)
+		// `accepted: 0` : la marque « dernière transmission » du téléphone n'avance pas.
+		expect(res.body).toMatchObject({
+			accepted: 0,
+			stored: 0,
+			ignored: 1,
+			reasons: { 'operation-not-open': 1 },
+		})
+		expect(await storedFor(operationId)).toHaveLength(0)
+	})
+
+	it('ne garde d’une file accumulée que les relevés faits après l’ouverture', async () => {
+		const { operationId, token, caller } = await assignedOperation({ open: false })
+		const before = new Date(Date.now() - 60_000)
+		await caller.operation.update({ id: operationId, status: 'ACTIVE' })
+		await sleep(20)
+		const after = new Date()
+
+		const res = await post(
+			{
+				location: [
+					sdkLocation(operationId, { timestamp: before.toISOString() }),
+					sdkLocation(operationId, { timestamp: after.toISOString() }),
+				],
+			},
+			token,
+		)
+
+		expect(res.body).toMatchObject({
+			accepted: 1,
+			ignored: 1,
+			reasons: { 'operation-not-open': 1 },
+		})
+		const rows = await storedFor(operationId)
+		expect(rows.map((row) => row.capturedAt.toISOString())).toEqual([after.toISOString()])
 	})
 })
 

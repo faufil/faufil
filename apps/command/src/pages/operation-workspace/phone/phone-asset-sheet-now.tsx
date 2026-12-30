@@ -15,6 +15,7 @@ import { AssetSheetLastMessage, AssetSheetLastTrip } from '../asset-sheet/asset-
 import { AssetSheetPosition } from '../asset-sheet/asset-sheet-position'
 import { StatusPill } from '../asset-sheet/asset-sheet-status-pill'
 import type { AssetSheetNowActions, AssetSheetNowData } from '../asset-sheet/asset-sheet-types'
+import { NoUserLabel } from '../no-user'
 
 interface PhoneNowProps {
 	data: AssetSheetNowData
@@ -175,9 +176,7 @@ function CrewLines({
 			<div className="flex min-h-8 items-center gap-3">
 				<p className="min-w-0 flex-1 text-muted-foreground">{title}</p>
 				{data.crew.length === 0 && (
-					<span className="text-sm text-muted-foreground">
-						{t('workspace.assetSheet.nobodyAboard')}
-					</span>
+					<NoUserLabel className="text-sm text-muted-foreground" testId="asset-sheet-no-user" />
 				)}
 				{add}
 			</div>

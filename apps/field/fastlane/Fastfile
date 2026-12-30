@@ -2,7 +2,10 @@
 #
 # NOT CI: this is the *local* equivalent of docs/install-android.md §9-10 plus the
 # store uploads (Play internal, TestFlight), driven from a dev machine. CI
-# (.github/workflows/android.yml) only builds; it never uploads.
+# (.github/workflows/android.yml, started by hand only) builds; it never uploads a file. The one
+# Play call CI may make is `android_promote_alpha` (below), started by hand: it
+# moves a build already on the internal test to the closed test, without
+# building or uploading.
 # See docs/release-local.md for prerequisites (App Store Connect app record,
 # export compliance, upload auth) and the transistorsoft license.
 #
@@ -52,6 +55,7 @@ require 'shellwords' # String#shellescape for the adb install path and target se
 require 'tmpdir'     # unpack the exported .ipa to hand ios-deploy a .app
 require 'xcodeproj'  # read/write MARKETING_VERSION without agvtool (works off-macOS)
 require_relative 'sentry_dsn'
+require_relative 'play_promotion'
 
 APP_ROOT = File.expand_path('..', __dir__).freeze                       # apps/field
 XCODEPROJ = File.join(APP_ROOT, 'ios', 'NavisField.xcodeproj').freeze
@@ -296,6 +300,77 @@ lane :android_play do
   UI.success("Play internal: #{marketing_version} (build #{build_number}) uploaded.")
 end
 
+def play_track_codes(track, json_key)
+  google_play_track_version_codes(package_name: 'com.navisfield', track: track, json_key: json_key)
+end
+
+# Append to the GitHub job summary when run from a workflow;
+# a no-op from a terminal.
+def job_summary(lines)
+  path = ENV['GITHUB_STEP_SUMMARY'].to_s
+  return if path.empty?
+
+  File.open(path, 'a') { |file| file.puts(lines) }
+end
+
+# Move one build already on the Play internal test to the closed test (`alpha`).
+# Builds nothing, uploads no file. The tracks are fixed in PlayPromotion: no
+# parameter reaches `beta` or `production`. A manual CI workflow runs it on the
+# machine that holds the key, and the same command works by hand:
+#   bundle exec fastlane android_promote_alpha build:2120 [validate_only:true]
+# The build stays on the internal track: Play keeps it there after a promotion.
+lane :android_promote_alpha do |options|
+  build = PlayPromotion.parse_build(options[:build])
+  validate_only = options[:validate_only].to_s == 'true'
+  json_key = play_json_key!
+
+  internal = play_track_codes(PlayPromotion::FROM_TRACK, json_key)
+  alpha = play_track_codes(PlayPromotion::TO_TRACK, json_key)
+  PlayPromotion.check!(build: build, internal_codes: internal, alpha_codes: alpha)
+  version = PlayPromotion.version_name(
+    build: build,
+    release_names: google_play_track_release_names(
+      package_name: 'com.navisfield', track: PlayPromotion::FROM_TRACK, json_key: json_key
+    )
+  )
+
+  upload_to_play_store(
+    package_name: 'com.navisfield',
+    json_key: json_key,
+    track: PlayPromotion::FROM_TRACK,
+    track_promote_to: PlayPromotion::TO_TRACK,
+    track_promote_release_status: 'completed',
+    version_code: build,
+    validate_only: validate_only,
+    skip_upload_apk: true,
+    skip_upload_aab: true,
+    skip_upload_metadata: true,
+    skip_upload_changelogs: true,
+    skip_upload_images: true,
+    skip_upload_screenshots: true
+  )
+
+  after = play_track_codes(PlayPromotion::TO_TRACK, json_key)
+  names = google_play_track_release_names(
+    package_name: 'com.navisfield', track: PlayPromotion::TO_TRACK, json_key: json_key
+  )
+  outcome = validate_only ? 'Trial only, nothing published' : 'Sent to the closed test'
+  job_summary([
+    "## Android: #{PlayPromotion::FROM_TRACK} → #{PlayPromotion::TO_TRACK}",
+    '',
+    "- #{outcome}",
+    "- Version: #{version}",
+    "- Build: #{build}",
+    "- `#{PlayPromotion::TO_TRACK}` read back after the call: builds #{after.join(', ')}, releases #{names.join(', ')}",
+    '',
+    'Google can still review a closed test release before testers can install it.'
+  ])
+  UI.success("#{outcome}: version #{version}, build #{build}. #{PlayPromotion::TO_TRACK} now has builds #{after.join(', ')} (#{names.join(', ')}).")
+rescue PlayPromotion::Refused => e
+  job_summary(["## Android: promotion refused", '', e.message])
+  UI.user_error!("Nothing published. #{e.message}")
+end
+
 # The store release in one command: bump (commit + local tag), then the
 # same version name and build code to Play internal and to TestFlight. Off macOS,
 # Android only, with a message (like `release`). Credentials are checked before
@@ -317,7 +392,7 @@ lane :release_stores do
     UI.important('iOS skipped: builds require macOS + Xcode. Android uploaded to Play internal.')
   end
   UI.important(
-    "Push the release commit and its tag so CI builds it: git push && git push origin field-v#{marketing_version}"
+    "Push the release commit and its tag: git push && git push origin field-v#{marketing_version}"
   )
 end
 

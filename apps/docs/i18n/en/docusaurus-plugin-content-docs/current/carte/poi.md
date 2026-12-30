@@ -85,8 +85,9 @@ Three other ways create a POI:
 
 [The Edit POI window: the name Source du Rays, the Point d'eau Type, the Dangerous box](/img/captures/en/coordination/creer-un-poi.webp)
 
-A batch of POIs can also come from a GeoJSON or KML file, from the **Layers** tab
-(**Import**).
+A batch of POIs can also come from a file (GeoJSON, KML, GeoPackage, zipped shapefile) or an
+address (a WFS, for example), from the **Layers** tab (**Import**), see
+[Import a file or an address](/carte/calques#importer-un-fichier-ou-une-adresse).
 
 The **Dangerous** box takes the value of the chosen Type, then stays editable point by point.
 Changing the Type of an existing POI does not change it.

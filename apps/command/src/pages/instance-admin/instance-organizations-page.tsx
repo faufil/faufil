@@ -15,8 +15,10 @@ import { filterOrganizations } from '@/lib/filter-organizations'
 import { useTRPC } from '@/lib/trpc'
 import { useShowMore } from '@/lib/use-show-more'
 
-import { OrganizationMenu } from './organization-adoption-row'
+import { AdminPageHeader } from './admin-page-header'
+import { InviteOrganizationAction } from './invite-organization-action'
 import { useOrganizationColumns } from './organization-columns'
+import { OrganizationMenu } from './organization-menu'
 
 const routeApi = getRouteApi('/app-layout/instance-admin/organizations/')
 
@@ -52,6 +54,11 @@ export function InstanceOrganizationsPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader
+				title={t('instanceAdmin.nav.organizations')}
+				count={allRows?.length}
+				action={<InviteOrganizationAction />}
+			/>
 			<FilterBar
 				search={{
 					value: search,

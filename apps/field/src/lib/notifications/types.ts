@@ -2,6 +2,7 @@ import type { NotificationFamily } from '@faufil/domain'
 
 import type { CriticalFamily } from './critical-family-channel'
 import type { ForegroundNotice } from './foreground-notice'
+import type { NotificationButton } from './notification-buttons'
 
 // Mirrors ../location/types.ts: callers depend on this interface, never on a
 // notification library, so the backing library swaps by changing index.ts's one import.
@@ -52,24 +53,29 @@ export type CriticalAlertState =
 
 export type NotificationData = Record<string, string | object | number>
 
-// A read-only permission snapshot, distinct from `LocationPermissionState`
-// (usePositionTracking.ts): that one starts 'checking' because the location provider has
-// no read-only check to seed it from ahead of the request itself; this one never needs a
-// 'checking' member because `getPermissionStatus()` below always resolves to one of these
-// three without prompting.
+// A read-only permission snapshot. Unlike `LocationPermissionState` it has no 'checking':
+// `getPermissionStatus()` below always resolves to one of these three without prompting.
 export type NotificationPermissionStatus = 'granted' | 'denied' | 'not-determined'
 
-export type LaunchNotificationReader = 'navigation' | 'solo-answer' | 'solo-answer-delivery'
+export type LaunchNotificationReader =
+	| 'navigation'
+	| 'solo-answer'
+	| 'solo-answer-delivery'
+	| 'operation-open'
 
 export interface NotificationProvider {
-	// Must be safe to call at module scope, outside any component tree —
-	// index.js needs a registered background handler before the JS app is
-	// even mounted (Android can invoke it with the app fully killed).
-	// `onAction` receives a button pressed while the app is not in the foreground.
+	// Safe at module scope: index.js registers it before the app mounts (Android can call it
+	// with the app killed).
+	// `onAction` receives a button pressed while the app is not in the foreground: `data.action`
+	// names it, `data.input` is the text typed, `data.notificationId` the notification pressed.
 	registerBackgroundHandler(onAction?: (data: NotificationData) => Promise<void>): void
 
 	// The triggers not fired yet. Empty when the module can't answer.
 	getScheduledNotifications(): Promise<{ id: string; data?: NotificationData }[]>
+
+	// iPhone: the buttons of every category a push may name, in the person's language. A no-op
+	// on Android, where each notification carries its own.
+	registerCategories(t: (key: string) => string): Promise<void>
 
 	// Idempotent — safe to call every time a consumer hook mounts without
 	// guarding against an "already created" state.
@@ -105,6 +111,9 @@ export interface NotificationProvider {
 		iosSound?: string
 		// Replaces the notification under `id` without sound, vibration or banner.
 		silentUpdate?: boolean
+		// Android shows these; iOS shows the registered `category`'s.
+		buttons?: readonly NotificationButton[]
+		category?: string
 	}): Promise<void>
 
 	// An ongoing (non-dismissable) notification updated in place by a stable `id`,
@@ -120,14 +129,16 @@ export interface NotificationProvider {
 		timestampMs?: number
 		largeIcon?: string // Android: the badge on the right (notification-badge.ts).
 		data?: NotificationData
-	}): Promise<void>
+		buttons?: readonly NotificationButton[]
+		category?: string
+	}): Promise<boolean> // False: refused (or no native module), so the caller tries again.
 
 	// A local, time-triggered notification (works with no network). False: refused.
 	scheduleNotification(notification: ScheduledNotification): Promise<boolean>
 
 	// Removes a displayed notification by id, and a scheduled one with the same id (the ongoing
 	// mission notification when tracking stops, an SOS and its reminder once taken in charge).
-	cancelNotification(id: string): Promise<void>
+	cancelNotification(id: string): Promise<boolean> // False: refused, as above.
 	// Removes the displayed notifications whose `data` the predicate picks.
 	cancelDisplayedWhere(picks: (data: NotificationData) => boolean): Promise<void>
 	// Removes every notification of this app, displayed or scheduled (sign-out).

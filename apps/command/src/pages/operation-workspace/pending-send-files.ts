@@ -1,12 +1,11 @@
 import type { AttachmentUpload } from '@/lib/message-attachment-api'
 
+import { toLocationInput } from './message-place-options'
 import type { PendingSend } from './messages-optimistic-sends'
 import { toThreadInputFields } from './messages-panel-helpers'
 
-// The two halves of a send with files: the files go up first, each under its own
-// id, then the Message under the pending send's id. A retry after a cut sends neither a
-// file nor a Message twice.
-
+// A send with files: each file goes up under its own id, then the Message under the
+// pending send's id. A retry after a cut sends neither a file nor a Message twice.
 export type Upload = (
 	upload: AttachmentUpload,
 	options: { signal: AbortSignal; onProgress: (loadedBytes: number) => void },
@@ -19,6 +18,8 @@ export type SendInput = ReturnType<typeof toThreadInputFields> & {
 	urgent: boolean
 	replyToMessageId?: string
 	attachmentIds?: string[]
+	location?: ReturnType<typeof toLocationInput>
+	mentions?: PendingSend['mentions']
 }
 
 export function isAbort(error: unknown): boolean {
@@ -65,19 +66,20 @@ export function toSendInput(entry: PendingSend, operationId: string): SendInput 
 		urgent: entry.urgent,
 		replyToMessageId: entry.quote?.id,
 		attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
+		location: toLocationInput(entry.location),
+		mentions: entry.mentions,
 	}
 }
 
 export function newPendingSend(
 	target: PendingSend['target'],
-	message: Pick<PendingSend, 'text' | 'urgent' | 'quote'> & Partial<Pick<PendingSend, 'files'>>,
+	message: Pick<PendingSend, 'text' | 'urgent' | 'quote'> &
+		Partial<Pick<PendingSend, 'files' | 'location' | 'mentions'>>,
 	localId: string,
 ): PendingSend {
 	const files = message.files ?? []
 	return {
-		text: message.text,
-		urgent: message.urgent,
-		quote: message.quote,
+		...message,
 		files,
 		uploadedIds: [],
 		progress: files.length > 0 ? 0 : null,

@@ -50,7 +50,7 @@ export const setupRouter = router({
 				})
 				// Sole operator of a self-hosted mono-org instance ⇒ also Instance Manager,
 				// which resolves the IM bootstrap chicken-and-egg on this tier (the
-				// `NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL` env path no longer being required
+				// `FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL` env path no longer being required
 				// for a fresh deploy).
 				await db.insert(instanceManagers).values({ userId })
 				return organization

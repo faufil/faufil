@@ -21,7 +21,8 @@ import { markerScreenPoints } from '@/lib/marker-screen-points'
 
 import { billboardPlacements } from './billboard-placements'
 import type { PoiRow } from './dialogs'
-import type { MeasureLabels } from './map-measure/measure-labels'
+import type { MarkerMeasure } from './map-measure/measure-pick-context'
+import { aimSpot, markerDot, spotObstacles } from './map-measure/measure-spots'
 import * as size from './marker-label-sizes'
 import type { AssetRow, LivePosition } from './operation-map-types'
 import { useAssetMarkerName } from './use-asset-marker-name'
@@ -48,7 +49,7 @@ type UseMarkerLayoutParams = {
 	assetPadById: ReadonlyMap<string, number>
 	shown3d?: boolean // Moyens leave the fan for their panel
 	alarmedAssetIds?: ReadonlySet<string>
-	measureLabels?: MeasureLabels // The time beside the name widens the label
+	measure?: MarkerMeasure // The time beside the name widens the label, its values are in the way
 }
 
 // Marker piles and name declutter (decision 6): which Moyens ∪ POI
@@ -69,7 +70,7 @@ export function useMarkerLayout({
 	assetPadById,
 	shown3d = false,
 	alarmedAssetIds = NO_ALARMS,
-	measureLabels,
+	measure,
 }: UseMarkerLayoutParams) {
 	// `markerPositions` only grows: a deleted Asset's row lingers there with no removal
 	// event, so without this filter its marker would keep rendering (blank name).
@@ -81,8 +82,7 @@ export function useMarkerLayout({
 		() => new Map(markers.map((marker) => [marker.assetId, marker])),
 		[markers],
 	)
-	// Only geolocated POI (lat/lon set) enter the collision set; same
-	// filter the render loop already applies.
+	// Only geolocated POI enter the collision set, as in the render loop.
 	const poisWithPosition = useMemo(
 		() =>
 			(pois ?? []).filter(
@@ -132,6 +132,8 @@ export function useMarkerLayout({
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: une passe par genre de marqueur, en miroir du rendu de map-entity-layers.tsx
 	const { labels: markerLabelPlacements, billboards } = useMemo(() => {
 		const map = mapRef.current
+		const measuring =
+			!!measure && (!!measure.pick || measure.spots.length > 0 || measure.labels.size > 0)
 		if (!map || !mapLoaded) {
 			// Carte pas encore prête : rien n'est projetable, donc on rend chaque nom à sa place
 			// historique (sous la pastille) plutôt que de le faire disparaître.
@@ -152,17 +154,22 @@ export function useMarkerLayout({
 		}
 
 		const anchors: LabelAnchor[] = []
+		// The markers' own rings in 3D, and while « Mesurer » writes values the markers without a name.
+		const rings: LabelObstacle[] = []
+		const bare = (x: number, y: number) => measuring && rings.push(markerDot(x, y))
 		const addAssetAnchor = (position: LivePosition, x: number, y: number) => {
 			const name = markerName(assetById.get(position.assetId)?.name, position)
 			// Une étiquette n'est rendue que si les noms sont affichés, si le Moyen est survolé
 			// ou s'il a un temps de « Mesurer » : inutile de réserver de la place aux autres.
-			const measured = measureLabels?.get(position.assetId)
-			if (!name || !(showAssetLabels || hoveredAssetId === position.assetId || measured)) return
+			const measured = measure?.labels.get(position.assetId)
+			if (!name || !(showAssetLabels || hoveredAssetId === position.assetId || measured)) {
+				return bare(x, y)
+			}
 			anchors.push({
 				id: markerRefKey('asset', position.assetId),
 				x,
 				y,
-				width: size.assetLabelWidth(name, measured),
+				...size.assetLabelWidths(name, measured),
 				height: size.LABEL_HEIGHT_PX,
 				priority:
 					hoveredAssetId === position.assetId ? 2 : selectedAssetIds.has(position.assetId) ? 1 : 0,
@@ -170,7 +177,7 @@ export function useMarkerLayout({
 			})
 		}
 		const addPoiAnchor = (poi: PoiRow & { lat: number; lon: number }, x: number, y: number) => {
-			if (!(showPoiLabels || hoveredPoiId === poi.id)) return
+			if (!(showPoiLabels || hoveredPoiId === poi.id)) return bare(x, y)
 			anchors.push({
 				id: markerRefKey('poi', poi.id),
 				x,
@@ -188,7 +195,6 @@ export function useMarkerLayout({
 			lonLatLookup(markerById, poiPositionById),
 			(at) => map.project([at.lon, at.lat]),
 		)
-		const rings: LabelObstacle[] = []
 		for (const { ref, x, y } of points) {
 			const position = ref.kind === 'asset' ? markerById.get(ref.id) : undefined
 			const poi = ref.kind === 'poi' ? poiPositionById.get(ref.id) : undefined
@@ -197,9 +203,11 @@ export function useMarkerLayout({
 				rings.push({ x, y, width: BILLBOARD_RING_PX, height: BILLBOARD_RING_PX })
 			else if (position) addAssetAnchor(position, x, y)
 		}
+		const aim = measure?.aimFrom ? aimSpot(measure.aimFrom, map.getCenter()) : []
+		const spots = [...(measure?.spots ?? []), ...aim]
 		const labels = layoutMarkerLabels(anchors, {
 			badgeRadius: size.MARKER_BADGE_RADIUS_PX,
-			obstacles: rings,
+			obstacles: [...rings, ...spotObstacles(spots, (at) => map.project(at))],
 		})
 		const billboards = shown3d
 			? billboardPlacements({
@@ -227,7 +235,7 @@ export function useMarkerLayout({
 		markerName,
 		shown3d,
 		alarmedAssetIds,
-		measureLabels,
+		measure,
 	])
 
 	return {

@@ -2,7 +2,7 @@ import { MESSAGE_ATTACHMENT_ERROR, generateId } from '@faufil/domain'
 
 import { AttachmentUploadError } from '@/lib/message-attachment-api'
 
-import { restoreIntoDraft } from './message-draft-files'
+import { type SentDraft, restoreIntoDraft } from './message-draft-files'
 import type { MessageDraft, MessageDrafts } from './message-drafts'
 import type { PendingSend } from './messages-optimistic-sends'
 import { type Upload, uploadPendingFiles } from './pending-send-files'
@@ -45,7 +45,7 @@ export async function uploadKeepingRefusals(
 // the server answers with the same file.
 export function returnStorageRefused(
 	current: MessageDraft,
-	sent: Pick<MessageDraft, 'text' | 'urgent' | 'replyTo' | 'files'>,
+	sent: SentDraft,
 	refusedFileIds: string[],
 ): MessageDraft {
 	const refusedIds = new Set(refusedFileIds)

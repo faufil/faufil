@@ -1,24 +1,20 @@
-// A phone with internet deposits the records it got by SMS. The server
+// A phone with internet deposits the records it got by SMS or from its beacon. The server
 // checks each signature with its author's key, then answers record by record; a refused
 // record does not stop the others and creates nothing. Records go one after the other, in
 // the order given, so a SOS that ends a Pause comes before the positions that follow it.
+// The same record arriving by several paths counts once: the first deposit keeps its Origine.
 import {
-	alerts,
 	and,
 	assets,
-	assignments,
 	db,
 	eq,
-	gte,
-	isNull,
-	lte,
 	operationMembers,
 	operations,
-	or,
 	smsRelayedRecords,
 	users,
 } from '@faufil/db'
 import {
+	type RecordChannel,
 	type SmsDepositRefusal,
 	type SmsDepositResult,
 	type SmsRecord,
@@ -29,35 +25,46 @@ import {
 	verifySmsRecord,
 } from '@faufil/domain'
 
-import { type PauseInterval, resolveAssetPauseIntervals } from './position-report'
+import { type StatusDefinition, loadStatusDefinitions } from './asset-sheet/status'
 import {
-	type RelayedRecord,
-	insertRelayedMessage,
-	openRelayedSos,
-	writeRelayedPosition,
-} from './sms-deposit-effects'
+	CLOCK_TOLERANCE_MS,
+	overlapsPause,
+	pausesEndedBySos,
+	wasAssigned,
+} from './record-deposit-rules'
+import { type RelayedRecord, receivedText } from './relayed-record'
+import { writeRelayedStatus } from './relayed-status'
+import { insertRelayedMessage, openRelayedSos, writeRelayedPosition } from './sms-deposit-effects'
 import { smsRecordKey } from './sms-record-key'
 import { logSystemEvent } from './system-journal'
-
-// The record keeps whole minutes, and a phone's clock may run a little ahead.
-const CLOCK_TOLERANCE_MS = 60_000
 
 interface DepositContext {
 	operationId: string
 	status: 'PREPARING' | 'ACTIVE' | 'CLOSED' | null
 	fieldRepliesEnabled: boolean
-	members: Array<{ id: string; name: string; organizationId: string | null }>
+	members: Array<{ id: string; name: string; organizationId: string | null; role: string }>
 	assets: Array<RelayedRecord['asset']>
+	statuses: StatusDefinition[]
 	via: RelayedRecord['via']
+	channel: RecordChannel
 }
 
-async function loadContext(operationId: string, viaId: string): Promise<DepositContext> {
+async function loadContext(
+	operationId: string,
+	viaId: string,
+	channel: RecordChannel,
+): Promise<DepositContext> {
 	const [operation] = await db
 		.select({ status: operations.status, fieldRepliesEnabled: operations.fieldRepliesEnabled })
 		.from(operations)
 		.where(eq(operations.id, operationId))
 	const members = await db
-		.select({ id: users.id, name: users.name, organizationId: operationMembers.organizationId })
+		.select({
+			id: users.id,
+			name: users.name,
+			organizationId: operationMembers.organizationId,
+			role: operationMembers.role,
+		})
 		.from(operationMembers)
 		.innerJoin(users, eq(users.id, operationMembers.userId))
 		.where(eq(operationMembers.operationId, operationId))
@@ -76,7 +83,9 @@ async function loadContext(operationId: string, viaId: string): Promise<DepositC
 		fieldRepliesEnabled: operation?.fieldRepliesEnabled ?? false,
 		members,
 		assets: assetRows,
+		statuses: await loadStatusDefinitions(operationId),
 		via: { id: viaId, name: members.find((member) => member.id === viaId)?.name ?? '' },
+		channel,
 	}
 }
 
@@ -88,52 +97,6 @@ function pick<T extends { id: string }>(rows: T[], shortId: Uint8Array): T | nul
 	return match.ok ? (rows.find((row) => row.id === match.id) ?? null) : null
 }
 
-/** The author was on this Moyen at the record's time (a minute of the record's rounding). */
-async function wasAssigned(context: DepositContext, userId: string, assetId: string, at: Date) {
-	const [row] = await db
-		.select({ id: assignments.id })
-		.from(assignments)
-		.where(
-			and(
-				eq(assignments.operationId, context.operationId),
-				eq(assignments.userId, userId),
-				eq(assignments.assetId, assetId),
-				lte(assignments.startedAt, new Date(at.getTime() + CLOCK_TOLERANCE_MS)),
-				or(isNull(assignments.endedAt), gte(assignments.endedAt, at)),
-			),
-		)
-		.limit(1)
-	return row !== undefined
-}
-
-// The record keeps the minute only: a Pause that starts or ends within it counts, since in Pause
-// only the SOS goes by SMS.
-function overlapsPause(intervals: PauseInterval[], at: Date): boolean {
-	const minuteEnd = at.getTime() + 60_000
-	return intervals.some(
-		({ start, end }) => start.getTime() < minuteEnd && (end === null || end > at),
-	)
-}
-
-// A SOS ends the Pause. Relayed, it reaches the server late, so the Pause ends at
-// the SOS's own time (from its record, or its opening for the queue's), not at the deposit:
-// the positions sent after it are not in Pause.
-async function pausesEndedBySos(assetId: string): Promise<PauseInterval[]> {
-	const intervals = await resolveAssetPauseIntervals(assetId)
-	const raised = await db
-		.select({ capturedAt: alerts.lastCapturedAt, openedAt: alerts.openedAt })
-		.from(alerts)
-		.where(and(eq(alerts.assetId, assetId), eq(alerts.cause, 'sos')))
-	const times = raised.flatMap((row) =>
-		row.capturedAt ? [row.capturedAt, row.openedAt] : [row.openedAt],
-	)
-	return intervals.map(({ start, end }) => {
-		const cut = times.filter((time) => time >= start && (end === null || time < end))
-		if (cut.length === 0) return { start, end }
-		return { start, end: new Date(Math.min(...cut.map((time) => time.getTime()))) }
-	})
-}
-
 const toHex = (bytes: Uint8Array) =>
 	Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 
@@ -142,6 +105,9 @@ type Identified = { ok: true; relayed: RelayedRecord } | { ok: false; reason: Sm
 type Checked =
 	| { ok: true; relayed: RelayedRecord; paused: boolean }
 	| { ok: false; reason: SmsDepositRefusal }
+
+// The roles `asset.setMyStatus` lets through: an Observateur only reads, by SMS or by beacon too.
+const STATUS_ROLES = new Set(['ADMIN', 'EDITOR', 'MEMBER', 'ACTEUR'])
 
 const refuse = (reason: SmsDepositRefusal) => ({ ok: false as const, reason })
 
@@ -154,13 +120,18 @@ function identify(context: DepositContext, record: SmsRecord): Identified {
 	if (!verifySmsRecord(record, context.operationId, key)) return refuse('badSignature')
 	const asset = pick(context.assets, record.assetShortId)
 	if (!asset) return refuse('unknownAsset')
+	const status = record.statusShortId ? pick(context.statuses, record.statusShortId) : null
+	if (record.statusShortId && !status) return refuse('unknownStatus')
+	if (status && !STATUS_ROLES.has(member.role)) return refuse('readOnlyRole')
 	const relayed: RelayedRecord = {
 		operationId: context.operationId,
 		record,
 		hash: toHex(sha256(record.bytes)),
 		author: { id: member.id, name: member.name, organizationId },
 		asset,
+		status,
 		via: context.via,
+		channel: context.channel,
 	}
 	return { ok: true, relayed }
 }
@@ -174,7 +145,9 @@ async function checkRules(
 	if (record.at.getTime() > Date.now() + CLOCK_TOLERANCE_MS) return refuse('future')
 	if (context.status === 'CLOSED') return refuse('operationClosed')
 	if (context.status !== 'ACTIVE') return refuse('operationNotStarted')
-	if (!(await wasAssigned(context, author.id, asset.id, record.at))) return refuse('notAssigned')
+	if (!(await wasAssigned(context.operationId, author.id, asset.id, record.at))) {
+		return refuse('notAssigned')
+	}
 	const sos = record.sosAttemptShortId !== null
 	const paused = overlapsPause(await pausesEndedBySos(asset.id), record.at)
 	if (paused && !sos) return refuse('paused')
@@ -215,24 +188,36 @@ async function claimRecord(relayed: RelayedRecord): Promise<string | null> {
 			recordHash: relayed.hash,
 			assetId: relayed.asset.id,
 			viaUserId: relayed.via.id,
+			authorUserId: relayed.author.id,
 			capturedAt: relayed.record.at,
+			channel: relayed.channel.kind,
+			connectorType: relayed.channel.kind === 'beacon' ? relayed.channel.connectorType : null,
+			hops: relayed.channel.kind === 'beacon' ? relayed.channel.hops : null,
 		})
 		.onConflictDoNothing()
 		.returning({ id: smsRelayedRecords.id })
 	return claim?.id ?? null
 }
 
-async function writeEffects(context: DepositContext, { relayed, paused }: Checked & { ok: true }) {
+async function writeEffects(
+	context: DepositContext,
+	{ relayed, paused }: Checked & { ok: true },
+	recordId: string,
+) {
 	const { record } = relayed
 	const sos = record.sosAttemptShortId
-		? await openRelayedSos(relayed, record.sosAttemptShortId)
+		? await openRelayedSos(relayed, record.sosAttemptShortId, recordId)
+		: null
+	// The status before the position: a SOS ended the Pause, the status then says what follows.
+	const status = relayed.status
+		? await writeRelayedStatus(relayed, relayed.status, recordId, receivedText(relayed))
 		: null
 	// A position read while in Pause is not the Moyen's: the SOS that ended it keeps it.
-	const position = record.position && !paused ? await writeRelayedPosition(relayed) : null
+	const position = record.position && !paused ? await writeRelayedPosition(relayed, recordId) : null
 	// With the field's replies off, a SOS's message stays in its Alerte's Journal entry only.
 	const toFil = record.message && context.fieldRepliesEnabled
-	const message = toFil ? await insertRelayedMessage(relayed, !paused) : null
-	return { sos, position, message }
+	const message = toFil ? await insertRelayedMessage(relayed, !paused, recordId) : null
+	return { sos, status, position, message }
 }
 
 async function applyRecord(
@@ -244,18 +229,20 @@ async function applyRecord(
 	if (!claimId) {
 		return result(index, 'known', await knownRecord(context.operationId, checked.relayed.hash))
 	}
-	const { sos, position, message } = await writeEffects(context, checked).catch(async (error) => {
+	const effects = await writeEffects(context, checked, claimId).catch(async (error) => {
 		await db.delete(smsRelayedRecords).where(eq(smsRelayedRecords.id, claimId))
 		throw error
 	})
+	const { sos, status, position, message } = effects
 	const ids = { alertId: sos?.alertId ?? null, messageId: message?.messageId ?? null }
 	await db
 		.update(smsRelayedRecords)
-		.set({ positionOutcome: position, ...ids })
+		.set({ positionOutcome: position, statusOutcome: status, ...ids })
 		.where(eq(smsRelayedRecords.id, claimId))
-	if (sos?.created || message?.created || position === 'current')
-		return result(index, 'accepted', ids)
-	return result(index, position === 'history' ? 'older' : 'known', ids)
+	const changed = position === 'current' || status === 'current'
+	if (sos?.created || message?.created || changed) return result(index, 'accepted', ids)
+	const older = position === 'history' || status === 'history'
+	return result(index, older ? 'older' : 'known', ids)
 }
 
 async function depositOne(context: DepositContext, encoded: string, index: number) {
@@ -274,22 +261,24 @@ export async function depositSmsRecords(
 	operationId: string,
 	viaId: string,
 	records: readonly string[],
+	channel: RecordChannel = { kind: 'sms' },
 ): Promise<SmsDepositResult[]> {
-	const context = await loadContext(operationId, viaId)
+	const context = await loadContext(operationId, viaId, channel)
 	const results: SmsDepositResult[] = []
 	for (const [index, encoded] of records.entries()) {
 		results.push(await depositOne(context, encoded, index))
 	}
-	// Once per deposit, without the records: what they say cannot be trusted.
-	// An author nobody matches is as unverifiable as a bad signature.
+	// Once per deposit, without the records. An unknown author is as unverifiable as a bad signature.
 	const unverified = new Set<SmsDepositRefusal>(['badSignature', 'unknownAuthor'])
 	const forged = results.filter((entry) => entry.reason && unverified.has(entry.reason)).length
 	if (forged > 0) {
+		const s = forged > 1 ? 's' : ''
+		const path = channel.kind === 'sms' ? 'par SMS' : 'par balise'
 		logSystemEvent({
 			operationId,
 			actorId: viaId,
 			code: 'SMS_RECORDS_REFUSED',
-			description: `${forged} fiche${forged > 1 ? 's' : ''} reçue${forged > 1 ? 's' : ''} par SMS refusée${forged > 1 ? 's' : ''} : signature invalide ou auteur inconnu. Dépôt de ${context.via.name}.`,
+			description: `${forged} fiche${s} reçue${s} ${path} refusée${s} : signature invalide ou auteur inconnu. Dépôt de ${context.via.name}.`,
 			visibility: 'OPERATION',
 		})
 	}

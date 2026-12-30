@@ -4,7 +4,7 @@ Content this repo produces for `UNIVERSAL_LINK_DOMAIN` (`packages/domain/src/aut
 `field.faufil.org`) — the fixed, Faufil-project-owned domain that App
 Terrain's magic-link email links to, so tapping it opens the app directly if
 installed and falls back to a web page otherwise. This domain is deliberately **not**
-any self-hosted Organization's own instance domain (`NAVIS_API_BASE_URL`/`NAVIS_WEB_ORIGIN`):
+any self-hosted Organization's own instance domain (`FAUFIL_API_BASE_URL`/`FAUFIL_WEB_ORIGIN`):
 its only job is opening the app or showing this fallback page, never
 resolving business data, so it stays fixed across every deployment. It also serves
 a second path (`/join`) on the same domain for Operation Join Link's QR code/poster —

@@ -1,5 +1,6 @@
 import { createI18nInstance } from '@faufil/i18n'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 // The Agents list (mockup agents-14), « Créer un agent » (agents-15) and
@@ -11,7 +12,9 @@ const baseAgents = [
 		createdByName: 'Ada',
 		createdAt: new Date('2026-12-01T10:00:00Z'),
 		lastUsedAt: null,
-		organizations: [{ id: 'o1', name: 'Secours du Val', role: 'EDITOR' }],
+		organizations: [
+			{ id: 'o1', name: 'Secours du Val', tag: 'SDV', logoUrl: null, role: 'EDITOR' },
+		],
 		operationCount: 2,
 		disabled: false,
 	},
@@ -108,6 +111,8 @@ afterEach(() => {
 	create.mockReset()
 	add.mockReset()
 	writeText.mockReset()
+	// userEvent.setup() puts its own clipboard in place, behind a getter.
+	Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 	agents = baseAgents
 })
 
@@ -145,16 +150,81 @@ describe('InstanceAgentsPage', () => {
 	it('lists each Agent with its Organization, its Role and its Operations', () => {
 		renderPage()
 		expect(screen.getByText('Agent debug')).toBeTruthy()
-		expect(screen.getByText(/Créé par Ada le 1 déc/)).toBeTruthy()
-		expect(screen.getByText('Secours du Val · Éditeur')).toBeTruthy()
+		expect(screen.getByText('Créé par Ada le 1 décembre')).toBeTruthy()
+		expect(screen.getByText('Secours du Val')).toBeTruthy()
+		expect(screen.getByText('Éditeur')).toBeTruthy()
 		expect(screen.getByText('2 Opérations')).toBeTruthy()
+		expect(screen.getByText('Actif')).toBeTruthy()
+	})
+
+	it('shows a disabled Agent without Organization: « Aucune », « aucun », « Désactivé », « jamais »', () => {
+		agents = [baseAgents[1] as Record<string, unknown>]
+		renderPage()
+		expect(screen.getByText('Créé le 1 novembre')).toBeTruthy()
+		expect(screen.getByText('Aucune')).toBeTruthy()
+		expect(screen.getAllByText('aucun')).toHaveLength(2)
 		expect(screen.getByText('Désactivé')).toBeTruthy()
+		expect(screen.getByText('jamais')).toBeTruthy()
+		expect(screen.queryByRole('button', { name: 'Ajouter à une Organisation' })).toBeNull()
+	})
+
+	it("says « Selon l'Organisation » for two Roles, each one on keyboard focus", async () => {
+		const user = userEvent.setup()
+		agents = [
+			{
+				...baseAgents[0],
+				organizations: [
+					{ id: 'o1', name: 'Secours du Val', tag: 'SDV', logoUrl: null, role: 'EDITOR' },
+					{ id: 'o2', name: 'Club de trail', tag: 'CDT', logoUrl: null, role: 'MEMBER' },
+				],
+			},
+		]
+		renderPage()
+		expect(screen.getByText('Secours du Val')).toBeTruthy()
+		expect(screen.getByText('Club de trail')).toBeTruthy()
+		const trigger = screen.getByRole('button', { name: "Selon l'Organisation" })
+		trigger.focus()
+		await user.keyboard('{Shift>}{Tab}{/Shift}{Tab}')
+		const tooltip = await screen.findByRole('tooltip')
+		expect(tooltip.textContent).toContain('Secours du Val : Éditeur')
+		expect(tooltip.textContent).toContain('Club de trail : Membre')
+	})
+
+	it('counts four Organizations, lists them on focus, and writes one Role shared by all', async () => {
+		const user = userEvent.setup()
+		agents = [
+			{
+				...baseAgents[0],
+				organizations: ['A', 'B', 'C', 'D'].map((letter) => ({
+					id: letter,
+					name: `Organisation ${letter}`,
+					tag: letter,
+					logoUrl: null,
+					role: 'MEMBER',
+				})),
+			},
+		]
+		renderPage()
+		expect(screen.getByText('Membre')).toBeTruthy()
+		screen.getByRole('button', { name: '4 Organisations' }).focus()
+		await user.keyboard('{Shift>}{Tab}{/Shift}{Tab}')
+		const tooltip = await screen.findByRole('tooltip')
+		for (const letter of ['A', 'B', 'C', 'D']) {
+			expect(tooltip.textContent).toContain(`Organisation ${letter}`)
+		}
+	})
+
+	it('offers to create an Agent from the empty list', () => {
+		agents = []
+		renderPage()
+		expect(screen.getByText('Aucun agent.')).toBeTruthy()
+		expect(screen.getAllByRole('button', { name: 'Créer un agent' })).toHaveLength(2)
 	})
 
 	it('offers « Ajouter à une Organisation » to an active Agent that has none', () => {
 		agents = [{ ...baseAgents[1], disabled: false }]
 		renderPage()
-		expect(screen.getByText('Aucune Organisation')).toBeTruthy()
+		expect(screen.getByText('Aucune')).toBeTruthy()
 		expect(screen.getByRole('button', { name: 'Ajouter à une Organisation' })).toBeTruthy()
 	})
 

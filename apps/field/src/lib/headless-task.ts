@@ -43,6 +43,7 @@ import { reportDeviceEvent } from './device-event'
 import { loadStoredLanguage } from './language'
 import { loadLastReportedAt, persistLastReportedAt } from './last-report'
 import { fieldDebugLogReading } from './location/debug-log'
+import { logSoloReading } from './location/reading-trace'
 import { acceptedCount, toReading } from './location/transistorsoft-provider'
 import { currentMissionContext, newestReading, rememberReading } from './mission-context-refresh'
 import { ensureMissionNotificationChannel } from './notifications'
@@ -50,6 +51,7 @@ import { buildMissionNotification } from './notifications/mission-notification'
 import { renderTrackingNotifications } from './notifications/tracking-render'
 import { phoneMeasuresClient, runPhoneMeasuresInBackground } from './phone-measures'
 import { loadStoredSelection, resolveProfile } from './server-profile'
+import { loadSoloOuting } from './solo-outing-store'
 import { createFieldTrpcClient } from './trpc'
 
 // Compared against the literal event names: `BackgroundGeolocation.EVENT_LOCATION`/
@@ -88,17 +90,13 @@ export async function headlessTask(event: HeadlessEvent): Promise<void> {
 	const reading = toReading(location)
 	rememberReading(reading)
 	fieldDebugLogReading(event.name, reading)
+	// The app is killed during a Sortie en solo: the line the provider would have written.
+	if (await loadSoloOuting(operationId)) logSoloReading(location, event.name)
 
-	// The Journal heartbeat line, twin of the provider's own `onHeartbeat` one — this is
-	// the branch that runs when the OS has killed the app entirely.
-	//
-	// Gated on `heartbeat` specifically, NOT on both event names: `location` fires per
-	// `DISTANCE_FILTER_METERS` (every few seconds while moving), so logging it as a
-	// heartbeat would both mislabel it and bury the Journal under a row per GPS fix.
-	//
-	// Not awaited, and ordered before nothing: the mission notification below is this
-	// task's real job, and an OS-frozen network call must not be able to
-	// delay it.
+	// The Journal heartbeat line, twin of the provider's `onHeartbeat` one, for an app the
+	// OS has killed. `heartbeat` only: `location` fires every few seconds while moving and
+	// would bury the Journal under a row per GPS fix. Not awaited: the mission notification
+	// below is this task's real job, and an OS-frozen network call must not delay it.
 	if (event.name === 'heartbeat') void reportDeviceEvent('FIELD_DEVICE_HEARTBEAT', reading)
 	// App killed, the phone measures start again and send. Not awaited either.
 	void runPhoneMeasuresInBackground(phoneMeasuresClient(trpcClient), operationId)

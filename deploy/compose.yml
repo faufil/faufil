@@ -1,36 +1,36 @@
 # Self-hosted Faufil install. Separate from the root docker-compose.yml,
 # which remains the development stack (default passwords, anonymous MQTT, no proxy).
 #
-# Do not run by hand: `./deploy/navis` passes the right environment file and chains the
+# Do not run by hand: `./deploy/faufil` passes the right environment file and chains the
 # steps in the right order. All configuration comes from deploy/.env.
-name: navis
+name: faufil
 
-x-app-host: &app_host "${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
-x-api-host: &api_host "${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+x-app-host: &app_host "${FAUFIL_APP_HOST:-app.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
+x-api-host: &api_host "${FAUFIL_API_HOST:-api.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
 
 # A single image for the API, the migration and the scheduler: built by `api`,
 # reused as is by the other two.
-x-api-image: &api_image navis-api:self-hosted
+x-api-image: &api_image faufil-api:self-hosted
 
 x-api-environment: &api_environment
   NODE_ENV: production
   PORT: "3000"
-  NAVIS_DEPLOYMENT_MODE: self-hosted
-  DATABASE_URL: "postgres://navis:${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}@postgres:5432/navis"
-  MQTT_URL: "mqtt://navis:${MQTT_PASSWORD:?Lancez ./deploy/navis init}@mqtt:1883"
-  BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Lancez ./deploy/navis init}"
-  NAVIS_API_BASE_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
-  NAVIS_WEB_ORIGIN: "https://${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+  FAUFIL_DEPLOYMENT_MODE: self-hosted
+  DATABASE_URL: "postgres://faufil:${POSTGRES_PASSWORD:?Lancez ./deploy/faufil init}@postgres:5432/faufil"
+  MQTT_URL: "mqtt://faufil:${MQTT_PASSWORD:?Lancez ./deploy/faufil init}@mqtt:1883"
+  BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Lancez ./deploy/faufil init}"
+  FAUFIL_API_BASE_URL: "https://${FAUFIL_API_HOST:-api.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
+  FAUFIL_WEB_ORIGIN: "https://${FAUFIL_APP_HOST:-app.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
   GIT_SHA: "${GIT_SHA:-}"
   UPLOADS_DIR: /data/uploads
-  NAVIS_NODE_EXPORTER_URL: http://node-exporter:9100
-  NAVIS_METRICS_DISK_MOUNTPOINTS: "${NAVIS_METRICS_DISK_MOUNTPOINTS:-}"
-  NAVIS_NETWORK_CAPACITY_MBPS: "${NAVIS_NETWORK_CAPACITY_MBPS:-}"
-  NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL: "${NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL:-}"
-  NAVIS_SETUP_TOKEN: "${NAVIS_SETUP_TOKEN:-}"
-  NAVIS_TRACKER_STALE_WARNING_SECONDS: "${NAVIS_TRACKER_STALE_WARNING_SECONDS:-}"
-  NAVIS_TRACKER_STALE_SILENT_SECONDS: "${NAVIS_TRACKER_STALE_SILENT_SECONDS:-}"
-  NAVIS_TRACKER_LOW_BATTERY_PERCENT: "${NAVIS_TRACKER_LOW_BATTERY_PERCENT:-}"
+  FAUFIL_NODE_EXPORTER_URL: http://node-exporter:9100
+  FAUFIL_METRICS_DISK_MOUNTPOINTS: "${FAUFIL_METRICS_DISK_MOUNTPOINTS:-}"
+  FAUFIL_NETWORK_CAPACITY_MBPS: "${FAUFIL_NETWORK_CAPACITY_MBPS:-}"
+  FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL: "${FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL:-}"
+  FAUFIL_SETUP_TOKEN: "${FAUFIL_SETUP_TOKEN:-}"
+  FAUFIL_TRACKER_STALE_WARNING_SECONDS: "${FAUFIL_TRACKER_STALE_WARNING_SECONDS:-}"
+  FAUFIL_TRACKER_STALE_SILENT_SECONDS: "${FAUFIL_TRACKER_STALE_SILENT_SECONDS:-}"
+  FAUFIL_TRACKER_LOW_BATTERY_PERCENT: "${FAUFIL_TRACKER_LOW_BATTERY_PERCENT:-}"
   SMTP_HOST: "${SMTP_HOST:-}"
   SMTP_PORT: "${SMTP_PORT:-}"
   SMTP_USER: "${SMTP_USER:-}"
@@ -46,7 +46,7 @@ x-api-environment: &api_environment
   # the ntfy container, plus what deploy/.env adds (the address the phones use for ntfy).
   UNIFIEDPUSH_ALLOWED_HOSTS: "ntfy,${UNIFIEDPUSH_ALLOWED_HOSTS:-}"
   # Announced to the Field app by GET /instance-config, same value as the command app.
-  NAVIS_MAP_STYLE_URL: "${NAVIS_MAP_STYLE_URL:-}"
+  FAUFIL_MAP_STYLE_URL: "${FAUFIL_MAP_STYLE_URL:-}"
   UPTIME_PUSH_REALTIME: "${UPTIME_PUSH_REALTIME:-}"
   UPTIME_PUSH_DISK: "${UPTIME_PUSH_DISK:-}"
   UPTIME_PUSH_CAPACITY: "${UPTIME_PUSH_CAPACITY:-}"
@@ -60,16 +60,16 @@ services:
     image: timescale/timescaledb-ha:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: navis
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}"
-      POSTGRES_DB: navis
+      POSTGRES_USER: faufil
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/faufil init}"
+      POSTGRES_DB: faufil
       # The volume below must be mounted on PGDATA, otherwise the database lives in the
-      # container layer and `compose down` destroys it. navis.test.sh checks it.
+      # container layer and `compose down` destroys it. faufil.test.sh checks it.
       PGDATA: /home/postgres/pgdata/data
     volumes:
       - postgres_data:/home/postgres/pgdata/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U navis -d navis"]
+      test: ["CMD-SHELL", "pg_isready -U faufil -d faufil"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -82,23 +82,23 @@ services:
     entrypoint: ["sh", "-c"]
     command:
       - >-
-        mosquitto_passwd -b -c /mosquitto/passwd navis "$$MQTT_PASSWORD" &&
+        mosquitto_passwd -b -c /mosquitto/passwd faufil "$$MQTT_PASSWORD" &&
         chown mosquitto:mosquitto /mosquitto/passwd && chmod 0600 /mosquitto/passwd &&
         exec mosquitto -c /mosquitto/config/mosquitto.conf
     environment:
-      MQTT_PASSWORD: "${MQTT_PASSWORD:?Lancez ./deploy/navis init}"
+      MQTT_PASSWORD: "${MQTT_PASSWORD:?Lancez ./deploy/faufil init}"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosquitto_data:/mosquitto/data
 
   ntfy:
     # UnifiedPush server. No port published by default: see
-    # compose.ntfy-lan.yml, added by `deploy/navis` when NAVIS_NTFY_LAN_PORT is set.
+    # compose.ntfy-lan.yml, added by `deploy/faufil` when FAUFIL_NTFY_LAN_PORT is set.
     image: binwiederhier/ntfy:v2.11.0
     restart: unless-stopped
     command: ["serve"]
     environment:
-      NTFY_BASE_URL: "http://localhost:${NAVIS_NTFY_LAN_PORT:-80}"
+      NTFY_BASE_URL: "http://localhost:${FAUFIL_NTFY_LAN_PORT:-80}"
       NTFY_LISTEN_HTTP: ":80"
       NTFY_AUTH_DEFAULT_ACCESS: read-write
       NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
@@ -184,31 +184,31 @@ services:
       context: ..
       dockerfile: apps/command/Dockerfile
       args:
-        VITE_API_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
+        VITE_API_URL: "https://${FAUFIL_API_HOST:-api.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
         VITE_BUILD_SHA: "${GIT_SHA:-}"
-    image: navis-command:self-hosted
+    image: faufil-command:self-hosted
     restart: unless-stopped
     environment:
       # Read at container start. VITE_API_URL above remains the fallback
       # as long as the image does not write /config.js.
-      NAVIS_API_URL: "https://${NAVIS_API_HOST:-api.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}"
-      NAVIS_MAP_STYLE_URL: "${NAVIS_MAP_STYLE_URL:-}"
+      FAUFIL_API_URL: "https://${FAUFIL_API_HOST:-api.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}"
+      FAUFIL_MAP_STYLE_URL: "${FAUFIL_MAP_STYLE_URL:-}"
       # Relief of the 3D map. Empty: Mapterhorn. `off`: no 3D.
-      NAVIS_TERRAIN_URL: "${NAVIS_TERRAIN_URL:-}"
+      FAUFIL_TERRAIN_URL: "${FAUFIL_TERRAIN_URL:-}"
 
   backup:
     # Daily backup at 03:00 UTC (deploy/backup/backup.sh). Repository image:
     # pg_dump at the same version as the database, restic optional.
     build:
       context: ./backup
-    image: navis-backup:self-hosted
+    image: faufil-backup:self-hosted
     restart: unless-stopped
     user: root
     environment:
       PGHOST: postgres
-      PGUSER: navis
-      PGPASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/navis init}"
-      PGDATABASE: navis
+      PGUSER: faufil
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Lancez ./deploy/faufil init}"
+      PGDATABASE: faufil
       RESTIC_REPOSITORY: "${RESTIC_REPOSITORY:-}"
       RESTIC_PASSWORD: "${RESTIC_PASSWORD:-}"
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
@@ -232,18 +232,18 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      NAVIS_APP_HOST: *app_host
-      NAVIS_API_HOST: *api_host
+      FAUFIL_APP_HOST: *app_host
+      FAUFIL_API_HOST: *api_host
       ACME_EMAIL: "${ACME_EMAIL:?Renseignez ACME_EMAIL dans deploy/.env}"
       # Internal certificate: files in deploy/certs, else Let's Encrypt. "-files"
       # picks the tls-files snippet of the Caddyfile.
-      NAVIS_TLS_CERT: "${NAVIS_TLS_CERT:-}"
-      NAVIS_TLS_KEY: "${NAVIS_TLS_KEY:-}"
-      NAVIS_TLS_FILES: "${NAVIS_TLS_CERT:+-files}"
-      # Fingerprint of the Caddyfile and of deploy/certs, set by ./deploy/navis. When it
+      FAUFIL_TLS_CERT: "${FAUFIL_TLS_CERT:-}"
+      FAUFIL_TLS_KEY: "${FAUFIL_TLS_KEY:-}"
+      FAUFIL_TLS_FILES: "${FAUFIL_TLS_CERT:+-files}"
+      # Fingerprint of the Caddyfile and of deploy/certs, set by ./deploy/faufil. When it
       # changes, `compose up` recreates the container, which then reads the new files: a
       # single-file mount keeps showing the old file once git replaces it.
-      NAVIS_PROXY_CONFIG: "${NAVIS_PROXY_CONFIG:-}"
+      FAUFIL_PROXY_CONFIG: "${FAUFIL_PROXY_CONFIG:-}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/etc/caddy/certs:ro
@@ -281,7 +281,7 @@ services:
     profiles: ["tileserver"]
     restart: unless-stopped
     # Absolute URLs written in the style and the TileJSON: those of Caddy, not the container.
-    command: ["--public_url", "https://${NAVIS_APP_HOST:-app.${NAVIS_DOMAIN:?Renseignez NAVIS_DOMAIN dans deploy/.env}}/tiles/"]
+    command: ["--public_url", "https://${FAUFIL_APP_HOST:-app.${FAUFIL_DOMAIN:?Renseignez FAUFIL_DOMAIN dans deploy/.env}}/tiles/"]
     volumes:
       - ../offgrid-box-data:/data:ro
 

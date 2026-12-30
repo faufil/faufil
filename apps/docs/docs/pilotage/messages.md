@@ -161,6 +161,74 @@ montre son nom, sa taille et un lien de téléchargement.
 
 :::
 
+### :icone[map-pin-plus] Joindre un lieu {#joindre-un-lieu}
+
+Un message peut porter un lieu : un point d'intérêt, un Moyen ou un point de la carte. Le lecteur
+clique dessus pour le voir sur la carte.
+
+1. Cliquez sur l'épingle à côté du trombone.
+2. Choisissez dans la liste, tapez un nom ou collez des coordonnées.
+3. Ajoutez un texte si besoin : il est facultatif.
+4. Envoyez.
+
+[La liste « Joindre un lieu » au-dessus du champ : les points d'intérêt du plus proche au plus loin, puis les Moyens grisés, et Choisir sur la carte](/img/captures/fr/coordination/joindre-un-lieu.webp)
+
+**Exemple.** Dans le fil de Binôme Laval, « Citerne de Laval » avec « Faites le plein ici avant de
+monter. »
+
+:::details
+
+La liste montre les points d'intérêt, puis les Moyens. Dans le fil d'un Moyen qui a une position,
+elle va du plus proche au plus loin : un point d'intérêt montre sa distance, un Moyen l'heure de sa position. Ailleurs, elle suit l'ordre alphabétique. Un
+Moyen en Pause ou sans position reste grisé, avec la raison, et ne peut pas être joint.
+
+Des coordonnées collées sont lues dans les six formats de **Placer par coordonnées**. La liste
+montre le point en degrés décimaux, avec le format reconnu.
+
+Au clavier, les flèches parcourent la liste, **Entrée** joint le lieu et **Échap** ferme la liste.
+Le curseur revient ensuite dans le champ.
+
+**Choisir sur la carte** attend un clic sur la carte. **Annuler** ou **Échap** reviennent au
+message sans perdre le texte. Quand la carte est repliée, ou sur un téléphone, Pilotage s'ouvre le
+temps du clic, puis le fil revient.
+
+Un message porte un seul lieu : en choisir un autre remplace le premier, la croix le retire. Le
+lieu reste dans le brouillon quand vous changez de fil, et un envoi en échec le garde.
+
+Le lieu est figé à l'envoi : un point d'intérêt déplacé ensuite ne change pas le message. Joindre un
+Moyen montre sa position du moment à tous les lecteurs du fil.
+
+**Message à chacun** ne porte pas de lieu.
+
+:::
+
+### :icone[at-sign] Mentionner un Moyen {#mentionner-un-moyen}
+
+Tapez `@` puis le début du nom d'un Moyen pour le citer dans le texte. Le lecteur clique sur le nom
+pour voir le Moyen sur la carte, à sa position actuelle.
+
+1. Tapez `@` en début de mot.
+2. Continuez avec le début d'un mot du nom : `@v` propose « Drone de veille » et « VTT de liaison ».
+3. Choisissez à la souris, ou avec les flèches puis **Entrée**.
+
+[Après « Rejoignez @v », la liste au-dessus du champ : Drone de veille, Patrouille Valcroissant et VTT de liaison, chacun avec son Équipe](/img/captures/fr/coordination/mentionner-un-moyen.webp)
+
+**Exemple.** « Rejoignez @Drone de veille au parking » dans le fil de Binôme Laval.
+
+:::details
+
+La liste montre chaque Moyen avec son Équipe. Les accents et les majuscules ne comptent pas. Une
+adresse e-mail n'ouvre pas la liste. **Échap** la ferme sans toucher au texte.
+
+Le nom choisi apparaît en couleur dans le champ. Le modifier en fait un texte ordinaire ;
+**Retour arrière** juste après le nom le retire en entier. Les mentions restent dans le brouillon
+quand vous changez de fil.
+
+Une mention ne prévient pas le Moyen et ne lui montre pas le message : seuls les lecteurs du fil le
+lisent. Elle ne contient pas de position, donc un Moyen en Pause peut être mentionné.
+
+:::
+
 ::groupe[Lire]
 
 ### :icone[image] Voir une photo en grand {#voir-une-photo-en-grand}
@@ -495,12 +563,59 @@ serveur ne répond qu'aux destinataires de l'événement encore membres de l'Op�
 - **Sur iPhone, quand l'app est fermée**, la notification garde le texte général, écrit dans la
   langue de l'iPhone.
 
+**Ouverture de l'Opération.** Quand l'Opération passe à « Ouverte », chaque personne affectée à un
+Moyen reçoit « Opération ouverte » : « Ouvrez Faufil pour envoyer votre position. ». La personne
+qui l'a ouverte la reçoit aussi, si elle est affectée à un Moyen. La notification sonne comme une
+nouvelle destination.
+
+- Touchez la notification, ou **Ouvrir**, pour ouvrir l'app sur cette Opération, même si une autre
+  est affichée.
+- La notification disparaît quand vous ouvrez l'Opération.
+- Rien ne s'affiche si l'app montre déjà cette Opération, ou si l'Opération n'est plus ouverte
+  quand la notification arrive. Sur iPhone, app fermée, ce dernier cas n'est pas vérifié.
+- Un Observateur et une personne sans Moyen ne reçoivent rien. La clôture et le retour en
+  préparation n'envoient pas de notification.
+
 :pastille[Auto-hébergement] Les autres événements ne font pas encore sonner le téléphone.
 
 La notification permanente de suivi, silencieuse, affiche le statut de votre Moyen et l'heure de
 la dernière position. Sur Android, une deuxième notification s'ajoute en route, sans réseau ou
 pendant une Sortie en solo ([La notification de suivi](/app-terrain/suivi-position#la-notification-de-suivi-android)).
 Elles se mettent à jour en arrière-plan, sans sonner. Le reste apparaît quand vous ouvrez l'app.
+
+#### Les boutons des notifications {#boutons-des-notifications}
+
+Certaines notifications ont des boutons :
+
+- SOS, Check-in manqué, Perte de signal, immobilité : **Prendre en charge** et **Carte**.
+- Message de la coordination : **Répondre**.
+- Nouvelle destination : **Accepter** et **Itinéraire**.
+- Suivi, en route : **Je suis arrivé** et **Itinéraire**.
+- Opération ouverte : **Ouvrir**.
+- Sortie en solo : **Tout va bien**.
+
+Ce que font les boutons :
+
+- **Prendre en charge** et **Je suis arrivé** ouvrent l'app, qui demande de déverrouiller le
+  téléphone : un appui dans la poche ne fait rien. L'app fait le geste et montre le résultat.
+- **Carte** et **Itinéraire** ouvrent la **Carte**, sur l'Alerte ou sur le trajet.
+- **Répondre** et **Accepter** n'ouvrent pas l'app. La réponse cite le message et part dans le
+  même fil. La notification dit ensuite « Réponse envoyée », ou « Partira au retour du réseau »
+  tant que le serveur ne l'a pas reçue.
+- Dans un fil où vous ne pouvez pas écrire, la notification n'a pas de bouton **Répondre**.
+- Une Information, une batterie faible et une Alerte déjà prise en charge n'ont pas de bouton.
+- Pour une autre Opération que celle ouverte, l'app propose de l'ouvrir. Le geste ne part jamais
+  dans une autre Opération.
+- Session expirée : la notification dit « Non envoyé. Ouvrez Faufil pour vous reconnecter. ».
+
+Limites :
+
+- **Sur iPhone, app fermée**, **Répondre** s'affiche aussi dans un fil où vous ne pouvez pas
+  écrire. Rien ne part, et la notification dit « Vous ne pouvez pas répondre dans ce fil. ».
+- **Un message vu par l'app avant le serveur** (la vérification toutes les 15 secondes) n'a pas de
+  bouton **Répondre**. Touchez la notification pour répondre dans l'onglet **Messages**.
+- :pastille[Auto-hébergement] **Répondre** et **Accepter** n'existent que sur les notifications
+  envoyées par le serveur. Les notifications des Alertes ont leurs boutons.
 
 #### Notifications urgentes {#notifications-urgentes}
 

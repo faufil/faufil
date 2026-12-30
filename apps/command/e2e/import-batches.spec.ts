@@ -1,10 +1,11 @@
 import { type Page, expect, test } from '@playwright/test'
 
+import { mockImportReading } from './import-reading-mock'
 import { createOperationAndGoToMembers, createOrgAndEnter, loginAsNewUser } from './test-helpers'
 
 // Lots d'import.
 
-const GEOJSON_CONTENT = JSON.stringify({
+const GEOJSON_CONTENT = {
 	type: 'FeatureCollection',
 	features: [
 		{
@@ -39,39 +40,19 @@ const GEOJSON_CONTENT = JSON.stringify({
 			},
 		},
 	],
-})
+}
 
-// The import starts in the Calques tab's wizard, which hands a GeoJSON or KML
-// file over to the lot wizard when "Des POI et des Zones" is chosen. The server's
-// reading of the file is mocked: what is tested here is the lot, not GDAL.
+// The import starts in the Calques tab's wizard, which hands the server's reading over
+// to the lot wizard when "Des POI et des Zones" is chosen.
 async function importLot(page: Page, lotName: string) {
-	await page.route('**/api/layer-import/summary', (route) =>
-		route.fulfill({
-			json: {
-				stageId: '00000000-0000-4000-8000-000000000001',
-				summary: {
-					format: 'geojson',
-					featureCount: 4,
-					byGeometry: { point: 3, line: 0, polygon: 1 },
-					validCount: 4,
-					invalidCount: 0,
-					attributes: ['name', 'type_pei'],
-					crs: { name: 'WGS 84', epsg: 4326 },
-					extent: [2.3, 48.8, 2.37, 48.87],
-					inPerimeterCount: null,
-					layerNames: ['points-eau'],
-					asLinkedLayer: false,
-				},
-			},
-		}),
-	)
+	await mockImportReading(page, GEOJSON_CONTENT)
 	const rail = page.locator('nav').filter({ has: page.getByRole('link', { name: /^Paramètres$/ }) })
 	await rail.getByRole('link', { name: /^Calques$/ }).click()
 	await page.getByRole('button', { name: 'Importer un fichier' }).click()
 	await page.getByTestId('layer-import-file').setInputFiles({
 		name: 'points-eau.geojson',
 		mimeType: 'application/geo+json',
-		buffer: Buffer.from(GEOJSON_CONTENT),
+		buffer: Buffer.from(JSON.stringify(GEOJSON_CONTENT)),
 	})
 	await page.getByRole('button', { name: 'Continuer' }).click()
 	await page.getByRole('radio', { name: /Des POI et des Zones/ }).check()

@@ -16,6 +16,7 @@ import {
 	users,
 } from '@faufil/db'
 
+import { linkedBeaconsField } from './linked-beacons'
 import { phoneNumberFields } from './profile-phone'
 
 // « Mes données » JSON, own rows only. No password, token, 2FA/Tracker secret, push address.
@@ -175,6 +176,7 @@ export async function devicesJson(userId: string): Promise<string> {
 			vueLe: row.lastSeenAt,
 			fin: row.endedAt,
 		})),
+		...(await linkedBeaconsField(userId)),
 	})
 }
 

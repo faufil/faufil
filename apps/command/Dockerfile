@@ -20,6 +20,7 @@ COPY packages/db/package.json packages/db/
 COPY packages/design-tokens/package.json packages/design-tokens/
 COPY packages/domain/package.json packages/domain/
 COPY packages/i18n/package.json packages/i18n/
+COPY packages/meshcore/package.json packages/meshcore/
 COPY packages/realtime/package.json packages/realtime/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter "@faufil/command..."
@@ -30,11 +31,12 @@ COPY packages/db packages/db
 COPY packages/design-tokens packages/design-tokens
 COPY packages/domain packages/domain
 COPY packages/i18n packages/i18n
+COPY packages/meshcore packages/meshcore
 COPY packages/realtime packages/realtime
 COPY packages/shared packages/shared
 
 # The API origin and map style are NOT baked in: the container writes /config.js
-# at start from NAVIS_API_URL / NAVIS_MAP_STYLE_URL / NAVIS_TERRAIN_URL, so one image serves
+# at start from FAUFIL_API_URL / FAUFIL_MAP_STYLE_URL / FAUFIL_TERRAIN_URL, so one image serves
 # any instance.
 
 # Same sha/timestamp computed once per deploy.yml run and passed to api as a k8s

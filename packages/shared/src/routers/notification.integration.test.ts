@@ -168,6 +168,23 @@ describe('notification.content', () => {
 		expect(content.kind === 'message' && content.authorName).toBeTruthy()
 	})
 
+	it('gives the fil to reply into only to who may write there', async () => {
+		const { admin, operation, crew } = await setUp()
+		await admin.message.send({
+			operationId: operation.id,
+			targetType: 'operation',
+			text: 'Point à 18 h.',
+		})
+		const logEntryId = await lastEntryId(operation.id, 'MESSAGE_SENT')
+		const replyOf = async (caller: typeof crew.caller) => {
+			const content = await caller.notification.content({ logEntryId })
+			return content.kind === 'message' ? content.reply : undefined
+		}
+		expect(await replyOf(crew.caller)).toMatchObject({ targetType: 'operation' })
+		await admin.operation.update({ id: operation.id, fieldRepliesEnabled: false })
+		expect(await replyOf(crew.caller)).toBeNull()
+	})
+
 	it('names a new destination, then says it was recalled', async () => {
 		const { adminCtx, admin, operation, asset, crew } = await setUp()
 		const poi = await admin.poi.create({

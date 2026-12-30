@@ -104,6 +104,8 @@ export const instanceApiKeySchema = z.object({
 	permissions: z.array(z.string()),
 	ownerUserId: z.string(),
 	ownerEmail: z.string().nullable(),
+	// Shown instead of the e-mail when the person has a name.
+	ownerName: z.string().nullable(),
 	createdAt: z.date(),
 	lastUsedAt: z.date().nullable(),
 	revoked: z.boolean(),

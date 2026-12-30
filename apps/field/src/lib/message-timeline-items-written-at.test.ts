@@ -19,7 +19,12 @@ describe('toSentTimelineItem, when the message was written', () => {
 		canReply: true,
 		channelMessages: [],
 		organizationPill: 'Secours du Val',
-		labels: { self: 'Vous', pc: 'Coordinateur', deletedAuthor: 'Compte supprimé' },
+		labels: {
+			self: 'Vous',
+			pc: 'Coordinateur',
+			deletedAuthor: 'Compte supprimé',
+			nameRemoved: 'Nom retiré',
+		},
 	}
 
 	it('carries the writing time the server kept', () => {

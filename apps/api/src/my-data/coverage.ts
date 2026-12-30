@@ -6,11 +6,13 @@ export type Coverage = { file: string } | { excluded: string }
 
 const AUTHORED = 'objet partagé de l’Opération qu’elle a créé ou modifié, pas une donnée sur elle'
 const ACTED_ON_OTHER = 'geste fait sur la donnée d’une autre personne, qui la nommerait'
+const INVITED_OTHER = 'invitation envoyée à l’e-mail d’une autre personne'
 
 export const MY_DATA_COVERAGE: Record<string, Coverage> = {
 	'sessions.user_id': { file: 'appareils-et-sessions.json' },
 	'device_registration.user_id': { file: 'appareils-et-sessions.json' },
 	'trackers.user_id': { file: 'appareils-et-sessions.json' },
+	'linked_beacons.user_id': { file: 'appareils-et-sessions.json' },
 	'auth_members.user_id': { file: 'appartenances.json' },
 	'operation_members.user_id': { file: 'appartenances.json' },
 	'operation_alert_responders.user_id': { file: 'appartenances.json' },
@@ -47,16 +49,10 @@ export const MY_DATA_COVERAGE: Record<string, Coverage> = {
 	'operation_public_links.service_user_id': {
 		excluded: 'compte de service d’un lien public, jamais une personne',
 	},
-	'auth_invitations.inviter_id': { excluded: 'invitation envoyée à l’e-mail d’une autre personne' },
-	'organization_invitations.invited_by': {
-		excluded: 'invitation envoyée à l’e-mail d’une autre personne',
-	},
-	'operation_invitations.invited_by': {
-		excluded: 'invitation envoyée à l’e-mail d’une autre personne',
-	},
-	'organization_provisioning_invites.created_by': {
-		excluded: 'invitation envoyée à l’e-mail d’une autre personne',
-	},
+	'auth_invitations.inviter_id': { excluded: INVITED_OTHER },
+	'organization_invitations.invited_by': { excluded: INVITED_OTHER },
+	'operation_invitations.invited_by': { excluded: INVITED_OTHER },
+	'organization_provisioning_invites.created_by': { excluded: INVITED_OTHER },
 	'instance_managers.granted_by_user_id': { excluded: ACTED_ON_OTHER },
 	'alerts.acknowledged_by': { excluded: ACTED_ON_OTHER },
 	'alerts.closed_by': { excluded: ACTED_ON_OTHER },
@@ -66,6 +62,8 @@ export const MY_DATA_COVERAGE: Record<string, Coverage> = {
 	'solo_outings.ended_by': { excluded: 'la Sortie en solo est exportée pour la personne qui sort' },
 	'operation_alert_responders.added_by': { excluded: ACTED_ON_OTHER },
 	'sms_relayed_records.via_user_id': { excluded: ACTED_ON_OTHER }, // a record of another person
+	'sms_relayed_records.author_user_id': { excluded: 'Origine de données exportées ailleurs' },
+	'meshcore_replies.recipient_user_id': { excluded: 'copie d’un message ou d’une Alerte exportés' },
 	'agents.created_by_user_id': { excluded: AUTHORED },
 	'training_operations.created_by_user_id': {
 		excluded: 'Opération déjà dans appartenances.json ; dit seulement quelle Application l’a créée',

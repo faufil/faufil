@@ -1,5 +1,4 @@
 import type { DispatchProgress } from '@/lib/dispatch-progress'
-import { isAttenuatedAsset } from '@/lib/moyen-alarm'
 import { canEditOrganizationEntity } from '@/lib/organization-edit-scope'
 import type { RouterOutputs } from '@/lib/trpc'
 
@@ -87,7 +86,6 @@ export function assetRowProps(asset: AssetRow, ctx: AssetRowContext): AssetRowIt
 			editRefused: !canEditOrganizationEntity(ctx.myMembership, asset.organizationId),
 			isReadOnlyViewer,
 			expanded: ctx.isExpanded(asset.id),
-			attenuated: isAttenuatedAsset(asset.id, ctx.selectedAssetIds, ctx.hoveredAssetId, !!alarm),
 			hovered: ctx.hoveredAssetId === asset.id,
 			compactColumns: ctx.compactColumns,
 		},

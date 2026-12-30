@@ -89,7 +89,8 @@ Deux autres chemins créent des Zones, avec la nature du Type de zone choisi :
 
 - un polygone d'un calque, avec **Convertir en Zone**, voir
   [Convertir en POI ou en Zone](/carte/calques#convertir-en-poi-ou-en-zone) ;
-- un fichier GeoJSON ou KML importé depuis l'onglet **Calques** (**Importer**).
+- un fichier ou une adresse importés depuis l'onglet **Calques** (**Importer**), avec une Zone
+  par partie d'un polygone en plusieurs parties.
 
 :::
 

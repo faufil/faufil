@@ -20,6 +20,7 @@ describe('guessFormatFromAddress', () => {
 		['https://x.test/rest/services/S/MapServer/3', 'arcgis'],
 		['https://overpass-api.de/api/interpreter', 'overpass'],
 		['https://x.test/layers/a.vrt', 'vrt'],
+		['https://x.test/traces/boucle.GPX', 'gpx'],
 		['https://x.test/', null],
 	] as const)('%s → %s', (address, expected) => {
 		expect(guess(address)).toBe(expected)

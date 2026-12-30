@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { acknowledgeRouteSuggestionNotice } from '@/lib/route-suggestion-notice'
 
+import type { MeasureEntries } from './map-measure/measure-entries'
 import type { AssetRow } from './operation-map-types'
 import { SelectionBar } from './selection-bar'
 
@@ -23,6 +24,7 @@ interface MapOverlayNoticesProps {
 	selectedAssetIds: Set<string>
 	onClearSelection: () => void
 	onSendToPoi?: ((assetIds: string[]) => void) | null
+	measure?: MeasureEntries // « Mesurer » and « Zone d'accès » of the selection bar
 }
 
 export function MapOverlayNotices({
@@ -33,12 +35,9 @@ export function MapOverlayNotices({
 	setRouteNoticeAcknowledged,
 	computingAssignments,
 	assetById,
-	selectedAssetIds,
-	onClearSelection,
-	onSendToPoi,
+	...selection
 }: MapOverlayNoticesProps) {
 	const { t } = useTranslation()
-
 	return (
 		<>
 			{debugPositionsAssetId && debugPositionsLines.length >= 2 && (
@@ -101,11 +100,7 @@ export function MapOverlayNotices({
 				</div>
 			)}
 
-			<SelectionBar
-				selectedAssetIds={selectedAssetIds}
-				onClearSelection={onClearSelection}
-				onSendToPoi={onSendToPoi}
-			/>
+			<SelectionBar {...selection} />
 		</>
 	)
 }

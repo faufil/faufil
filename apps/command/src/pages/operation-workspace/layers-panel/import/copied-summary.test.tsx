@@ -57,8 +57,8 @@ const STAGE = {
 
 describe('importing a PMTiles of the catalog', () => {
 	it('is always a Calque lié, with nothing to keep in the Périmètre', () => {
-		const plan = planImport(STAGE, { perimeterOnly: false, isFile: false, fileName: '' })
-		expect(plan).toMatchObject({ linked: true, perimeterOffer: null, poiAndZonesAvailable: false })
+		const plan = planImport(STAGE, { perimeterOnly: false })
+		expect(plan).toMatchObject({ linked: true, perimeterOffer: null, poiZonesRefusal: 'pmtiles' })
 	})
 
 	it('shows the name, the source and the size, then where to file the Calque lié', async () => {

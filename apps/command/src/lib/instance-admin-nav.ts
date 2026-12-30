@@ -5,39 +5,50 @@ import {
 	Building2,
 	Database,
 	KeyRound,
+	LayoutGrid,
 	List,
 	type LucideIcon,
 	Mail,
+	Map as MapIcon,
 	MessageSquare,
 	ShieldCheck,
+	Smartphone,
+	Users,
 } from 'lucide-react'
 
-// Counts a sub-tab can show next to its label. Each comes from a query the
-// layout already knows how to run (use-instance-admin-nav-counts.ts).
-export type NavCountKey = 'organizations' | 'invitations' | 'feedback'
+// Counts an entry can show at its right. Each comes from a query the menu runs
+// (use-instance-admin-nav-counts.ts).
+export type NavCountKey =
+	| 'organizations'
+	| 'invitations'
+	| 'users'
+	| 'operations'
+	| 'feedback'
+	| 'agents'
+	| 'applications'
+	| 'apiKeys'
 
-type SubTab = {
+export type NavEntryDef = {
 	to: string
 	labelKey: string
-	icon?: LucideIcon
+	icon: LucideIcon
 	countKey?: NavCountKey
 }
 
-// Eight top tabs, then (only when a tab has more
-// than one entry) a row of pill sub-tabs with an icon and, when there is one, a
-// count. Each top tab's link target is its first sub-tab. Every sub-tab of a
-// multi-entry tab lives under the first one's path prefix or its own, so the
-// active sub-tab is the longest matching prefix (`activeSubTab`).
-export const NAV_STRUCTURE = [
+export type NavGroupDef = { key: string; titleKey?: string; entries: readonly NavEntryDef[] }
+
+// The left menu, group by group. The addresses predate the menu and keep their
+// old nesting (Invitations under organizations/, Retours under journal/), so the
+// active entry is the longest matching one (`activeNavEntry`).
+export const NAV_GROUPS: readonly NavGroupDef[] = [
 	{
-		key: 'overview',
-		labelKey: 'instanceAdmin.nav.overview',
-		subTabs: [{ to: '/instance-admin', labelKey: 'instanceAdmin.nav.overview' }],
+		key: 'main',
+		entries: [{ to: '/instance-admin', labelKey: 'instanceAdmin.nav.overview', icon: LayoutGrid }],
 	},
 	{
-		key: 'organizations',
-		labelKey: 'instanceAdmin.nav.organizations',
-		subTabs: [
+		key: 'accounts',
+		titleKey: 'instanceAdmin.nav.accounts',
+		entries: [
 			{
 				to: '/instance-admin/organizations',
 				labelKey: 'instanceAdmin.nav.organizations',
@@ -50,27 +61,29 @@ export const NAV_STRUCTURE = [
 				icon: Mail,
 				countKey: 'invitations',
 			},
+			{
+				to: '/instance-admin/users',
+				labelKey: 'instanceAdmin.nav.users',
+				icon: Users,
+				countKey: 'users',
+			},
 		],
 	},
 	{
-		key: 'operations',
-		labelKey: 'instanceAdmin.nav.operations',
-		subTabs: [{ to: '/instance-admin/operations', labelKey: 'instanceAdmin.nav.operations' }],
-	},
-	{
-		key: 'users',
-		labelKey: 'instanceAdmin.nav.users',
-		subTabs: [{ to: '/instance-admin/users', labelKey: 'instanceAdmin.nav.users' }],
-	},
-	{
-		key: 'field',
-		labelKey: 'instanceAdmin.nav.field',
-		subTabs: [{ to: '/instance-admin/field-supervision', labelKey: 'instanceAdmin.nav.field' }],
-	},
-	{
-		key: 'journal',
-		labelKey: 'instanceAdmin.nav.journal',
-		subTabs: [
+		key: 'activity',
+		titleKey: 'instanceAdmin.nav.activity',
+		entries: [
+			{
+				to: '/instance-admin/operations',
+				labelKey: 'instanceAdmin.nav.operations',
+				icon: MapIcon,
+				countKey: 'operations',
+			},
+			{
+				to: '/instance-admin/field-supervision',
+				labelKey: 'instanceAdmin.nav.field',
+				icon: Smartphone,
+			},
 			{
 				to: '/instance-admin/journal/feedback',
 				labelKey: 'instanceAdmin.nav.feedback',
@@ -87,32 +100,39 @@ export const NAV_STRUCTURE = [
 	},
 	{
 		key: 'access',
-		labelKey: 'instanceAdmin.nav.access',
-		subTabs: [
-			{ to: '/instance-admin/access/agents', labelKey: 'instanceAdmin.nav.agents', icon: Bot },
+		titleKey: 'instanceAdmin.nav.access',
+		entries: [
+			{
+				to: '/instance-admin/access/agents',
+				labelKey: 'instanceAdmin.nav.agents',
+				icon: Bot,
+				countKey: 'agents',
+			},
 			{
 				to: '/instance-admin/access/applications',
 				labelKey: 'instanceAdmin.nav.applications',
 				icon: AppWindow,
+				countKey: 'applications',
 			},
 			{
 				to: '/instance-admin/access/api-keys',
 				labelKey: 'instanceAdmin.nav.apiKeys',
 				icon: KeyRound,
+				countKey: 'apiKeys',
 			},
 		],
 	},
 	{
 		key: 'server',
-		labelKey: 'instanceAdmin.nav.server',
-		subTabs: [
+		titleKey: 'instanceAdmin.nav.server',
+		entries: [
 			{ to: '/instance-admin/server', labelKey: 'instanceAdmin.nav.health', icon: Activity },
 			{ to: '/instance-admin/server/data', labelKey: 'instanceAdmin.nav.data', icon: Database },
 		],
 	},
-] as const satisfies readonly { key: string; labelKey: string; subTabs: readonly SubTab[] }[]
+]
 
-export type NavTab = (typeof NAV_STRUCTURE)[number]
+export const NAV_ENTRIES: readonly NavEntryDef[] = NAV_GROUPS.flatMap((group) => group.entries)
 
 // `/instance-admin` itself is a prefix of every other route here, so it needs
 // an exact match; every other entry also matches the detail pages nested under it.
@@ -123,19 +143,15 @@ export function isNavPathActive(pathname: string, to: string): boolean {
 	return pathname === to || pathname.startsWith(`${to}/`)
 }
 
-// The longest matching sub-tab wins: `/instance-admin/organizations/invitations`
-// matches both Organisations sub-tabs, `/instance-admin/organizations/<id>` only
-// the first.
-export function activeSubTab(tab: NavTab, pathname: string): NavTab['subTabs'][number] | undefined {
-	let best: NavTab['subTabs'][number] | undefined
-	for (const subTab of tab.subTabs) {
-		if (isNavPathActive(pathname, subTab.to) && (!best || subTab.to.length > best.to.length)) {
-			best = subTab
+// The longest matching entry wins: `/instance-admin/organizations/invitations`
+// matches both Organisations and Invitations, `/instance-admin/organizations/<id>`
+// only Organisations.
+export function activeNavEntry(pathname: string): NavEntryDef | undefined {
+	let best: NavEntryDef | undefined
+	for (const entry of NAV_ENTRIES) {
+		if (isNavPathActive(pathname, entry.to) && (!best || entry.to.length > best.to.length)) {
+			best = entry
 		}
 	}
 	return best
-}
-
-export function isTabActive(tab: NavTab, pathname: string): boolean {
-	return activeSubTab(tab, pathname) !== undefined
 }

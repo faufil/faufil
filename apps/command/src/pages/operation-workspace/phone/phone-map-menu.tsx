@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 // On a phone, the map's right-click menus (opened by a long press) rise from
 // the bottom of the screen, under the thumb, with the same entries as on the desktop. Each entry
-// is a full-width row a finger can hit. A long list scrolls inside the panel. It sits in <body>:
+// is a full-width row a finger can hit; a separator runs the panel's width. A long list scrolls inside the panel. It sits in <body>:
 // the map's box is its own stacking layer, under the sheet and the tab bar.
 export function PhoneMapMenu({
 	testId,
@@ -27,7 +27,7 @@ export function PhoneMapMenu({
 				className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/40"
 			/>
 			{summary && <div className="shrink-0 border-b px-4 pt-1 pb-3">{summary}</div>}
-			<div className="flex min-h-0 flex-col overflow-y-auto px-2 pt-1 *:min-h-11 *:px-3 *:py-2.5">
+			<div className="flex min-h-0 flex-col overflow-y-auto px-2 pt-1 *:min-h-11 *:px-3 *:py-2.5 [&>hr]:-mx-2 [&>hr]:my-1 [&>hr]:min-h-0 [&>hr]:p-0">
 				{children}
 			</div>
 		</div>,

@@ -64,8 +64,9 @@ function table(overrides: Partial<BetweenTable> = {}): BetweenTable {
 function view(value: BetweenTable): MeasureView {
 	return {
 		...{ available: true, active: true, mode: 'crow', setMode: vi.fn(), placed: [] },
-		summary: measureSummary('crow', [], null),
-		...{ toggle: vi.fn(), pick: null, addMapPoint: vi.fn(), removeLast: vi.fn(), clear: vi.fn() },
+		...{ summary: measureSummary('crow', [], null), toggle: vi.fn(), start: vi.fn() },
+		...{ close: vi.fn(), add: vi.fn(), pick: null, addMapPoint: vi.fn() },
+		...{ removeLast: vi.fn(), clear: vi.fn() },
 		...{ tab: 'between', setTab: vi.fn(), between: {} as BetweenAssets, table: value },
 	}
 }

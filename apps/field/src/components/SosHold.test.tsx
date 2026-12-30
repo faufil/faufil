@@ -98,9 +98,9 @@ describe('SOS hold', () => {
 		await fire('onPressOut')
 		expect(raise).toHaveBeenCalledTimes(1)
 		expect(vibrate).toHaveBeenCalledTimes(1)
-		expect(texts()).toContain('SOS envoyé')
+		expect(texts()).toContain('SOS reçu')
 		await wait(3000)
-		expect(texts()).not.toContain('SOS envoyé')
+		expect(texts()).not.toContain('SOS reçu')
 	})
 
 	it('never says « envoyé » while the SOS waits for the network', async () => {
@@ -108,7 +108,7 @@ describe('SOS hold', () => {
 		await fire('onPressIn')
 		await wait(3000)
 		expect(texts()).toContain('SOS en attente de réseau')
-		expect(texts()).not.toContain('SOS envoyé')
+		expect(texts()).not.toContain('SOS reçu')
 	})
 
 	it('claims neither « envoyé » nor « no network » while the request is in flight', async () => {

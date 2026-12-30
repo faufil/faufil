@@ -272,6 +272,6 @@ if [ "$RELIEF" = 1 ]; then
 
   $OUT/relief.pmtiles          → the relief of the 3D map, which tileserver serves at
      /data/relief/{z}/{x}/{y}.webp once restarted (it reads $OUT/config.json at start).
-     Set NAVIS_TERRAIN_URL to that address in deploy/.env.
+     Set FAUFIL_TERRAIN_URL to that address in deploy/.env.
 EOF
 fi

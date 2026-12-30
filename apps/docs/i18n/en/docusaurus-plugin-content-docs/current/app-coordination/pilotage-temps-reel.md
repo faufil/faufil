@@ -13,6 +13,20 @@ Operation's menu.
 
 [The Control tab: the Assets grouped by Team on the left, their positions and trails on the map on the right](/img/captures/en/coordination/pilotage.webp "Each Asset carries the color of its status.")
 
+## Before and after the opening {#avant-et-après-louverture}
+
+While the Operation is in preparation, a banner under its name reminds you that field positions
+will arrive when it opens. An Admin finds **Open the Operation** there, which asks for a
+confirmation. If another Admin opens it, the banner changes within 30 seconds.
+
+During the hour after the opening, the banner counts the Assets that send their position: those
+with at least one person or a beacon, from which a phone or a beacon has sent a position since
+the opening. An Asset placed by hand does not count. **Show the others** filters Control on the
+missing Assets, marked "No position". **Show all** removes that filter.
+
+The banner goes away once every Asset sends its position, an hour after the opening, or when you
+close it. Once closed, it does not come back in this browser for this Operation.
+
 ## The map {#la-carte}
 
 Every position of the Operation's Assets, updated continuously. Each Asset carries the **color
@@ -50,21 +64,35 @@ clears the text, then closes the field.
 
 ### Choose the basemap {#choisir-le-fond-de-carte}
 
-The map settings panel offers eight basemaps: Streets, Minimal, Dark, Satellite, Topo, IGN Plan
-(France), IGN Ortho (France) and Humanitarian.
+The **Map display** button, at the top left of the map, opens a panel with eight basemaps:
+Streets, Minimal, Dark, Satellite, Topo, IGN Plan, IGN Ortho and Humanitarian. The panel stays
+open when you move or click the map, so you can see what a setting does. It closes with its
+button, the cross or Escape.
 
 [The map settings switch from one base map to the next, up to IGN Plan](/videos/app-coordination/fonds-de-carte.mp4 "15 seconds, no sound.")
 
 [Live view on the Ortho IGN basemap: the aerial photo of the Diois under the Assets, POIs and trails](/img/captures/en/coordination/photo-aerienne.webp "Photo: IGN")
 
 - A basemap marked **Online** comes from a service outside your instance.
-- The same panel sets the trail window and smoothing, and shows or hides Asset and POI names.
+- The same panel shows or hides Asset names, POI names and the estimated position, shows a
+  dispersed crew as a shape or a point, and sets the trail duration and smoothing.
+- **Reset** puts all these settings back to their defaults. It leaves the 3D view alone.
 - These choices stay specific to your browser.
 
 ### See the terrain in 3D {#voir-le-relief-en-3d}
 
-Tick **3D** in the map settings: the map tilts and shows the terrain. The **Terrain
-exaggeration** slider makes it stronger, from ×1 to ×3.
+Click **3D**, on the right of the map below the compass. The button spins while the terrain
+loads, then the map tilts without changing its center, zoom or orientation. A second click
+while it loads cancels it. If the terrain has not arrived after 5 seconds, the map stays in 2D
+and shows "Terrain unavailable".
+
+- In 3D, two buttons below **3D** turn the map 45° to the left or to the right. The terrain
+  button opens the **Terrain** slider, which makes it stronger, from ×1 to ×3.
+- The compass puts north back up and keeps 3D.
+- In 2D, the map stays flat: a right-click drag turns it without tilting it. In 3D, it stays
+  tilted: no gesture lays it flat. Click **3D** to go back to 2D.
+- On a phone, the round **3D** button sits above the map's other buttons. The map turns with two
+  fingers, and the **Terrain** slider is in **Map display** while the map is in 3D.
 
 - On a slope, a click in 3D lands far from the point aimed at. So nothing is recorded from the 3D
   view:
@@ -83,8 +111,8 @@ exaggeration** slider makes it stronger, from ×1 to ×3.
 - With names hidden, the label only shows the icon. The name comes back on hover and on
   selection.
 - The terrain comes from Mapterhorn, an online service, or from your instance's server if it
-  serves it. It is only requested while the box is ticked.
-- The box and the exaggeration stay specific to your browser.
+  serves it. It is only requested in 3D.
+- The 3D view and the chosen terrain stay specific to your browser.
 
 ### Reading a marker {#lire-un-marqueur}
 
@@ -153,19 +181,22 @@ panel was full screen, it comes back to half height.
 
 ### Using the map {#utiliser-la-carte}
 
-Three round buttons sit on the right, above the panel:
+Round buttons sit on the right, above the panel:
 
-- **Map settings** and **Layers** open in a panel at the bottom of the screen;
+- **3D**, at the top, tilts the map and shows the terrain. It is green in 3D; tap it again to go
+  back to 2D;
+- **Map display** and **Layers** open in a panel at the bottom of the screen. The map stays
+  visible above it, so you can see the effect of another base map;
 - **Center on my position** centers the map on your phone, once the browser is allowed to share the
   position. It is neither stored nor sent to the server.
 
-Zoom with two fingers. The compass shows up when the map is rotated or tilted: tap it to put north
-back at the top.
+Zoom and turn the map with two fingers. In 2D, it stays flat. The compass shows up when the map is
+rotated or tilted: tap it to put north back at the top, staying in 3D.
 
 The magnifier in the header opens the search full screen: Assets, POI and places. Picking a result
 closes the search and centers the map on it.
 
-POI names are hidden by default. The "Show POI names" setting brings them back on the phone,
+POI names are hidden by default. The "POI names" setting brings them back on the phone,
 without changing what a computer shows.
 
 ### Long press {#appui-long}

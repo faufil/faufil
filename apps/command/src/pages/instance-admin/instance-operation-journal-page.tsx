@@ -3,11 +3,11 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { SectionHeader } from '@/components/section-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTRPC } from '@/lib/trpc'
 
+import { AdminPageHeader } from './admin-page-header'
 import { JournalAuthor } from './admin-person'
 import {
 	JournalFilterControls,
@@ -49,9 +49,8 @@ export function InstanceOperationJournalPage() {
 			>
 				{t('instanceAdmin.journal.back')}
 			</Link>
-			<SectionHeader
+			<AdminPageHeader
 				title={t('instanceAdmin.journal.title', { name: operation?.name ?? operationId })}
-				level="section"
 			/>
 			<p className="text-sm text-muted-foreground">{t('instanceAdmin.journal.subtitle')}</p>
 

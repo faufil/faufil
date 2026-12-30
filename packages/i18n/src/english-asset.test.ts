@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { leaves } from './locale-leaves'
-import en from './locales/en.json'
+import { enTexts as en } from './locale-texts'
 
 // English text says "Asset", never the French "Moyen" (docs/naming-en.md §2.4).
 // Keys may keep the French word; only the values a person reads are checked.

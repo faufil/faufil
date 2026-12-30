@@ -1,6 +1,11 @@
 import { resolveMessageQuote } from './message-quote'
 
-const LABELS = { self: 'Vous', pc: 'Coordinateur', deletedAuthor: 'Compte supprimé' }
+const LABELS = {
+	self: 'Vous',
+	pc: 'Coordinateur',
+	deletedAuthor: 'Compte supprimé',
+	nameRemoved: 'Nom retiré',
+}
 
 function message(overrides: Partial<Parameters<typeof resolveMessageQuote>[0]> & { id: string }) {
 	return {

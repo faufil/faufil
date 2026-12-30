@@ -2,7 +2,7 @@ import { createI18nInstance } from '@faufil/i18n'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// Four tiles: the App Terrain usage on the Terrain tab.
+// A band of three numbers and the versions in bars: the App Terrain usage on the Terrain tab.
 let usage: unknown
 let isError = false
 
@@ -83,7 +83,7 @@ describe('FieldUsageCard', () => {
 		expect(within(screen.getByTestId('field-usage-alerts')).getByText('0')).toBeTruthy()
 		const versions = screen.getByTestId('field-usage-versions')
 		expect(within(versions).getByText('Aucun envoi sur 30 jours')).toBeTruthy()
-		fireEvent.focus(within(versions).getByText('Versions'))
+		fireEvent.focus(within(versions).getByText("Versions de l'app"))
 		expect(
 			(
 				await screen.findAllByText(
@@ -117,8 +117,7 @@ describe('FieldUsageCard', () => {
 		const alerts = screen.getByTestId('field-usage-alerts')
 		expect(within(alerts).getByText('3')).toBeTruthy()
 		expect(within(alerts).getByText('dont 2 en Entraînement')).toBeTruthy()
-		const versions = screen.getByTestId('field-usage-versions')
-		expect(within(versions).getByText('1.60 : 18')).toBeTruthy()
-		expect(within(versions).getByText('1.59 : 6 · 1.57 : 3')).toBeTruthy()
+		const versions = screen.getByTestId('field-usage-versions').textContent
+		expect(versions).toContain('1.6018 personnes18' + '1.596 personnes6' + '1.573 personnes3')
 	})
 })

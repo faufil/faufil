@@ -23,6 +23,7 @@ export interface SmsSosText {
 	/** « , confirmé par Paul » or « via Paul ». */
 	by: string
 	message: string | null
+	path?: string // « par SMS » (the default), « par balise »
 	/** The SOS was already open: it came « aussi » by SMS. */
 	again: boolean
 }
@@ -31,6 +32,7 @@ export interface SmsSosText {
 // SMS's position: the one just opened, or the one found.
 export function describeSmsSos(sos: SmsSosText, place: Alert): string {
 	const message = sos.message ? ` Message : « ${sos.message} ».` : ''
-	const received = sos.again ? 'reçu aussi par SMS' : 'reçu par SMS'
+	const path = sos.path ?? 'par SMS'
+	const received = sos.again ? `reçu aussi ${path}` : `reçu ${path}`
 	return `${CAUSE_LABELS.sos} ${sos.who} ${received}${sos.by} : ${formatPosition(place)}.${message}`
 }

@@ -7,6 +7,7 @@ import { NavEntry, NavGroup, ROOT } from '@/components/org-nav-entry'
 import { OrgModelsNavGroup } from '@/components/org-nav-models'
 import { OrgSwitcher } from '@/components/org-switcher'
 import { Badge } from '@/components/ui/badge'
+import { WhatsNewCard } from '@/components/whats-new/whats-new-card'
 import { useOrganizationActivity } from '@/hooks/use-organization-counts'
 import { useTRPC } from '@/lib/trpc'
 
@@ -24,6 +25,7 @@ export function OrgSidebarNav({ organization }: OrgSidebarNavProps) {
 		>
 			<OrgSwitcher organization={organization} />
 			<OrgNavEntries organization={organization} />
+			<WhatsNewCard />
 		</nav>
 	)
 }

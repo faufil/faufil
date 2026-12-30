@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Android codegen of the App Terrain's native libraries, without Gradle.
 //
-// The full Gradle build only runs on a `field-v*` tag (android.yml). A native library
-// whose spec the React Native codegen cannot read therefore passed review and broke the
-// release at the tag (`react-native-fs` 2.41.0, `ArrayBuffer` unknown to the
+// The full Gradle build only runs before a store upload (fastlane `release_stores`), or by
+// hand (android.yml). A native library whose spec the React Native codegen cannot read
+// therefore passed review and broke the release build (`react-native-fs` 2.41.0, `ArrayBuffer` unknown to the
 // 0.86 codegen). This script runs the same two Node commands as the Gradle tasks
 // `generateCodegenSchemaFromJavaScript` and `generateCodegenArtifactsFromSchema`, on the
 // same libraries (those autolinking adds to the Android build), with the same rules as

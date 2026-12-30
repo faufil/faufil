@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { assetMarkerNamed } from './asset-row-helpers'
+import { openOperation } from './open-operation'
 import { createOrganizationInDialog } from './organization-helpers'
 import { assignCurrentUserToAsset, loginAsNewUser, reportPosition } from './test-helpers'
 
@@ -41,7 +42,7 @@ test('assigned crew reports a position, live on the operation map', async ({ pag
 	await expect(page.getByText(assetName).first()).toBeVisible()
 
 	await assignCurrentUserToAsset(page, assetName)
-
+	openOperation(operationId)
 	await reportPosition(page, operationId, { lat: 48.8566, lon: 2.3522, accuracy: 10 })
 
 	const marker = assetMarkerNamed(page, assetName)

@@ -1,32 +1,28 @@
 import type { AssetStatusCode } from '@faufil/domain'
 import { formatAge } from '@faufil/i18n'
 import { BatteryLow, BatteryMedium, MapPin, MoveRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
+import { useNow } from '@/hooks/use-now'
 import type { DispatchProgress } from '@/lib/dispatch-progress'
 import type { MoyenAlarm } from '@/lib/moyen-alarm'
-import { type SecondaryPart, isLowBattery, secondaryLineParts } from '@/lib/moyen-secondary-line'
+import { type SecondaryPart, isLowBattery } from '@/lib/moyen-secondary-line'
+import { type LinePart, lineParts } from '@/lib/no-user-line-parts'
 import { formatDistanceMeters } from '@/lib/route-visualization'
 import { statusChip } from '@/lib/status-badge-style'
 import { cn } from '@/lib/utils'
 
 import type { SoloOutingRow } from './alert-presentation'
 import { AlarmPill, SoloOutingChip, TONE_CLASS } from './asset-row-chips'
+import { NoPositionMark } from './no-position-mark'
+import { NoUserLabel } from './no-user'
 import { seconds } from './solo-outing-tip'
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
 // Minute-level labels (« Vu il y a 14 min ») move with no data arriving: one slow tick per row.
-export function useNow(refreshMs = 30_000): number {
-	const [now, setNow] = useState(() => Date.now())
-	useEffect(() => {
-		const timer = setInterval(() => setNow(Date.now()), refreshMs)
-		return () => clearInterval(timer)
-	}, [refreshMs])
-	return now
-}
+export { useNow }
 
 function distanceText(part: Extract<SecondaryPart, { kind: 'destination' }>, lng: string) {
 	if (part.distanceMeters == null) return null
@@ -34,7 +30,7 @@ function distanceText(part: Extract<SecondaryPart, { kind: 'destination' }>, lng
 }
 
 // One full sentence per element: the line's tooltip reads as prose.
-function partTooltip(t: Translate, part: SecondaryPart, now: number, locale: string): string {
+function partTooltip(t: Translate, part: LinePart, now: number, locale: string): string {
 	switch (part.kind) {
 		case 'destination': {
 			if (part.distanceMeters == null) return t('workspace.moyenLine.enRoute', { name: part.name })
@@ -57,6 +53,8 @@ function partTooltip(t: Translate, part: SecondaryPart, now: number, locale: str
 				: t('workspace.moyenLine.onSite', { name: part.name })
 		case 'battery':
 			return t('workspace.moyenLine.lowestBattery', { percent: Math.round(part.lowestBattery) })
+		case 'noUser':
+			return t('workspace.moyenLine.noUser')
 		case 'lastSeen':
 			return part.since
 				? t('workspace.moyenLine.lastContact', {
@@ -66,7 +64,7 @@ function partTooltip(t: Translate, part: SecondaryPart, now: number, locale: str
 	}
 }
 
-function PartView({ part, now }: { part: SecondaryPart; now: number }) {
+function PartView({ part, now }: { part: LinePart; now: number }) {
 	const { t, i18n } = useTranslation()
 	switch (part.kind) {
 		case 'destination': {
@@ -116,6 +114,8 @@ function PartView({ part, now }: { part: SecondaryPart; now: number }) {
 					{t('workspace.equipes.batteryPercent', { percent: Math.round(part.lowestBattery) })}
 				</span>
 			)
+		case 'noUser':
+			return <NoUserLabel className="h-4 shrink-0 gap-0.5" testId="moyen-no-user" />
 		case 'lastSeen':
 			return (
 				<span
@@ -140,6 +140,7 @@ export interface AssetRowSecondaryLineProps {
 	lastCapturedAt: Date | undefined
 	soloOuting: SoloOutingRow | undefined
 	alarm?: MoyenAlarm
+	noUser?: boolean // Nobody assigned
 }
 
 // Line 2 of a Moyen's card: Sortie en solo, status badge, then the
@@ -151,19 +152,21 @@ export function AssetRowSecondaryLine({
 	lastCapturedAt,
 	soloOuting,
 	alarm,
+	noUser,
 }: AssetRowSecondaryLineProps) {
 	const { t, i18n } = useTranslation()
 	const now = useNow()
 	const lng = i18n.language
 	// While an alarm is open its pill tooltip carries the last position: no « Vu il y a ».
-	const parts = secondaryLineParts({
+	// The pill also takes the place of « Sans utilisateur ».
+	const parts = lineParts({
 		statusCode: status?.code,
 		destination: dispatch,
 		lowestBattery,
 		lastCapturedAt,
 		now,
-	}).filter((part) => !(alarm && part.kind === 'lastSeen'))
-	// The whole line reads as one sentence: each element's, in order.
+		noUser,
+	}).filter((part) => !(alarm && (part.kind === 'lastSeen' || part.kind === 'noUser')))
 	const tooltip = parts.map((part) => partTooltip(t, part, now, lng)).join('. ') || undefined
 
 	return (
@@ -176,8 +179,7 @@ export function AssetRowSecondaryLine({
 			) : (
 				soloOuting && <SoloOutingChip outing={soloOuting} now={now} />
 			)}
-			{/* `contents`: the native title spans the badge and the parts, not the pill or chip,
-			   which carry their own tooltip. */}
+			{/* `contents`: one title, each element's sentence in order, over badge and parts only. */}
 			<span className="contents" title={tooltip}>
 				{status && (
 					<Badge {...statusChip(status.color, 'shrink-0 border-transparent text-[10px]')}>
@@ -187,6 +189,7 @@ export function AssetRowSecondaryLine({
 				{parts.map((part) => (
 					<PartView key={part.kind} part={part} now={now} />
 				))}
+				<NoPositionMark show={!lastCapturedAt && !alarm} status={status?.code} />
 			</span>
 		</div>
 	)

@@ -43,6 +43,16 @@ Avec l'App Coordination, dans le navigateur.
 4. [Activer le SOS](/securite/sos#activer)
 
 </Journey>
+<Journey icon="server" title="Vous installez le serveur" to="/auto-hebergement">
+
+Avec Docker, sur votre propre machine.
+
+1. [Vérifier les prérequis](/auto-hebergement/prerequis)
+2. [Installer Faufil](/auto-hebergement/installation)
+3. [Connecter l'App Terrain](/auto-hebergement/applications#app-terrain)
+4. [Régler les sauvegardes](/auto-hebergement/sauvegardes)
+
+</Journey>
 </Journeys>
 
 <HomeSections sections={['/securite', '/equipe', '/carte', '/pilotage', '/apres']} />

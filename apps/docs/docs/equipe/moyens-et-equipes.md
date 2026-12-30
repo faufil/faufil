@@ -204,26 +204,38 @@ Une ligne par Moyen dans **Pilotage**, avec son statut, sa batterie et l'âge de
 
 Chaque Moyen tient sur deux lignes, avec un liseré à la couleur de son statut sur le bord gauche.
 
-- **Ligne 1** : le nom, les photos de l'équipage, puis le chevron qui le déplie (absent pour un
-  Moyen sans équipage). Au-delà de 3 personnes, « +N » suit les 3 premières photos. Une personne
-  sans photo apparaît par ses initiales. Survolez les photos pour lire les noms. Au survol de la
-  carte, **Localiser** et « … » prennent leur place. Déplié, l'équipage montre la photo de chacun.
+- **Ligne 1** : le nom, le nombre de messages non lus, les photos de l'équipage, puis le chevron
+  qui le déplie (absent pour un Moyen sans équipage). Jusqu'à 3 personnes, chacune a sa photo ;
+  au-delà, 2 photos puis « +N ». Une personne sans photo apparaît par ses initiales. Survolez les
+  photos pour lire les noms. Au survol, la carte passe en gris clair ; **Localiser** et « … »
+  prennent la place des photos. Sur un écran tactile, « … » reste affiché à côté des photos
+  et son menu commence par **Localiser**. Déplié, l'équipage montre la photo de chacun.
 - **Ligne 2** : la Sortie en solo s'il y en a une, le statut, puis ce que le statut appelle.
   - **En route** : la destination, la distance et l'heure d'arrivée estimée (« 1,2 km · 8 min »).
     Sans itinéraire calculé, la distance est annoncée à vol d'oiseau (« ~1,2 km ») et sans durée.
   - **Actif** sur un POI : le POI et le temps passé sur place.
   - **Disponible** : la batterie la plus basse de l'équipage (en ambre sous 25 %).
   - **Indisponible** et **Hors service** : **Vu il y a…**, voir plus bas.
+  - Un Moyen où personne n'est affecté : **Sans utilisateur**, après le statut, qu'il ait une
+    position ou non. Une destination ou une Alerte passe avant.
 
 Passez la souris sur la ligne 2 pour lire la même information en une phrase.
 
+Dans **Messages**, le fil d'un Moyen sans utilisateur l'indique sous son nom, et au-dessus du
+champ : **Sans utilisateur. Personne ne lira ce message dans l'app.** Le message part quand même.
+
+Au survol, un rond apparaît au coin de l'icône du Moyen. Un clic sur le Moyen ou sur ce rond le
+sélectionne : le rond devient vert et coché, et la carte du Moyen passe en vert pâle. Au clavier,
+Tab atteint le rond et Espace le coche. La liste n'estompe aucun Moyen, seule la carte
+géographique estompe les autres.
+
 **Moyen en Alerte.** Tant qu'une Alerte SOS, Check-in manqué ou Signal perdu est ouverte sur un
 Moyen, sa carte prend un fond rouge clair, sans bordure, et la sélection d'un autre Moyen ne
-l'estompe pas. La ligne 2 commence par une pastille rouge (« SOS · 2 min », « Check-in manqué ·
-18 min », « Signal perdu · 32 min »), dont la durée compte depuis l'ouverture de l'Alerte. Elle
-remplace la puce de Sortie en solo et le **Vu il y a…**. Une Alerte de batterie faible ne change
-pas la carte. La pastille s'atteint au clavier et son infobulle donne la phrase complète, avec la
-dernière position. Voir [Alertes et responsables](/securite/alertes).
+l'estompe pas sur la carte géographique. La ligne 2 commence par une pastille rouge (« SOS ·
+2 min », « Check-in manqué · 18 min », « Signal perdu · 32 min »), dont la durée compte depuis
+l'ouverture de l'Alerte. Elle remplace la puce de Sortie en solo et le **Vu il y a…**. Une Alerte
+de batterie faible ne change pas la carte. La pastille s'atteint au clavier et son infobulle donne
+la phrase complète, avec la dernière position. Voir [Alertes et responsables](/securite/alertes).
 
 Dans l'en-tête d'une Équipe, « X dispo sur N » compte les Moyens Disponibles. Une Équipe sans
 Moyen n'apparaît qu'en mode Modifier. Dans un équipage déplié, un point et une heure en ambre
@@ -245,7 +257,8 @@ Dans le menu « ⋯ » en haut du panneau, **Affichage compact** réduit chaque 
 la couleur du statut, le nom, l'heure d'arrivée estimée d'un Moyen En route qui a un itinéraire,
 le contact et le statut. Une pastille d'Alerte y prend la place des colonnes ETA, Contact et
 Statut. Le même menu déplie ou replie tous les équipages, et **Aide sur les positions** explique
-la fraîcheur d'une position.
+la fraîcheur d'une position. Un Moyen où personne n'est affecté porte le pictogramme
+« Sans utilisateur » après son nom.
 
 [L'affichage compact : une ligne par Moyen, avec le contact et le statut](/img/captures/fr/coordination/vue-compacte.webp)
 
@@ -261,7 +274,7 @@ temps de l'édition.
 
 :::
 
-#### Sur un téléphone {#sur-un-téléphone}
+### :icone[smartphone] La liste sur un téléphone {#sur-un-téléphone}
 
 Sous 768 pixels de large, chaque Moyen tient sur une ligne : son pictogramme, son nom, puis la
 ligne 2 décrite plus haut. Le nombre de messages non lus de son fil est à droite.
@@ -307,7 +320,7 @@ l'opération.
 En haut de la fiche : le type, l'Équipe, le statut (un Admin ou un Éditeur le change d'un clic),
 puis **Envoyer**, **Message**, **Localiser** et le même menu « … » que dans la liste.
 
-#### Ce que montre « Maintenant » {#ce-que-montre-maintenant}
+#### « Maintenant » {#ce-que-montre-maintenant}
 
 L'onglet se met à jour en direct. Chaque bloc n'apparaît que s'il s'applique au Moyen, dans cet
 ordre :
@@ -321,8 +334,8 @@ ordre :
 - **Points suivants** de la Tournée, avec **Envoyer au point suivant** et **Voir le routage**.
 - **Position** : son âge, sa précision, la vitesse et les coordonnées, à copier. Sans position :
   **Placer sur la carte**. Pendant une Pause, seule l'heure de la dernière position.
-- **Équipage** : chaque personne à bord, depuis quand, et sa batterie. Sans équipage :
-  **Affecter une personne**.
+- **Équipage** : chaque personne à bord, depuis quand, et sa batterie. Personne n'est affecté :
+  **Sans utilisateur**. **Affecter une personne** est à droite du titre.
 - **Dernier message**, avec **Répondre**.
 - **Dernier trajet** : sa destination, ses heures, sa distance et sa durée. Il n'apparaît pas
   pendant que le Moyen est en route. **Voir le trajet** ouvre l'onglet « Trajets ».
@@ -339,8 +352,6 @@ Une position lue à la radio ou reçue par SMS place le Moyen sur la carte.
 **Exemple.** Patrouille Valcroissant annonce « 31T 691763 4956824 » à la radio à 15 h 08. La
 fenêtre indique **À 1,2 km de sa dernière position**.
 
-:::details
-
 Six formats sont reconnus : degrés décimaux, degrés et minutes, degrés minutes secondes, UTM,
 MGRS et Lambert 93. **Format** en impose un. Une saisie qui se lit de deux façons, un UTM sans
 lettre de bande par exemple, demande de choisir la bonne lecture.
@@ -352,9 +363,7 @@ Moyen : elle entre dans son historique et au Journal, et la fenêtre le dit avan
 Seuls les Admin, et les Éditeurs pour les Moyens de leur Organisation, ont cette commande. Elle
 n'existe pas sur une Opération clôturée. Elle ne demande aucun numéro pour les SMS.
 
-:::
-
-#### Ce que montre « Trajets » {#ce-que-montre-trajets}
+#### « Trajets » {#ce-que-montre-trajets}
 
 Un Trajet est un déplacement du Moyen, lu dans ses positions. Une Dépêche fait un seul Trajet, de
 son envoi à l'arrivée ou à son annulation, arrêts compris. Hors Dépêche, un Trajet commence quand
@@ -381,7 +390,7 @@ Un Trajet en cours s'allonge à chaque position reçue. Pour un Trajet passé, l
 la carte. **Tout afficher sur la carte** dessine tous les Trajets de la liste. Quand vous quittez
 l'onglet, le dessin disparaît et la Trace du Moyen revient si elle était affichée.
 
-#### Ce que montre « Historique » {#ce-que-montre-historique}
+#### « Historique » {#ce-que-montre-historique}
 
 L'onglet montre la journée du Moyen et où il était à une heure donnée.
 
@@ -413,7 +422,7 @@ jour de la clôture. La fiche n'existe pas sur un lien public.
 
 :::
 
-#### Ouvrir la fiche d'une personne {#la-fiche-dune-personne}
+### :icone[user] Ouvrir la fiche d'une personne {#la-fiche-dune-personne}
 
 Dans l'équipage d'un Moyen, ouvrez le menu « … » d'une personne et choisissez **Voir la fiche**.
 Dans la fiche d'un Moyen, cliquez sur une personne de l'équipage.
@@ -443,7 +452,7 @@ glisser-déposer.
 
 :::
 
-#### Sur un téléphone {#la-fiche-sur-un-téléphone}
+### :icone[smartphone] La fiche sur un téléphone {#la-fiche-sur-un-téléphone}
 
 Sous 768 pixels de large, touchez un Moyen dans la liste ou sur la carte : sa fiche s'ouvre dans
 le panneau, à mi-hauteur, au-dessus de la carte.

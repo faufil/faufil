@@ -145,9 +145,6 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.170.18
         version: 1.170.18(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@tmcw/togeojson':
-        specifier: ^7.1.2
-        version: 7.1.2
       '@trpc/client':
         specifier: ^11.18.0
         version: 11.18.0(@trpc/server@11.18.0(typescript@5.9.3))(typescript@5.9.3)
@@ -354,6 +351,9 @@ importers:
       '@faufil/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@faufil/meshcore':
+        specifier: workspace:*
+        version: link:../../packages/meshcore
       '@faufil/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -429,6 +429,9 @@ importers:
       react-native-background-geolocation:
         specifier: ^5.3.0
         version: 5.3.0
+      react-native-ble-manager:
+        specifier: 14.1.0
+        version: 14.1.0(react-native@0.86.0(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@5.9.3))(@react-native/jest-preset@0.86.0(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
       react-native-compass-heading:
         specifier: ^2.0.2
         version: 2.0.2(patch_hash=mnq4glag363h53idrv4xh4rrjq)(react-native@0.86.0(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@5.9.3))(@react-native/jest-preset@0.86.0(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
@@ -626,6 +629,19 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@26.1.1)(jsdom@30.0.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)(terser@5.51.2)
 
+  packages/meshcore:
+    dependencies:
+      '@faufil/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@26.1.1)(jsdom@30.0.1(@noble/hashes@2.2.0))(lightningcss@1.33.0)(terser@5.51.2)
+
   packages/realtime:
     dependencies:
       '@faufil/domain':
@@ -653,6 +669,9 @@ importers:
       '@faufil/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@faufil/meshcore':
+        specifier: workspace:*
+        version: link:../meshcore
       '@faufil/realtime':
         specifier: workspace:*
         version: link:../realtime
@@ -5687,9 +5706,6 @@ packages:
     engines: {node: '>=12', npm: '>=6'}
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
-
-  '@tmcw/togeojson@7.1.2':
-    resolution: {integrity: sha512-QKnFs9DAuqqBVj4d6c69tV1Dj2TspSBTqffivoN0YoBCVdP/JY1+WaYCJbzU49RkoU5NOSOJ3jtFHCdEUVh21A==}
 
   '@transistorsoft/background-geolocation-types@5.2.1':
     resolution: {integrity: sha512-yYS7Jy/vdlnUthvZWw5RzrwPtaQwZyOC5rE7Hpkt7nfWsrYglKzVUlrn92FjOo5824hsewlHbSJ6g5vneFNz/A==}
@@ -10911,6 +10927,12 @@ packages:
 
   react-native-background-geolocation@5.3.0:
     resolution: {integrity: sha512-9YQ+Bku+z7Pr518gHVhtKn3um6ILqoqKqg6EyWyZXL0lv4Tsad6BwhwXOOQ0Rh0qwDES6xkoJ5xXv2eLrCvzZg==}
+
+  react-native-ble-manager@14.1.0:
+    resolution: {integrity: sha512-0JgwMsZpwc9dR53zapSmKKoSfXGHt2cBxXllXLKy3lW2fDD18FwQsLDAnAxXsR4StzKcGM7d6ozuoHuqe8EvXg==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
 
   react-native-compass-heading@2.0.2:
     resolution: {integrity: sha512-HeWeJp3Z+DjJBGjw89M11Oz3Zmw32ge458bNjtjKC1aN5IBbUoZQYCtmDcwwo1V6GG3fomWdCpHgHgaKO5crQw==}
@@ -18965,8 +18987,6 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.1
 
-  '@tmcw/togeojson@7.1.2': {}
-
   '@transistorsoft/background-geolocation-types@5.2.1': {}
 
   '@trpc/client@11.18.0(@trpc/server@11.18.0(typescript@5.9.3))(typescript@5.9.3)':
@@ -25024,6 +25044,11 @@ snapshots:
       '@babel/runtime': 7.29.7
       '@transistorsoft/background-geolocation-types': 5.2.1
       tslib: 2.8.1
+
+  react-native-ble-manager@14.1.0(react-native@0.86.0(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@5.9.3))(@react-native/jest-preset@0.86.0(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
+    dependencies:
+      react: 19.2.3
+      react-native: 0.86.0(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@5.9.3))(@react-native/jest-preset@0.86.0(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3)
 
   react-native-compass-heading@2.0.2(patch_hash=mnq4glag363h53idrv4xh4rrjq)(react-native@0.86.0(@babel/core@7.29.7)(@react-native-community/cli@20.1.0(typescript@5.9.3))(@react-native/jest-preset@0.86.0(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3):
     dependencies:

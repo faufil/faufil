@@ -416,7 +416,7 @@ and **Delete**, to the Operation Admin only.
 
 ### :icone[upload] Import a file or an address {#importer-un-fichier-ou-une-adresse}
 
-GeoJSON, KML, GeoPackage or zipped shapefile, 200 MB at most, or the address of a source.
+GeoJSON, KML, GPX, GeoPackage or zipped shapefile, 200 MB at most, or the address of a source.
 
 1. **File.** Click **Import**, then drop the file or enter the address.
 2. **Content.** Check the number of objects, the attributes and the footprint on the small map.
@@ -434,10 +434,14 @@ Beyond 2,000 objects, the source becomes a [linked layer](#calques-liés), read-
 **Import**, at the top of the tab, opens **Import a file**, in three steps. It is reserved to an
 Admin or an Editor of the Operation.
 
-1. **File**: drop a GeoJSON, KML, GeoPackage or zipped shapefile, 200 MB at most. A PNG or JPG
-   image opens placement, see [Place an image](#caler-une-image). Or enter a **Source address**,
-   pick the **Format** (GeoJSON, WFS, Overpass, ArcGIS FeatureServer, VRT, GeoPackage, Zip) and
-   tap **Read this address**.
+1. **File**: drop a GeoJSON, KML, GPX, GeoPackage or zipped shapefile, 200 MB at most. A PNG or
+   JPG image opens placement, see [Place an image](#caler-une-image). Or enter a **Source
+   address**, pick the **Format** (GeoJSON, WFS, Overpass, ArcGIS FeatureServer, VRT, GPX,
+   GeoPackage, Zip) and tap **Read this address**.
+   - A GPX, from a watch or a hiking GPS, gives its waypoints as points, its routes and tracks as
+     lines, with their name and description. Times of passage and altitude are not kept, because
+     the whole Operation sees the layer. A track with breaks gives one line per piece. A track of
+     more than 5,000 points is reduced to 5,000 points, keeping its shape.
    - Faufil guesses the format from the address when it can. For a WFS, it lists the server's
      layers, which you can filter by name. Versions 1.0, 1.1 and 2.0 are read.
    - Only public addresses on the Internet are accepted. An address that leads to a private
@@ -452,19 +456,27 @@ Admin or an Editor of the Operation.
 3. **Destination**:
    - **Objects in a layer**, by default: **Layer name**, **Put in** and **Color**. The objects
      can be edited and keep all the file's attributes.
-   - **POIs and Zones**: for a GeoJSON or KML file of 2,000 objects at most, dropped from the
-     workstation, never for an address. The import batch wizard matches an attribute to the POI
-     Types and gives one Zone Type to all polygons. Lines are ignored. The batch shows up in the
-     **Points of interest** tab, **Imported batches** section, where you can archive or delete
-     it.
+   - **POIs and Zones**: for a file or an address of 2,000 objects at most, with at least one
+     point or polygon. The objects are the ones the server read, already converted: a polygon in
+     several parts gives one Zone per part, and only those of the Perimeter go when **Keep only
+     the objects inside the Operation's Perimeter** is checked. A POI takes its name from the
+     `name`, `nom`, `title`, `titre`, `label` or `libelle` attribute. The import batch wizard
+     matches an attribute to the POI Types, or gives every point the Type chosen under **No
+     mapping**, and gives one Zone Type to all polygons. Lines are ignored. The batch name
+     starts as the proposed layer name. **Back** returns to the **Destination** step without
+     reading the source again. The batch shows up in the **Points of interest** tab, **Imported
+     batches** section, where you can archive or delete it.
+
+     When the option is greyed out, its reason shows: more than 2,000 objects, a source with
+     lines only, or a PMTiles file, which can only be added as a layer.
 
 #### Linked layers {#calques-liés}
 
 Beyond 2,000 objects, the source becomes a **linked layer**, read-only: the server prepares a
 light version of it for the map (**Create the linked layer**). The POI and Zones destination is
-not offered. When keeping only the objects that touch the Perimeter is enough to get back to
+greyed out. When keeping only the objects that touch the Perimeter is enough to get back to
 2,000 or fewer, a **Keep only the objects inside the Operation's Perimeter** link offers it: the
-objects are then copied into an ordinary layer and can be edited.
+objects are then copied into an ordinary layer and can be edited, or become POIs and Zones.
 
 In the tree, a linked layer carries the **read-only** badge and its state: conversion in
 progress, failure, or number of objects. The map stays usable during the conversion. Clicking an

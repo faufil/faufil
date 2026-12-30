@@ -3,7 +3,10 @@ import notifyKit, {
 	AlarmType,
 	AndroidCategory,
 	AuthorizationStatus,
+	type Event,
 	EventType,
+	type IOSNotificationCategory,
+	type Notification,
 	TriggerType,
 } from 'react-native-notify-kit'
 
@@ -17,9 +20,20 @@ import { ensureCriticalFamilyChannels, syncCriticalFamilyChannel } from './criti
 import { listenForegroundNotices } from './foreground-notice-kit'
 import { iosPresentation } from './ios-presentation'
 import { shareLaunchRead } from './launch-notification'
+import { androidActions, iosCategories } from './notification-buttons'
 import { cancelAllNotifications, cancelDisplayedWhere } from './notify-kit-cancel'
 import { QUIET_IOS_UPDATE, androidTextFields } from './text-presentation'
-import type { NotificationProvider } from './types'
+import type { NotificationData, NotificationProvider } from './types'
+
+// The buttons iOS shows are the category's: `categoryId` names it.
+function withCategory<T extends { ios?: Notification['ios'] }>(
+	presentation: T,
+	category?: string,
+): T {
+	return category
+		? { ...presentation, ios: { ...presentation.ios, categoryId: category } }
+		: presentation
+}
 
 // react-native-notify-kit — a maintained, New Architecture/TurboModule-native fork
 // of @notifee/react-native (archived, never validated past RN 0.73: under this
@@ -61,12 +75,45 @@ async function androidChannelFor(family: NotificationFamily, channelId: string):
 	)
 }
 
+// `setNotificationCategories` replaces the whole list, and iOS keeps that list from one launch
+// to the next. A category this process has not set yet (the Sortie's, whose reminder was
+// scheduled before a restart) is read back from iOS and kept as registered, title included:
+// the end reminder uses « Continuer » under the same id.
+let pushCategories: IOSNotificationCategory[] = []
+let soloCategory: IOSNotificationCategory | null = null
+
+async function registeredCategories(): Promise<IOSNotificationCategory[]> {
+	try {
+		return (await notifyKit.getNotificationCategories()) ?? []
+	} catch {
+		return []
+	}
+}
+
+async function registerAllCategories(): Promise<void> {
+	const own = [...pushCategories, ...(soloCategory ? [soloCategory] : [])]
+	const ownIds = new Set(own.map(({ id }) => id))
+	const kept = (await registeredCategories()).filter(({ id }) => !ownIds.has(id))
+	await notifyKit.setNotificationCategories([...own, ...kept])
+}
+
+// What a button press tells: which button, the text typed, and the notification to update.
+function pressedData(detail: Event['detail']): NotificationData {
+	return {
+		...detail.notification?.data,
+		action: detail.pressAction?.id ?? 'default',
+		...(detail.input ? { input: detail.input } : {}),
+		...(detail.notification?.id ? { notificationId: detail.notification.id } : {}),
+		...(detail.notification?.title ? { notificationTitle: detail.notification.title } : {}),
+	}
+}
+
 export const notifyKitProvider: NotificationProvider = {
 	registerBackgroundHandler(onAction) {
 		try {
 			notifyKit.onBackgroundEvent(async ({ type, detail }) => {
 				if (type !== EventType.ACTION_PRESS || !detail.pressAction) return
-				await onAction?.({ ...detail.notification?.data, action: detail.pressAction.id })
+				await onAction?.(pressedData(detail))
 			})
 		} catch (error) {
 			warn('registerBackgroundHandler unavailable', error)
@@ -91,6 +138,16 @@ export const notifyKitProvider: NotificationProvider = {
 			await ensureCriticalFamilyChannels(names)
 		} catch (error) {
 			warn('ensureCriticalChannels unavailable', error)
+		}
+	},
+
+	async registerCategories(t) {
+		if (Platform.OS !== 'ios') return
+		try {
+			pushCategories = iosCategories(t)
+			await registerAllCategories()
+		} catch (error) {
+			warn('registerCategories unavailable', error)
 		}
 	},
 
@@ -147,6 +204,8 @@ export const notifyKitProvider: NotificationProvider = {
 		timeoutAfterMs,
 		iosSound,
 		silentUpdate,
+		buttons,
+		category,
 	}) {
 		try {
 			const androidChannelId = await androidChannelFor(family, channelId)
@@ -157,13 +216,17 @@ export const notifyKitProvider: NotificationProvider = {
 				title,
 				body,
 				data,
-				...(silentUpdate ? QUIET_IOS_UPDATE : iosPresentation(family, iosAttachment, iosSound)),
+				...withCategory(
+					silentUpdate ? QUIET_IOS_UPDATE : iosPresentation(family, iosAttachment, iosSound),
+					category,
+				),
 				android: {
 					channelId: androidChannelId,
 					smallIcon: SMALL_ICON,
 					...(largeIcon ? { largeIcon } : {}),
 					...(timeoutAfterMs ? { timeoutAfter: timeoutAfterMs } : {}),
 					pressAction: { id: 'default' },
+					...(buttons?.length ? { actions: androidActions(buttons) } : {}),
 					...androidTextFields(body, silentUpdate),
 				},
 			})
@@ -173,7 +236,7 @@ export const notifyKitProvider: NotificationProvider = {
 	},
 
 	async displayOngoingNotification(params) {
-		const { id, title, body, channelId, progress, timestampMs, data, largeIcon } = params
+		const { id, title, body, channelId, progress, timestampMs, data, largeIcon, buttons } = params
 		try {
 			await notifyKit.displayNotification({
 				id,
@@ -190,11 +253,9 @@ export const notifyKitProvider: NotificationProvider = {
 				// deliberate: the goal is to stop the interruption, not to hide the
 				// notification, which stays consultable in the notification centre.
 				//
-				// `foregroundPresentationOptions` above only covers the app-foreground
-				// case; it has no effect while backgrounded/locked, where this notification
-				// re-displays every minute (the "Transmis HH:MM" line changes the body
-				// on every render, and the cadence gate compares it unconditionally on
-				// both platforms). Without an explicit `interruptionLevel`, iOS falls back to
+				// `foregroundPresentationOptions` only covers the foreground; backgrounded or
+				// locked, this notification re-displays every minute (the time in its body
+				// changes). Without an explicit `interruptionLevel`, iOS falls back to
 				// `active`, which wakes the lock screen and banners on every one of those
 				// re-displays. `passive` is the update-without-interrupting primitive: the
 				// entry still refreshes in the notification centre (and jumps to the top,
@@ -210,13 +271,12 @@ export const notifyKitProvider: NotificationProvider = {
 						list: true,
 					},
 					interruptionLevel: 'passive',
+					...(params.category ? { categoryId: params.category } : {}),
 				},
 				android: {
 					channelId,
 					smallIcon: SMALL_ICON,
-					// Non-dismissable while tracking runs, and `onlyAlertOnce` so the
-					// frequent in-place updates never re-alert (belt-and-suspenders with
-					// the channel's own LOW importance).
+					// Non-dismissable; `onlyAlertOnce`: in-place updates never re-alert.
 					ongoing: true,
 					onlyAlertOnce: true,
 					pressAction: { id: 'default' },
@@ -224,10 +284,13 @@ export const notifyKitProvider: NotificationProvider = {
 					// A count-up chronometer from `timestampMs`: "transmis il y a X" with no re-push.
 					...(timestampMs !== undefined ? { showChronometer: true, timestamp: timestampMs } : {}),
 					...(largeIcon ? { largeIcon } : {}),
+					...(buttons?.length ? { actions: androidActions(buttons) } : {}),
 				},
 			})
+			return true
 		} catch (error) {
 			warn('displayOngoingNotification unavailable', error)
+			return false
 		}
 	},
 
@@ -235,12 +298,13 @@ export const notifyKitProvider: NotificationProvider = {
 		const { id, title, body, channelId, atMs, data, action, alarm, largeIcon, family } =
 			notification
 		try {
-			// iOS shows a button only through a registered category (a no-op on Android). This
-			// replaces the whole category set: the Sortie's action is the only one the app has.
+			// iOS shows a button only through a registered category (a no-op on Android).
 			if (action) {
-				await notifyKit.setNotificationCategories([
-					{ id: action.id, actions: [{ id: action.id, title: action.title, foreground: true }] },
-				])
+				soloCategory = {
+					id: action.id,
+					actions: [{ id: action.id, title: action.title, foreground: true }],
+				}
+				await registerAllCategories()
 			}
 			const familyIos = family ? iosPresentation(family).ios : undefined
 			await notifyKit.createTriggerNotification(
@@ -297,8 +361,10 @@ export const notifyKitProvider: NotificationProvider = {
 	async cancelNotification(id) {
 		try {
 			await notifyKit.cancelNotification(id)
+			return true
 		} catch (error) {
 			warn('cancelNotification unavailable', error)
+			return false
 		}
 	},
 
@@ -313,9 +379,7 @@ export const notifyKitProvider: NotificationProvider = {
 			return notifyKit.onForegroundEvent(({ type, detail }) => {
 				if (type === EventType.PRESS) listener(detail.notification?.data)
 				// A button on the notification: the listener learns which one.
-				if (type === EventType.ACTION_PRESS && detail.pressAction) {
-					listener({ ...detail.notification?.data, action: detail.pressAction.id })
-				}
+				if (type === EventType.ACTION_PRESS && detail.pressAction) listener(pressedData(detail))
 			})
 		} catch (error) {
 			warn('onNotificationPress unavailable', error)

@@ -43,13 +43,13 @@ describe('serverConfig', () => {
 	})
 
 	it('splits the web origin allow-list, first entry first', () => {
-		const c = serverConfig({ NAVIS_WEB_ORIGIN: 'https://app.example.org, https://example.org' })
+		const c = serverConfig({ FAUFIL_WEB_ORIGIN: 'https://app.example.org, https://example.org' })
 		expect(c.webOrigins).toEqual(['https://app.example.org', 'https://example.org'])
 	})
 
 	it('falls back to the default for a malformed value instead of throwing', () => {
 		expect(serverConfig({ PORT: 'abc' }).port).toBe(3002)
-		expect(serverConfig({ NAVIS_TRACKER_STALE_WARNING_SECONDS: '-4' }).tracker.warningSeconds).toBe(
+		expect(serverConfig({ FAUFIL_TRACKER_STALE_WARNING_SECONDS: '-4' }).tracker.warningSeconds).toBe(
 			60,
 		)
 	})
@@ -83,7 +83,7 @@ describe('validateServerConfig', () => {
 			validateServerConfig({
 				PORT: 'abc',
 				SMTP_PORT: '99999',
-				NAVIS_DEPLOYMENT_MODE: 'cloudd',
+				FAUFIL_DEPLOYMENT_MODE: 'cloudd',
 				ORS_COVERAGE_EXTENT: '1,2',
 			})
 			expect.unreachable()
@@ -94,7 +94,7 @@ describe('validateServerConfig', () => {
 				expect.arrayContaining([
 					'PORT',
 					'SMTP_PORT',
-					'NAVIS_DEPLOYMENT_MODE',
+					'FAUFIL_DEPLOYMENT_MODE',
 					'ORS_COVERAGE_EXTENT',
 				]),
 			)
@@ -124,10 +124,10 @@ describe('validateServerConfig', () => {
 		expect(() => validateServerConfig({ APNS_KEY_ID: 'k' })).toThrow(/APNS_KEY_P8/)
 		expect(() =>
 			validateServerConfig({
-				NAVIS_TRACKER_STALE_WARNING_SECONDS: '400',
-				NAVIS_TRACKER_STALE_SILENT_SECONDS: '300',
+				FAUFIL_TRACKER_STALE_WARNING_SECONDS: '400',
+				FAUFIL_TRACKER_STALE_SILENT_SECONDS: '300',
 			}),
-		).toThrow(/NAVIS_TRACKER_STALE_WARNING_SECONDS/)
+		).toThrow(/FAUFIL_TRACKER_STALE_WARNING_SECONDS/)
 	})
 })
 

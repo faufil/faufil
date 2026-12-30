@@ -16,8 +16,10 @@ hide_table_of_contents: true
 
 :::cartes
 
-- **Préparation** L'Opération se prépare : Moyens, POI, invitations.
-- **Ouverte** Le terrain envoie ses positions.
+- **Préparation** L'Opération se prépare : Moyens, POI, invitations. Faufil ne garde aucune
+  position du terrain. La Coordination peut placer un Moyen à la main.
+- **Ouverte** Le terrain envoie ses positions. Seules celles relevées après l'ouverture sont
+  gardées.
 - **Clôturée** Le suivi de position du terrain s'arrête. La carte, le
   [Journal](/apres/journal-et-export), les messages et le [Rejeu](/app-coordination/apres-operation)
   restent lisibles.
@@ -56,11 +58,19 @@ conservation :
 
 - les positions et l'historique des affectations perdent le nom de la personne. Le Moyen, son
   équipe et les positions restent ;
-- les entrées automatiques du Journal perdent leur auteur ;
+- les messages perdent leur auteur, qui s'affiche « Nom retiré ». Le texte, le fil et le Moyen de
+  l'auteur restent. Les accusés de lecture sont supprimés, et aucun message ne redevient non lu ;
+- les Alertes et les Sorties en solo perdent les personnes : celle qui était concernée, celle qui
+  a pris en charge, levé ou terminé. La cause, les heures et la position restent ;
+- les entrées automatiques du Journal perdent leur auteur. Dans leur texte, le nom et l'e-mail
+  des participants deviennent « Nom retiré » ;
+- un Moyen temporaire, créé sous le nom de la personne, devient « Moyen temporaire 1 »,
+  « Moyen temporaire 2 », etc. ;
 - les photos et les PDF des Messages sont retirés, et le fichier quitte le serveur dans l'heure.
 
-Restent nominatifs : les entrées manuelles du Journal, qui gardent leur auteur pour toujours, le
-texte des messages et leur auteur, et le nom d'un Moyen temporaire, qui est celui de la personne.
+Restent nominatifs : les entrées manuelles du Journal, qui gardent leur auteur pour toujours, et
+un nom écrit dans le texte d'un message. Un ancien nom, changé depuis dans le profil, peut rester
+dans le Journal.
 
 ## Côté coordination
 

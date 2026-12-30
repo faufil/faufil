@@ -97,27 +97,27 @@ describe('setup router', () => {
 	})
 
 	it('status.available is false on a self-hosted instance that already has accounts', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', undefined) // default self-hosted
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', undefined) // default self-hosted
 		await createUser() // guarantee the users table is non-empty
 		const status = await caller.setup.status()
 		expect(status.available).toBe(false)
 	})
 
 	it('status.available is false in cloud mode regardless of the users table', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', 'cloud')
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', 'cloud')
 		const status = await caller.setup.status()
 		expect(status.available).toBe(false)
 	})
 
 	it('createFirstAdmin is FORBIDDEN in cloud mode (invite-only)', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', 'cloud')
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', 'cloud')
 		await expect(caller.setup.createFirstAdmin(firstAdminInput())).rejects.toThrowError(
 			/not available/i,
 		)
 	})
 
 	it('createFirstAdmin is FORBIDDEN on a self-hosted instance that is already initialised', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', undefined) // default self-hosted
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', undefined) // default self-hosted
 		await createUser() // an account already exists ⇒ wizard is locked
 		await expect(caller.setup.createFirstAdmin(firstAdminInput())).rejects.toThrowError(
 			/not available/i,
@@ -127,13 +127,13 @@ describe('setup router', () => {
 	// status.deploymentMode is what apps/command reads to hide "Créer une
 	// organisation" on cloud.
 	it('status.deploymentMode is self-hosted by default', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', undefined)
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', undefined)
 		const status = await caller.setup.status()
 		expect(status.deploymentMode).toBe('self-hosted')
 	})
 
 	it('status.deploymentMode is cloud when the env flag is set', async () => {
-		vi.stubEnv('NAVIS_DEPLOYMENT_MODE', 'cloud')
+		vi.stubEnv('FAUFIL_DEPLOYMENT_MODE', 'cloud')
 		const status = await caller.setup.status()
 		expect(status.deploymentMode).toBe('cloud')
 	})

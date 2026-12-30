@@ -10,27 +10,28 @@ import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { useTRPC } from '@/lib/trpc'
 
+import { AdminPageHeader } from './admin-page-header'
 import { OperationMenu, useOperationColumns } from './operation-columns'
 
 const routeApi = getRouteApi('/app-layout/instance-admin/operations/')
 const STATUSES = ['ACTIVE', 'PREPARING', 'CLOSED'] as const satisfies readonly OperationStatus[]
+type StatusFilter = OperationStatus | 'ALL'
 const key = 'instanceAdmin.operations'
 
-// In the shared table (mockup admin-05): every Operation
-// of the instance, searched by name, filtered by Organisation and status. Server-paginated
-// (« Afficher plus »), so the status counts and the Organisation options come from the
-// server, not from the loaded page. Organisation and status live in the address so they
-// survive a visit to a fiche.
+// Every Operation of the instance (mockup 07), searched by name, filtered by Organisation and
+// status, server-paginated. Filters live in the address; without a status, the open ones.
+
 export function InstanceOperationsPage() {
 	const { t } = useTranslation()
 	const trpc = useTRPC()
 	const navigate = useNavigate()
 	const organizationSelectId = useId()
-	const { organizationId, status } = routeApi.useSearch()
+	const { organizationId, status: statusFilter = 'ACTIVE' } = routeApi.useSearch()
+	const status = statusFilter === 'ALL' ? undefined : statusFilter
 	const [search, setSearch] = useState('')
 	const columns = useOperationColumns()
 
-	function setFilter(next: { organizationId?: string; status?: OperationStatus }) {
+	function setFilter(next: { organizationId?: string; status?: StatusFilter }) {
 		navigate({ to: '.', search: (prev) => ({ ...prev, ...next }), replace: true })
 	}
 
@@ -59,6 +60,10 @@ export function InstanceOperationsPage() {
 
 	return (
 		<section className="flex flex-col gap-4">
+			<AdminPageHeader
+				title={t('instanceAdmin.nav.operations')}
+				count={counts && t(`${key}.openCount`, { count: counts.ACTIVE })}
+			/>
 			<FilterBar
 				search={{
 					value: search,
@@ -83,20 +88,20 @@ export function InstanceOperationsPage() {
 				}
 				chipsLabel={t(`${key}.statusFilterLabel`)}
 				chips={[
-					{
-						key: 'all',
-						label: t(`${key}.allStatuses`),
-						count: counts && counts.ACTIVE + counts.PREPARING + counts.CLOSED,
-						active: !status,
-						onSelect: () => setFilter({ status: undefined }),
-					},
 					...STATUSES.map((value) => ({
 						key: value,
 						label: t(`${key}.statusChip.${value}`),
 						count: counts?.[value],
-						active: status === value,
+						active: statusFilter === value,
 						onSelect: () => setFilter({ status: value }),
 					})),
+					{
+						key: 'ALL',
+						label: t(`${key}.allStatuses`),
+						count: counts && counts.ACTIVE + counts.PREPARING + counts.CLOSED,
+						active: statusFilter === 'ALL',
+						onSelect: () => setFilter({ status: 'ALL' }),
+					},
 				]}
 			/>
 

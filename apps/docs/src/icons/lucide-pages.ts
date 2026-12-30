@@ -3,6 +3,10 @@ import { MEASURE_ICONS } from './lucide-mesurer'
 // Icônes des pages Sécurité, Équipe, Carte, de Lucide 1.95.0, vers `ICONS` (`lucide.ts`).
 export const PAGE_ICONS: Record<string, IconNode> = {
 	...MEASURE_ICONS,
+	'at-sign': [
+		['circle', { cx: '12', cy: '12', r: '4' }],
+		['path', { d: 'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8' }],
+	],
 	'alarm-clock': [
 		['circle', { cx: '12', cy: '13', r: '8' }],
 		['path', { d: 'M12 9v4l2 2' }],

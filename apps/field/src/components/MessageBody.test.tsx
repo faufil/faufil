@@ -5,7 +5,7 @@ import { I18nextProvider } from 'react-i18next'
 import TestRenderer, { act } from 'react-test-renderer'
 
 import { type MessagePlaces, MessagePlacesContext } from '../hooks/useMessagePlaces'
-import { MENTION_CHIP_HEIGHT, MENTION_HIT_SLOP, MessageBody } from './MessageBody'
+import { MessageBody } from './MessageBody'
 
 const ASSET = 'asset-1'
 
@@ -83,22 +83,6 @@ describe('MessageBody', () => {
 		expect(value.openPlace).toHaveBeenCalledWith(
 			expect.objectContaining({ located: { id: ASSET, lat: 44.7, lon: 5.4 } }),
 		)
-	})
-
-	it('gives a mention a touch area of at least 44 px', async () => {
-		const renderer = await render(
-			{
-				messageId: 'm5',
-				text: 'Rejoignez VSAV 1 au col',
-				mentions: [{ assetId: ASSET, start: 10, length: 6 }],
-				isSelf: true,
-			},
-			places(),
-		)
-		const chip = renderer.root.findByProps({ testID: `message-mention-${ASSET}` })
-		expect(chip.props.hitSlop).toBe(MENTION_HIT_SLOP)
-		const slop = chip.props.hitSlop as typeof MENTION_HIT_SLOP
-		expect(MENTION_CHIP_HEIGHT + slop.top + slop.bottom).toBeGreaterThanOrEqual(44)
 	})
 
 	it('writes a Moyen the phone does not show in bold, without action', async () => {

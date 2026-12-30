@@ -26,6 +26,7 @@ export function guessFormatFromAddress(url: URL): AddressFormat | null {
 	if (path.endsWith('.vrt')) return 'vrt'
 	if (path.endsWith('.geojson') || path.endsWith('.json')) return 'geojson'
 	if (path.endsWith('.gpkg')) return 'geopackage'
+	if (path.endsWith('.gpx')) return 'gpx'
 	if (path.endsWith('.zip')) return 'archive'
 	return null
 }

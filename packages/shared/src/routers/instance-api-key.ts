@@ -39,6 +39,7 @@ function selectKeysWithOwner() {
 			refillAmount: apiKeys.refillAmount,
 			refillInterval: apiKeys.refillInterval,
 			ownerEmail: users.email,
+			ownerName: users.name,
 		})
 		.from(apiKeys)
 		.leftJoin(users, eq(users.id, apiKeys.referenceId))
@@ -58,6 +59,7 @@ function toInstanceApiKey(row: KeyRow): InstanceApiKey {
 		permissions: statementToPermissions(parseApiKeyPermissions(row.permissions)),
 		ownerUserId: row.referenceId,
 		ownerEmail: row.ownerEmail,
+		ownerName: row.ownerName?.trim() || null,
 		createdAt: row.createdAt,
 		lastUsedAt: row.lastRequest,
 		revoked: row.enabled === false,

@@ -1,17 +1,11 @@
 import { assignments, db, desc, eq, messages, operationMembers, users } from '@faufil/db'
-import { type OperationRole, isPcRole } from '@faufil/domain'
 
 import { withAuthorImage } from '../profile-image'
+import { messageAuthorColumns, withDescending } from './message-author-columns'
 import { authorAssetJoin, authorRoleJoin } from './message-author-joins'
 import { threadKey } from './message-unread'
 
-// Every row a reader sees carries its direction, from `authorRoleJoin()`.
-export function withDescending<T extends { authorRole: OperationRole | null }>(
-	row: T,
-): Omit<T, 'authorRole'> & { isDescending: boolean } {
-	const { authorRole, ...rest } = row
-	return { ...rest, isDescending: isPcRole(authorRole) }
-}
+export { withDescending }
 
 // Every Message read joins `users`, `authorAssetJoin()` and `authorRoleJoin()` for these.
 export const messageRowColumns = {
@@ -33,10 +27,9 @@ export const messageRowColumns = {
 	writtenAt: messages.writtenAt,
 	location: messages.location,
 	mentions: messages.mentions,
-	authorName: users.name,
+	relayedRecordId: messages.relayedRecordId, // Read as `origin` by `withAttachments`
+	...messageAuthorColumns,
 	authorImage: users.image, // Served through `withAuthorImage`, never raw
-	authorAssetId: assignments.assetId,
-	authorRole: operationMembers.role,
 }
 
 // The last Message of every fil in one query (`DISTINCT ON` the target), by `threadKey`.

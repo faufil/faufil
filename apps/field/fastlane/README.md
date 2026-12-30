@@ -45,6 +45,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 
 
+### android_promote_alpha
+
+```sh
+[bundle exec] fastlane android_promote_alpha
+```
+
+
+
 ### release_stores
 
 ```sh

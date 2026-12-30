@@ -1,0 +1,50 @@
+{
+	"url": "/v1/readings",
+	"method": "POST",
+	"authorization": "Bearer <FAUFIL_GPS_KEY>",
+	"body": {
+		"position": {
+			"id": 0,
+			"attributes": {
+				"priority": 0,
+				"sat": 9,
+				"event": 0,
+				"distance": 0,
+				"totalDistance": 0,
+				"motion": true
+			},
+			"deviceId": 1,
+			"protocol": "teltonika",
+			"serverTime": "2026-12-29T14:01:41.857+00:00",
+			"deviceTime": "2026-12-29T14:01:41.727+00:00",
+			"fixTime": "2026-12-29T14:01:41.727+00:00",
+			"valid": true,
+			"latitude": 48.8566,
+			"longitude": 2.3522,
+			"altitude": 250,
+			"speed": 6.479484,
+			"course": 90,
+			"address": null,
+			"accuracy": 0,
+			"network": null,
+			"geofenceIds": null
+		},
+		"device": {
+			"id": 1,
+			"attributes": {},
+			"groupId": 0,
+			"calendarId": 0,
+			"name": "123456789012345",
+			"uniqueId": "123456789012345",
+			"status": "offline",
+			"lastUpdate": "2026-12-29T14:01:41.857+00:00",
+			"positionId": 0,
+			"phone": null,
+			"model": null,
+			"contact": null,
+			"category": null,
+			"disabled": false,
+			"expirationTime": null
+		}
+	}
+}

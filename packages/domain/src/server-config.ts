@@ -29,6 +29,8 @@ export interface ServerConfig {
 	gitSha: string | undefined
 	builtAt: string | undefined
 	authSecret: string | undefined
+	// Encrypts the secrets kept in the database. Unset: no beacon channel.
+	dataEncryptionKey: string | undefined
 	apiBaseUrl: string
 	webOrigins: string[]
 	mapStyleUrl: string | undefined
@@ -133,26 +135,27 @@ function assemble(v: Record<string, unknown>): ServerConfig {
 		gitSha: s('GIT_SHA'),
 		builtAt: s('BUILT_AT'),
 		authSecret: s('BETTER_AUTH_SECRET'),
-		apiBaseUrl: v.NAVIS_API_BASE_URL as string,
-		webOrigins: (v.NAVIS_WEB_ORIGIN as string)
+		dataEncryptionKey: s('DATA_ENCRYPTION_KEY'),
+		apiBaseUrl: v.FAUFIL_API_BASE_URL as string,
+		webOrigins: (v.FAUFIL_WEB_ORIGIN as string)
 			.split(',')
 			.map((o) => o.trim())
 			.filter(Boolean),
-		mapStyleUrl: s('NAVIS_MAP_STYLE_URL'),
+		mapStyleUrl: s('FAUFIL_MAP_STYLE_URL'),
 		authRateLimit: {
 			enabled: v.AUTH_RATE_LIMIT_ENABLED as boolean | undefined,
 			windowSeconds: v.AUTH_RATE_LIMIT_WINDOW_SECONDS as number,
 			maxRequests: v.AUTH_RATE_LIMIT_MAX_REQUESTS as number,
 		},
 		trustedProxyHops: v.TRUSTED_PROXY_HOPS as number,
-		deploymentMode: v.NAVIS_DEPLOYMENT_MODE as ServerConfig['deploymentMode'],
-		initialInstanceManagerEmail: s('NAVIS_INITIAL_INSTANCE_MANAGER_EMAIL'),
-		setupToken: s('NAVIS_SETUP_TOKEN'),
+		deploymentMode: v.FAUFIL_DEPLOYMENT_MODE as ServerConfig['deploymentMode'],
+		initialInstanceManagerEmail: s('FAUFIL_INITIAL_INSTANCE_MANAGER_EMAIL'),
+		setupToken: s('FAUFIL_SETUP_TOKEN'),
 		tracker: {
-			warningSeconds: v.NAVIS_TRACKER_STALE_WARNING_SECONDS as number,
-			silentSeconds: v.NAVIS_TRACKER_STALE_SILENT_SECONDS as number,
-			lowBatteryPercent: v.NAVIS_TRACKER_LOW_BATTERY_PERCENT as number,
-			lookbackSeconds: v.NAVIS_TRACKER_FRESHNESS_LOOKBACK_SECONDS as number,
+			warningSeconds: v.FAUFIL_TRACKER_STALE_WARNING_SECONDS as number,
+			silentSeconds: v.FAUFIL_TRACKER_STALE_SILENT_SECONDS as number,
+			lowBatteryPercent: v.FAUFIL_TRACKER_LOW_BATTERY_PERCENT as number,
+			lookbackSeconds: v.FAUFIL_TRACKER_FRESHNESS_LOOKBACK_SECONDS as number,
 		},
 		phoneMeasuresUsers: parsePhoneMeasuresUsers(v.PHONE_MEASURES_USERS as string),
 		smtp: {
@@ -186,10 +189,10 @@ function assemble(v: Record<string, unknown>): ServerConfig {
 		tls: { keyPath: s('API_TLS_KEY_PATH'), certPath: s('API_TLS_CERT_PATH') },
 		sentryDsn: s('SENTRY_DSN'),
 		metrics: {
-			nodeExporterUrl: s('NAVIS_NODE_EXPORTER_URL'),
-			diskMountpoints: parseMountpoints(v.NAVIS_METRICS_DISK_MOUNTPOINTS as string),
-			networkCapacityMbps: v.NAVIS_NETWORK_CAPACITY_MBPS as number | undefined,
-			k8sNamespace: s('NAVIS_K8S_NAMESPACE'),
+			nodeExporterUrl: s('FAUFIL_NODE_EXPORTER_URL'),
+			diskMountpoints: parseMountpoints(v.FAUFIL_METRICS_DISK_MOUNTPOINTS as string),
+			networkCapacityMbps: v.FAUFIL_NETWORK_CAPACITY_MBPS as number | undefined,
+			k8sNamespace: s('FAUFIL_K8S_NAMESPACE'),
 		},
 	}
 }
@@ -205,8 +208,8 @@ function crossChecks(c: ServerConfig, env: Env): ServerConfigIssue[] {
 	}
 	if (c.tracker.warningSeconds >= c.tracker.silentSeconds) {
 		issues.push({
-			name: 'NAVIS_TRACKER_STALE_WARNING_SECONDS',
-			message: 'must be lower than NAVIS_TRACKER_STALE_SILENT_SECONDS',
+			name: 'FAUFIL_TRACKER_STALE_WARNING_SECONDS',
+			message: 'must be lower than FAUFIL_TRACKER_STALE_SILENT_SECONDS',
 		})
 	}
 	const apnsSet = ['APNS_KEY_P8', 'APNS_KEY_ID', 'APNS_TEAM_ID', 'APNS_BUNDLE_ID'].filter((n) =>

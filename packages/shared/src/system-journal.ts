@@ -12,10 +12,10 @@ import { runInBackground } from './background-task'
 import { withAuthorImage } from './profile-image'
 import { emitPushSource } from './push/push-source'
 import { realtimeEventBus } from './realtime-events'
+import { originOfRecord } from './record-origin-read'
 import { systemEventValues } from './system-journal-row'
 
-// The columns a Journal entry is read with: `logEntry.list` and the realtime
-// `logEntry.created` event below send the same row.
+// The columns of a Journal entry for `logEntry.list` and the realtime event below.
 export const logEntrySelectColumns = {
 	id: logEntries.id,
 	operationId: logEntries.operationId,
@@ -30,6 +30,7 @@ export const logEntrySelectColumns = {
 	level: logEntries.level,
 	createdAt: logEntries.createdAt,
 	occurredAt: logEntries.occurredAt,
+	relayedRecordId: logEntries.relayedRecordId, // Read as `origin` (record-origin-read.ts)
 	authorName: users.name,
 	authorImage: users.image, // Served through `withAuthorImage`, never raw
 }
@@ -85,6 +86,7 @@ export interface LogSystemEventInput {
 	// A destination the server gave on leaving the previous point: its own sound. Never stored.
 	autoAdvance?: boolean
 	occurredAt?: Date | null // Only when it happened before now
+	relayedRecordId?: string // The deposited record it records, for its Origine
 }
 
 export async function logSystemEvent(input: LogSystemEventInput): Promise<void> {
@@ -106,6 +108,9 @@ export async function announceSystemEvent(input: LogSystemEventInput, id: string
 		.from(logEntries)
 		.innerJoin(users, eq(users.id, logEntries.authorId))
 		.where(eq(logEntries.id, id))
-	if (row) realtimeEventBus.emit('event', { type: 'logEntry.created', ...withAuthorImage(row) })
+	if (row) {
+		const origin = await originOfRecord(row.relayedRecordId) // No query over internet
+		realtimeEventBus.emit('event', { type: 'logEntry.created', ...withAuthorImage(row), origin })
+	}
 	emitPushSource({ ...input, id }) // Author or not, unlike the join above
 }

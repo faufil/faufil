@@ -42,7 +42,7 @@ export function resetPasswordEmailLink(input: {
 	// `trustedOrigins` by prefix. App Coordination's page reads the same `token`, and
 	// `email` spares retyping it, like its own form does (login-page.tsx).
 	const webOrigin = webOrigins[0]
-	if (!webOrigin) throw new Error('[auth] NAVIS_WEB_ORIGIN is empty: no reset page to link to')
+	if (!webOrigin) throw new Error('[auth] FAUFIL_WEB_ORIGIN is empty: no reset page to link to')
 	return `${webOrigin}/reset-password?${new URLSearchParams({ email, token }).toString()}`
 }
 

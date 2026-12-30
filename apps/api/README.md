@@ -32,7 +32,7 @@ six plain Hono routes that deliberately cannot be tRPC procedures:
 
 The session is resolved from an httpOnly cookie (Faufil Coordination) **and** from an
 `Authorization: Bearer` header (Faufil Terrain, Better Auth's `bearer()` plugin, see
-`apps/field/README.md`). CORS and Better Auth's `trustedOrigins` allow `NAVIS_WEB_ORIGIN`
+`apps/field/README.md`). CORS and Better Auth's `trustedOrigins` allow `FAUFIL_WEB_ORIGIN`
 (default `http://localhost:5173`, the `apps/command` dev server).
 
 ## Versioning

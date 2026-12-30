@@ -5,7 +5,7 @@
 // `send` (node:http2 by default), keeping JWT signing and request shaping unit-testable.
 import { createSign } from 'node:crypto'
 
-import { type DeviceChannel, serverConfig } from '@faufil/domain'
+import { type DeviceChannel, notificationCategoryOf, serverConfig } from '@faufil/domain'
 
 import { locKeyStemFor, locKeyStemOf } from './apns-loc-keys'
 import { defaultApnsSender } from './apns-sender'
@@ -57,6 +57,11 @@ export function createApnsJwt(config: ApnsConfig, issuedAt: number): string {
 	return `${signingInput}.${base64url(signature)}`
 }
 
+function categoryOf(payload: NotificationPayload): { category?: string } {
+	const category = notificationCategoryOf(payload)
+	return category ? { category } : {}
+}
+
 // The APNs JSON body: a localized `aps.alert` (loc-keys) plus the same signal-minimal fields
 // the UnifiedPush payload carries, so the app routes and dedups identically.
 // `stem` defaults to the newest texts; `deliver` picks the ones the device's build has.
@@ -69,6 +74,8 @@ export function buildApnsBody(
 			alert: { 'title-loc-key': `push.${stem}.title`, 'loc-key': `push.${stem}.body` },
 			'content-available': 1,
 			...apnsSound(payload),
+			// The buttons, registered by the app under this name. An older build has none of them.
+			...categoryOf(payload),
 		},
 		code: payload.code,
 		operationId: payload.operationId,

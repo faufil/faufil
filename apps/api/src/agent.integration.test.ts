@@ -416,7 +416,13 @@ describe('Agents', () => {
 		)
 		const listed = list.data.find((row) => row.userId === agent.userId)
 		expect(listed?.organizations).toEqual([
-			{ id: org.organizationId, name: expect.any(String), role: 'EDITOR' },
+			{
+				id: org.organizationId,
+				name: expect.any(String),
+				tag: expect.any(String),
+				logoUrl: null,
+				role: 'EDITOR',
+			},
 		])
 		expect(listed?.operationCount).toBe(1)
 	})

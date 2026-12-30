@@ -1,8 +1,8 @@
 import type { IconNode } from './lucide'
-
-// Icônes des pages de Pilotage, copiées de Lucide 1.95.0 comme celles de `lucide.ts`, et
-// réunies avec elles dans `ICONS` par `lucide-pages.ts`.
+import { WHATS_NEW_ICONS } from './lucide-whats-new'
+// Icônes de Pilotage, copiées de Lucide 1.95.0, réunies dans `ICONS` par `lucide-pages.ts`.
 export const PILOTAGE_ICONS: Record<string, IconNode> = {
+	...WHATS_NEW_ICONS,
 	'check-check': [
 		['path', { d: 'M18 6 7 17l-5-5' }],
 		['path', { d: 'm22 10-7.5 7.5L13 16' }],

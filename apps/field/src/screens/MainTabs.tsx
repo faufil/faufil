@@ -10,7 +10,7 @@ import { ForegroundNoticeBanner } from '../components/ForegroundNoticeBanner'
 import { LeaveOperationConfirmSheet } from '../components/LeaveOperationConfirmSheet'
 import { MainTabsBottomBar } from '../components/MainTabsBottomBar'
 import { MapSheetHost, MapSheetPortalProvider } from '../components/MapSheetPortal'
-import { MapSosSlot } from '../components/MapSosSlot'
+import { mapSosOf } from '../components/MapSos'
 import { MeCardRows } from '../components/MeCardRows'
 import { NoAssetMapPrompt } from '../components/NoAssetPrompts'
 import { OperationHeader } from '../components/OperationHeader'
@@ -29,6 +29,7 @@ import { useMapNavigationTargets } from '../hooks/useMapNavigationTargets'
 import { useMessageNotifications } from '../hooks/useMessageNotifications'
 import { useMissionNotification } from '../hooks/useMissionNotification'
 import { useMyTourCopy } from '../hooks/useMyTourCopy'
+import { useNotificationActions } from '../hooks/useNotificationActions'
 import { useOperationDeparture } from '../hooks/useOperationDeparture'
 import { usePermissionDisclosureFlow } from '../hooks/usePermissionDisclosureFlow'
 import { usePoiAcknowledgeOnView } from '../hooks/usePoiAcknowledgeOnView'
@@ -167,6 +168,17 @@ function MainTabsScreen({ route, navigation }: Props) {
 		onAlertNotification: setAlertEntryId,
 	})
 
+	// The buttons that opened the app, done in this Operation or offered for theirs.
+	useNotificationActions({
+		operationId,
+		navigation,
+		tabNavigationRef: departure.tabNavigationRef,
+		openAlert: setAlertEntryId,
+		alerts: responder.alerts,
+		locateAsset: mapNav.locateAsset,
+		outbox,
+	})
+
 	// A cold start from a push: the jump is repeated once the server says this caller may respond.
 	useEffect(() => {
 		if (alertEntryId !== null && responder.canRespond) {
@@ -199,7 +211,7 @@ function MainTabsScreen({ route, navigation }: Props) {
 	usePoiAcknowledgeOnView({ operationId, activeTab: mapNav.activeTab, outbox })
 
 	// Push registration once notifications are allowed, diagnostic log upload on foreground return.
-	usePushNotifications({ activeTab: mapNav.activeTab, notificationsGranted })
+	usePushNotifications({ operationId, activeTab: mapNav.activeTab, notificationsGranted })
 	useCriticalChannelSync()
 	useDiagnosticLogUpload(true)
 
@@ -296,8 +308,7 @@ function MainTabsScreen({ route, navigation }: Props) {
 											<SoloStartFab solo={solo} onPress={() => setSoloStartOpen(true)} />
 										)
 									}
-									// Absent (not greyed) when the Operation has the SOS off.
-									sosSlot={sos.enabled ? <MapSosSlot sos={sos} hold={sosHold} /> : null}
+									sos={mapSosOf(sos, sosHold)}
 								/>
 							)
 						}}

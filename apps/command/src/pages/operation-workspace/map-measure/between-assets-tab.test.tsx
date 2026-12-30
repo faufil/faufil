@@ -32,7 +32,7 @@ function between(overrides: Partial<BetweenAssets> = {}): BetweenAssets {
 		nearest: betweenSummary('crow', assets, null).nearest,
 		pairs: drawnPairs(assets),
 		...{ hovered: null, tooMany: false, hoveredAssetId: null, toward: ALL, matrix: null },
-		...{ onHoverAsset: vi.fn(), onSelectAsset: vi.fn() },
+		...{ onHoverAsset: vi.fn(), onSelectAsset: vi.fn(), scope: null },
 		...overrides,
 	}
 }
@@ -45,7 +45,7 @@ function view(tab: MeasureTab, value = between()): MeasureView {
 		setMode: vi.fn(),
 		placed: [],
 		summary: measureSummary('crow', [], null),
-		toggle: vi.fn(),
+		...{ toggle: vi.fn(), start: vi.fn(), close: vi.fn(), add: vi.fn() },
 		pick: null,
 		addMapPoint: vi.fn(),
 		removeLast: vi.fn(),

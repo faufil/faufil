@@ -14,9 +14,7 @@ import { cn } from '@/lib/utils'
 export const TRIAL_DOCS_URL = `${DOCS_BASE_URL}/apres/cloture-et-donnees#fin-dune-opération-dessai`
 export const CONTACT_MAILTO = 'mailto:hello@faufil.org?subject=Continuer%20avec%20Faufil'
 export const PARTNER_MAILTO = 'mailto:hello@faufil.org?subject=Devenir%20partenaire%20de%20Faufil'
-// The self-hosting guide is still hidden on docs.faufil.org (`_auto-hebergement`): its
-// card stays away until the page is published and its address goes here.
-export const SELF_HOSTING_GUIDE_URL: string | null = null
+export const SELF_HOSTING_GUIDE_URL = `${DOCS_BASE_URL}/auto-hebergement`
 
 const linkClass = 'text-sm font-medium text-primary underline underline-offset-4'
 
@@ -137,13 +135,11 @@ export function TrialNextSteps({ deletionAt }: { deletionAt: Date | string | nul
 							{t(`${k}.next.cloud.action`)}
 						</a>
 					</NextCard>
-					{SELF_HOSTING_GUIDE_URL && (
-						<NextCard title={t(`${k}.next.selfHosted.title`)} text={t(`${k}.next.selfHosted.text`)}>
-							<a href={SELF_HOSTING_GUIDE_URL} target="_blank" rel="noreferrer" className={outline}>
-								{t(`${k}.next.selfHosted.action`)}
-							</a>
-						</NextCard>
-					)}
+					<NextCard title={t(`${k}.next.selfHosted.title`)} text={t(`${k}.next.selfHosted.text`)}>
+						<a href={SELF_HOSTING_GUIDE_URL} target="_blank" rel="noreferrer" className={outline}>
+							{t(`${k}.next.selfHosted.action`)}
+						</a>
+					</NextCard>
 					<NextCard title={t(`${k}.next.feedback.title`)} text={t(`${k}.next.feedback.text`)}>
 						<FeedbackButton size="default" />
 						<a href={PARTNER_MAILTO} className={linkClass}>

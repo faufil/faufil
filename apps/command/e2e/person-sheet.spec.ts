@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
+import { openOperation } from './open-operation'
 import { assignCurrentUserToAsset, setUpOperationWithAssetAndPoi } from './test-helpers'
 
 // The sheet of a person opens from the crew of a Moyen, in the list
@@ -54,6 +55,7 @@ for (const theme of ['light', 'dark'] as const) {
 		const operationId = page.url().match(/operations\/([0-9a-f-]{36})/)?.[1]
 		expect(operationId).toBeTruthy()
 		await assignCurrentUserToAsset(page, assetName)
+		openOperation(operationId as string)
 		await reportBatteryReadings(page, operationId as string)
 
 		const row = page.getByTestId('asset-row').filter({ hasText: assetName })

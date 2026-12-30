@@ -29,7 +29,7 @@ async function rightmostEdge(page: Page, selector: string): Promise<number> {
 
 // The page ends within the window; the map's buttons too when it shows, else it is fully covered.
 async function checkMessagesAt(page: Page, width: number, expanded: boolean) {
-	await expect(page.getByRole('textbox').last()).toBeVisible()
+	await expect(page.getByPlaceholder(/Message à/)).toBeVisible()
 	const label = `${width} px, menu ${expanded ? 'déplié' : 'replié'}`
 	expect(await rightmostEdge(page, '#main-content'), label).toBeLessThanOrEqual(width)
 	const mapShown = (await page.getByRole('separator').count()) > 0

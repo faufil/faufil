@@ -21,6 +21,7 @@ import { loadAssetContributors } from './asset-position-contributors'
 import { resolveCrewApartness } from './crew-apartness'
 import { recomputeAssetPosition } from './realtime'
 import { routingProvider } from './routing'
+import { countPoolQueries } from './testing/count-pool-queries'
 import {
 	createCaller,
 	createOperationWithAssetAs,
@@ -321,14 +322,13 @@ describe('a dispersed crew and its route', () => {
 })
 
 describe('queries per recompute', () => {
+	// Only `run`'s queries: a position from another test process can recompute mid-count.
 	async function countQueries<T>(run: () => Promise<T>): Promise<{ result: T; queries: number }> {
-		const spy = vi.spyOn(pool, 'query')
-		try {
-			const result = await run()
-			return { result, queries: spy.mock.calls.length }
-		} finally {
-			spy.mockRestore()
-		}
+		let result: T | undefined
+		const queries = await countPoolQueries(async () => {
+			result = await run()
+		})
+		return { result: result as T, queries }
 	}
 
 	it('stays at one per contributor when nobody is silent, and pays the silent once', async () => {

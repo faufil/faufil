@@ -34,17 +34,6 @@ défaut, avec ou sans Sortie en solo.
 Tant que l'Opération n'est pas « Ouverte », le bouton n'apparaît pas dans l'App Terrain, et la
 carte des réglages le rappelle.
 
-Sur la même page, un Admin règle deux cartes pour les SMS, coupées par défaut. Seuls les Admin
-les voient.
-
-- **Numéro pour les SMS de l'équipe.** Sans internet, l'App Terrain prépare un SMS vers ce numéro,
-  envoyé avec le forfait du téléphone. Le **Nom affiché** est facultatif, par exemple
-  « Permanence ».
-- **SMS entre équipiers.** Sans internet, les équipiers s'écrivent par SMS avec leur forfait.
-  Chacun peut alors donner son numéro dans **Mon compte**, puis choisir de le partager.
-
-Un numéro partagé est visible des personnes de la même Organisation affectées à la même Opération.
-
 ## Côté coordination
 
 ### :icone[siren] Traiter un SOS {#traiter-un-sos}
@@ -104,49 +93,6 @@ donne le nom de la personne et la distance qui vous en sépare, jamais la positi
 
 :::
 
-### :icone[message-square] Confirmer un SOS reçu par SMS {#sms-reçu}
-
-Sans internet, l'App Terrain envoie un SOS, une position ou un message par SMS au numéro de
-l'équipe. Le SMS contient un lien.
-
-Sans l'App Terrain, ce lien ouvre une page qui propose **Ouvrir l'App Coordination**.
-
-1. Ouvrez le lien. Si vous n'êtes pas connecté, connectez-vous : la page revient au lien.
-2. Vérifiez le Moyen, l'heure du relevé, la position sur la carte et le message.
-3. Cliquez sur **Ouvrir l'Alerte et placer le Moyen**. Pour une position, cliquez sur **Placer le
-   Moyen**, pour un message sur **Ajouter au fil**.
-
-Si le SMS a été copié sans être ouvert, collez-le dans **Placer par coordonnées** : Faufil le
-reconnaît et propose **Ouvrir le SMS**.
-
-[Un SOS reçu par SMS, avant sa confirmation](/img/captures/fr/coordination/sos-recu-par-sms.webp)
-
-**Exemple.** Patrouille Valcroissant n'a plus internet. Son SOS arrive par SMS sur le téléphone
-de permanence. Claire Vernet ouvre le lien et confirme : l'Alerte s'ouvre.
-
-:::details
-
-Rien n'est enregistré avant le clic. Ouvrir le lien, ou laisser une messagerie en afficher
-l'aperçu, ne change rien.
-
-Seuls un Admin et un Éditeur qui peut modifier ce Moyen confirment. Les autres membres lisent la
-page, avec la raison.
-
-Un lien peut porter plusieurs fiches. Les SOS viennent en premier, et chaque fiche se confirme à
-part.
-
-Une position plus ancienne que celle de la carte ne déplace pas le Moyen : **Garder dans le
-Journal** l'ajoute à son historique. Un SOS déjà arrivé par internet n'ouvre pas de seconde
-Alerte : la page le dit et mène à la première.
-
-Chaque fiche est signée par le téléphone qui l'a écrite. Avec une signature invalide, rien ne se
-confirme : placez la position à la main.
-
-Sur la fiche du Moyen, dans le fil et sur l'Alerte, Faufil indique « reçue par SMS à 15:14, via
-Alix Roche » : l'heure où le serveur l'a reçue, et la personne qui l'a transmise.
-
-:::
-
 ## Côté terrain
 
 ### :icone[life-buoy] Envoyer un SOS {#envoyer-un-sos}
@@ -157,8 +103,12 @@ Le bouton rouge **SOS** est posé sur la carte, en haut à droite.
    L'écran s'assombrit et un anneau se remplit autour d'un compte à rebours.
 2. **Le téléphone vibre.**\
    Le SOS part et un écran rouge le confirme.
-3. **Un bandeau rouge reste affiché.**\
-   Il est sur tous les onglets, au-dessus du bandeau d'état.
+3. **Le panneau du SOS reste affiché.**\
+   Il est rouge, **« SOS pas encore reçu »**, tant que la coordination ne l'a pas. Il passe au
+   vert, **« SOS reçu à 15:04 »**, quand le serveur l'a confirmé, puis **« SOS pris en charge »**.
+
+   Il montre une ligne par moyen d'envoi. Il est sur tous les onglets, au-dessus du bandeau
+   d'état, et reste affiché si l'app est fermée puis rouverte.
 
 [Appui de 3 secondes sur SOS, écran de confirmation, puis levée du SOS](/videos/app-terrain/sos.mp4 "18 secondes, sans son.")
 
@@ -181,21 +131,23 @@ levé, même si votre moyen vous est retiré.
 
 ### :icone[circle-check] Lever son SOS {#lever-son-sos}
 
-Quand tout va bien, le bandeau rouge permet de lever le SOS.
+Quand tout va bien, le panneau du SOS permet de le lever.
 
-1. Sur le bandeau rouge, touchez **Lever le SOS**.
+1. Sur le panneau du SOS, touchez **Lever le SOS**.
 2. Confirmez.
 
-[Le bandeau rouge SOS envoyé, avec Lever le SOS, au-dessus de la Sortie en solo](/img/captures/fr/terrain/sos-bandeau.webp "© IGN")
+[Le panneau vert SOS reçu, avec Lever le SOS, au-dessus de la Sortie en solo](/img/captures/fr/terrain/sos-bandeau.webp "© IGN")
 
 **Exemple.** Gaël Morin rejoint l'Abri de Valcroissant à pied et lève son SOS.
 
 :::details
 
-Le bandeau passe à **« SOS pris en charge »** quand quelqu'un s'en occupe.
+Le panneau passe à **« SOS pris en charge »** quand quelqu'un s'en occupe, avec son nom :
+« Claire Vernet s'en occupe ».
 
-Sur la carte, le bouton affiche **Envoyé** (**En attente** sans réseau) : touchez-le pour revoir
-l'état du SOS. Si la coordination lève le SOS de son côté, le bandeau rouge laisse place à
+Sur la carte, le bouton affiche **Reçu** (**En attente** pendant l'envoi, **Non parti** sans
+réseau) : touchez-le pour revoir l'état du SOS. Si la coordination lève le SOS de son côté, le
+panneau laisse place à
 **« SOS levé »** : « La coordination a levé votre SOS. » Touchez **Fermer** pour le retirer.
 App fermée, une notification **« SOS levé »** vous prévient.
 
@@ -205,10 +157,13 @@ App fermée, une notification **« SOS levé »** vous prévient.
 
 - **Sans réseau, le SOS part-il ?** Il est mis en attente et part dès que le réseau revient.
   Aucune notification ne part avant : en zone blanche, la coordination ne le sait pas.
+- **Le SOS part-il par SMS ?** Non, même si un numéro est réglé dans l'Opération. Sans internet,
+  prévenez aussi par un autre moyen : appel, radio ou SMS écrit à la main.
 - **D'autres envois attendaient déjà.** Le SOS part avant eux : points, messages et changements
   de statut.
-- **Le bandeau dit « SOS en attente de réseau ».** Personne n'est encore prévenu. Le bandeau
-  passe à **« SOS envoyé »** quand la coordination l'a reçu, et seulement à ce moment-là.
+- **Le panneau dit « SOS non parti ».** Aucun moyen d'envoi ne peut le porter : personne n'est
+  prévenu. Il passe à **« SOS pas encore reçu »** dès que le réseau revient, puis à
+  **« SOS reçu à … »** seulement quand la coordination l'a reçu.
 - **Lever le SOS demande du réseau.** Sans réseau, l'app affiche « Impossible de lever le SOS
   pour l'instant. Réessayez quand le réseau revient. » Le SOS reste ouvert.
 - **Je pars seul en zone blanche.** La [Sortie en solo](/securite/partir-en-solo) prévient la
@@ -221,15 +176,10 @@ App fermée, une notification **« SOS levé »** vous prévient.
   affecté.
 - **L'écran affiche « SOS non envoyé ».** Le bouton a été relâché avant 3 secondes. Recommencez
   et maintenez jusqu'à la vibration.
-- **Le bandeau reste sur « SOS en attente de réseau ».** Le téléphone n'a pas encore de réseau.
-  Rien n'a été reçu par la coordination.
+- **Le panneau reste rouge.** La coordination n'a encore rien reçu. **« Envoi en Wi-Fi, essai 3 »**
+  dit que le SOS est en route, et à quel essai.
 - **Mon Moyen était en Pause.** Le SOS met fin à la Pause. Le suivi de position reprend tout de
   suite, même hors réseau, et continue après la levée.
 - **J'avais demandé une Pause sans réseau, avant le SOS.** Elle n'est pas envoyée après lui.
 - **Le SOS reste ouvert.** Un SOS ne se ferme jamais tout seul. Il est levé par la personne qui
   l'a envoyé, par un Responsable d'alerte ou par un Admin ou Éditeur.
-- **La page du lien dit « Lien abîmé ».** Le SMS a été coupé, ou n'est arrivé qu'en partie.
-  Copiez le SMS en entier dans **Placer par coordonnées**.
-- **Votre organisation héberge Faufil elle-même.** Le lien du SMS ouvre la page du projet Faufil,
-  qui ne connaît pas votre instance. Collez le SMS dans **Placer par coordonnées** de votre App
-  Coordination.

@@ -1,9 +1,9 @@
-// What an accepted record writes. Its signature already proved who wrote
-// it, so nobody confirms: the SOS opens its Alerte, the position goes to the Moyen or its
-// history, the message enters the fil. Each one says in the Journal that it came by SMS, and
-// through whose phone (« via »).
+// What an accepted record writes. Its signature proved who wrote it, so nobody confirms:
+// the SOS opens its Alerte, the position goes to the Moyen or its history, the message enters
+// the fil. Each row keeps the record's id as its Origine; its Journal entry says the path
+// (SMS or beacon) and through whose phone (« via »).
 import { assignments, db, eq, messages, operationMembers, users } from '@faufil/db'
-import { type Alert, type SmsRecord, messageJournalText, smsSosAttemptKey } from '@faufil/domain'
+import { type Alert, messageJournalText, smsSosAttemptKey } from '@faufil/domain'
 
 import { logAlertEvent } from './alert-journal'
 import { requireRow } from './db-helpers'
@@ -12,6 +12,7 @@ import { writeManualPosition } from './manual-position'
 import { afterManualPositionMoved } from './manual-position-effects'
 import { withAuthorImage } from './profile-image'
 import { realtimeEventBus } from './realtime-events'
+import { type RelayedRecord, pathText, receivedText } from './relayed-record'
 import { withAttachments } from './routers/message-attachment-rows'
 import { authorAssetJoin, authorRoleJoin } from './routers/message-author-joins'
 import { messageRowColumns, withDescending } from './routers/message-rows'
@@ -19,22 +20,11 @@ import { describeSmsSos, smsSosPosition } from './sms-sos-text'
 import { openSos } from './sos-opening'
 import { logSystemEvent } from './system-journal'
 
-export interface RelayedRecord {
-	operationId: string
-	record: SmsRecord
-	/** Hex SHA-256 of the record's bytes. */
-	hash: string
-	author: { id: string; name: string; organizationId: string }
-	asset: { id: string; name: string; organizationId: string; teamId: string | null }
-	via: { id: string; name: string }
-}
-
-const viaText = (relayed: RelayedRecord) => `reçu par SMS via ${relayed.via.name}`
-
 /** The first of the SMS and the phone's queue opens the Alerte, the other finds it. */
 export async function openRelayedSos(
 	relayed: RelayedRecord,
 	attemptShortId: Uint8Array,
+	recordId: string,
 ): Promise<{ alertId: string; created: boolean }> {
 	const { record, author, asset } = relayed
 	const position = await smsSosPosition(record, asset.id, author.id)
@@ -43,6 +33,7 @@ export async function openRelayedSos(
 			{
 				who: `de ${author.name} (${asset.name})`,
 				by: ` via ${relayed.via.name}`,
+				path: pathText(relayed),
 				message: record.message,
 				again,
 			},
@@ -54,23 +45,23 @@ export async function openRelayedSos(
 		userId: author.id,
 		actorId: author.id,
 		attemptKey: smsSosAttemptKey(attemptShortId),
+		relayedRecordId: recordId,
 		position,
-		pauseEndedBy: 'un SOS reçu par SMS',
+		pauseEndedBy: `un SOS reçu ${pathText(relayed)}`,
 		describe: async (opened) => text(false, opened),
 	})
 	if (!created) {
-		await logAlertEvent(
-			alert,
-			author.id,
-			'ALERT_SMS_RECEIVED',
-			text(true, { ...alert, ...position }),
-		)
+		const again = text(true, { ...alert, ...position })
+		await logAlertEvent(alert, author.id, 'ALERT_SMS_RECEIVED', again, recordId)
 	}
 	return { alertId: alert.id, created }
 }
 
 /** The newest position wins; an older one enters the history and the Journal. */
-export async function writeRelayedPosition(relayed: RelayedRecord): Promise<'current' | 'history'> {
+export async function writeRelayedPosition(
+	relayed: RelayedRecord,
+	recordId: string,
+): Promise<'current' | 'history'> {
 	const { record, asset, author } = relayed
 	const position = requireRow(record.position)
 	// `other`, not `sms`: that source refuses a Moyen paused now, while a relayed record is
@@ -82,8 +73,10 @@ export async function writeRelayedPosition(relayed: RelayedRecord): Promise<'cur
 		lon: position.lon,
 		capturedAt: record.at,
 		source: 'other',
+		relayedRecordId: recordId,
 	})
-	const placement = { source: 'sms' as const, capturedAt, current: saved !== null }
+	const received = `reçue ${pathText(relayed)}`
+	const placement = { source: 'sms' as const, capturedAt, current: saved !== null, received }
 	logSystemEvent({
 		operationId: relayed.operationId,
 		actorId: author.id,
@@ -93,6 +86,7 @@ export async function writeRelayedPosition(relayed: RelayedRecord): Promise<'cur
 		targetType: 'asset',
 		targetId: asset.id,
 		targetLabel: asset.name,
+		relayedRecordId: recordId,
 	})
 	if (!saved) return 'history'
 	afterManualPositionMoved(saved, asset.organizationId)
@@ -117,6 +111,7 @@ export function messageIdOfRecord(hash: string): string {
 export async function insertRelayedMessage(
 	relayed: RelayedRecord,
 	withPosition: boolean,
+	recordId: string,
 ): Promise<{ messageId: string; created: boolean }> {
 	const { record, author, asset } = relayed
 	const id = messageIdOfRecord(relayed.hash)
@@ -136,6 +131,7 @@ export async function insertRelayedMessage(
 			lon: position ? position.lon : null,
 			capturedAt: position ? record.at : null,
 			writtenAt: record.at,
+			relayedRecordId: recordId,
 		})
 		.onConflictDoNothing({ target: messages.id })
 		.returning({ id: messages.id })
@@ -157,11 +153,12 @@ export async function insertRelayedMessage(
 		operationId: relayed.operationId,
 		actorId: author.id,
 		code: message.isDescending ? 'MESSAGE_SENT' : 'UPSTREAM_MESSAGE_SENT',
-		description: `${message.authorName}: ${messageJournalText(message.text, [])} (${viaText(relayed)})`,
+		description: `${message.authorName}: ${messageJournalText(message.text, [])} (${receivedText(relayed)})`,
 		visibility: 'ORGANIZATION',
 		targetType: 'message',
 		targetId: id,
 		occurredAt: message.writtenAt,
+		relayedRecordId: recordId,
 	})
 	return { messageId: id, created: true }
 }
